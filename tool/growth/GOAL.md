@@ -287,3 +287,70 @@ failure (WL-18), closed as not-reproducible; the full-error UI
    Nov 25.
 3. Founder — mint the Bitwarden machine-account token so the Sentry
    check runs (WL-40 token half). Due Nov 25.
+
+### Week 3 reflection — Nov 29, 2026 (covers Nov 23–29)
+
+Stage 0 — pre-launch, not on Play. One blocker: Play Console is
+unreachable (WL-02) — WL-01/02/03/13 are 10 days past due (Week 1
+ended Nov 19); WL-02/13/40-token missed their Nov 25 target dates.
+Week 2 (publish) still cannot start until WL-02 clears.
+
+**1. Scoreboard — this week vs last week.**
+
+| Metric | This week | Last week |
+| --- | --- | --- |
+| Downloads | unknown (not on Play) | unknown |
+| Play rating / reviews | unknown (not on Play) | unknown |
+| Open GitHub issues | 0 (verified Nov 29, 17:48 PST: `gh issue list` empty) | 0 |
+| Open PRs | 0 (verified Nov 29, 17:48 PST) | 0 |
+| Sentry repeats | n/a (not installed) | n/a |
+| Support queue age | none (no channel yet) | none |
+| Releases shipped | 0 (v0.2.7 still current, Nov 17) | 1 (v0.2.7) |
+| Useful articles live | 10 (unchanged) | 10 |
+| CI (last 5 runs) | green (latest 46269710032, Nov 29 13:51 UTC) | green |
+
+**2. What worked.**
+
+- WL-42 closed its ASO + screenshots halves Nov 22 (after the Week 2
+  reflection): 5th screenshot card built from the real v0.2.7 smoke
+  capture, critic PASS, PR #20 merged d1efaa5 — listing now has 5
+  screenshots; ASO mechanical check on the listing draft done (title
+  28 chars, short 74, full desc 163 words; title count 27→28 fixed).
+- CI green all week; landing + trim article + llms.txt HTTP 200 every
+  day (landing re-verified 200 this run); 0 open issues / 0 open PRs
+  all week.
+- Supervisor runs log sync fixed Nov 27: goal-workspace copy back in
+  sync with the canonical log (221 lines each, last line 05:40 PST),
+  after being flagged stale Nov 24–26.
+- All 5 jobs ran every day without stalls or failed runs (daily loop,
+  hourly supervisor, daily growth sweep, weekly reflection, session
+  reflection).
+
+**3. What did not.**
+
+- WL-02/13/40-token missed their Nov 25 target dates (set Nov 22);
+  WL-01/02/03/13 now 10 days past due — no founder-gated item cleared
+  this week; Week 2 (publish) still cannot start.
+- No release since v0.2.7 (Nov 17) — nothing new to ship; board idle
+  on founder gates.
+- Directory submissions: 0 completed (WL-30) — proceed/stop question
+  unanswered since Nov 16 (13 days).
+- `last_blocker_check.py` still returns NOT-FIRED on a read failure
+  each supervisor run (script targets the AgentPod repo via a missing
+  gh_api.py helper, yields no Convert264 verdict) — no dispatch owed
+  while >1 criterion is unproven, but a product-local collector is
+  still missing; owned by the daily loop, not this reflection.
+- Article lane exhausted at 10; no new articles this week.
+
+**4. Support.** No channel, no reviews, no complaints yet (Stage 0).
+Top complaint: none. Closest user feedback remains the Pixel 9a
+failure (WL-18), closed as not-reproducible; the full-error UI
+(WL-17) already shipped so the next failure arrives readable.
+
+**5. Next three actions.**
+
+1. Founder — Play Console reachable (WL-02). Due Dec 2.
+2. Founder — pick the app name (WL-13, VidSwitch recommended). Due
+   Dec 2.
+3. Founder — mint the Bitwarden machine-account token so the Sentry
+   check runs (WL-40 token half). Due Dec 2.
