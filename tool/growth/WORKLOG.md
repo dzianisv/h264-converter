@@ -291,6 +291,13 @@ Close with a dated reason.
   the gap only showed on macOS.) FIX (this run): portable
   `run_timeout` shell function (background + kill, exit 124)
   replaces `timeout 20` at both getprop call sites — PR #28.
+  PROGRESS Nov 30 (hourly supervisor): PR #28 merged a2df6a2
+  (22:20 UTC). Verification smoke 46526113682 dispatched on
+  main @a2df6a2 (started 22:20 UTC), in flight — verdict owned
+  by this run; do not re-dispatch. Local evidence for the
+  merge: bash -n clean + run_timeout tested live (fast rc=0,
+  slow killed at 2.0s rc=124, call-site shape captures API=35
+  with stderr in err file).
 
 ## Done
 - [x] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
