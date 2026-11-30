@@ -277,6 +277,20 @@ Close with a dated reason.
   — verdict owned by this run; do not re-dispatch. Issue #23
   reopened with the corrected verdict (Related to, not Fixes —
   stays open until a smoke goes green).
+  VERDICT Nov 30 (hourly supervisor): verification smoke
+  46523573641 FAILED the same way — "device never became
+  queryable (last API level='')", 36 attempts, exit 2, 0 tests
+  ran. ROOT CAUSE FOUND, from the stderr the PR #27 fix now
+  logs: `tool/smoke-test.sh: line 61: timeout: command not
+  found` on every attempt. macOS ships NO `timeout` binary
+  (GNU coreutils); the device was FINE the whole time — adb
+  devices showed emulator-5554, boot completed in 315s, and
+  the runner's adb worked. The bare-adb hypothesis from the
+  previous verdict was wrong; the loop never reached adb at
+  all. (On Linux `timeout` exists, so the loop worked there —
+  the gap only showed on macOS.) FIX (this run): portable
+  `run_timeout` shell function (background + kill, exit 124)
+  replaces `timeout 20` at both getprop call sites — PR #28.
 
 ## Done
 - [x] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
