@@ -189,7 +189,23 @@ Close with a dated reason.
   Remaining on this row: the PH + mobile-app-release Used-FAIL
   deferral, re-check at Play-live.
 
-- [ ] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
+- [ ] WL-44 Smoke: emulator refuses to start on the ubuntu-26.04
+  runner (Nov 30, 2026): v0.2.8 smoke run 46506220464 failed TWICE
+  (original + re-run) with "Timeout waiting for emulator to boot" —
+  no tests ran. Root cause from the re-run log: `ERROR | Software
+  CPU emulation (-accel off) is not supported. A hardware CPU
+  accelerator is required (or set ANDROID_I_WANT_MY_TCG=yes to force
+  TCG software emulation).` ubuntu-latest now resolves to the
+  ubuntu-26.04 image (20261122.9), no KVM, and its bundled emulator
+  refuses TCG without the opt-in; the Nov 17 green smoke
+  (44180827378, 11/11) ran on the older image. Deterministic
+  environment break, not a flake — a third re-run would fail
+  identically. Fix: job-level `ANDROID_I_WANT_MY_TCG: 'yes'` in
+  `.github/workflows/emulator-smoke.yml`. Verify: workflow_dispatch
+  smoke on main after merge. Issue #23. Owner: Muse.
+
+## Done
+- [x] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
   (Nov 30, 2026): v0.2.8 shipped 20:33 UTC (Release + AAB, both
   signed with the stable keystore — fingerprint verified from the
   shipped artifacts: APK + AAB SHA256 34:2B:27:A8:…:D1:BA:F7), but
@@ -202,8 +218,13 @@ Close with a dated reason.
   place; only a move from v0.2.7 or earlier needs an uninstall.
   Fix: bump all three version refs to v0.2.8 and correct the
   signing notes. Owner: Muse.
-
-## Done
+  DONE Nov 30 (PR #22, merge dcf7337; PR CI 46510336961 success,
+  merge run 46510979373 success, Pages deploy 46510977133 success;
+  live landing verified this run: Download serves v0.2.8 (APK,
+  51 MB), llms.txt 200 with v0.2.8, corrected signing note live).
+  The same run verified the v0.2.8 artifacts are stable-keystore
+  signed (APK v2-block cert + AAB UPLOAD.RSA, both SHA256
+  34:2B:27:A8:…:D1:BA:F7, Vibe Technologies LLC, valid to 2051).
 - [x] WL-41 Landing FAQ said "no in-app purchases" (Nov 20, 2026):
   docs/index.html line 101 claimed "Free, no ads, no in-app purchases,
   no watermark" while the Nov 17 payment decision (WL-14) is free core
