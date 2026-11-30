@@ -69,13 +69,22 @@ Close with a dated reason.
   unanswered).
 - [ ] WL-01 Sentry in the app. Needs a Sentry DSN — owner creates a Sentry
   project and hands over the DSN. Owner: founder. Due: Nov 19 (week 1).
-- [ ] WL-02 Play Console developer account ($25, one-time). Owner: founder.
-  Due: Nov 19 (week 1).
+- [x] WL-02 Play Console developer account — DONE Nov 30 2026. Org account
+  VIBE TECHNOLOGIES, LLC verified active via his Chrome (Muse for Chrome,
+  already signed in, no password needed); developer ID 8842655543970815326;
+  owner email shown as vibeteaichnologies@gmail.com. Convert264 app created
+  (App ID 4972622813071327290, Draft); all 12 setup items complete. The $25
+  was already paid (account holds 9 apps, 3 in Production).
 
-- [ ] WL-03 Stable upload keystore for the first AAB upload. CI signs with a
-  throwaway key that changes every run — the CI AAB is a build artifact, not
-  the upload. Options: keystore in GitHub Secrets, or a local build.
-  Owner: founder. Due: Nov 19 (week 1).
+- [x] WL-03 Stable upload keystore for the first AAB upload — DONE Nov 30
+  2026. RSA 2048, alias upload, valid to 2051, SHA256
+  34:2B:27:A8:AA:46:04:6E:BC:2C:77:41:DD:00:B0:C9:10:8D:C3:08:71:6D:8F:0D:8D:20:7F:54:9F:D1:BA:F7;
+  secrets UPLOAD_KEYSTORE_BASE64 / UPLOAD_STORE_PASSWORD /
+  UPLOAD_KEY_PASSWORD on dzianisv/h264-converter; backup file
+  ~/workspace/convert264-upload-keystore.jks. Release workflow (PR #21,
+  merged f4f62b6) restores it from secrets instead of generating a
+  throwaway key; v0.2.8 (versionCode 19) is the first build signed
+  with it.
 
 - [ ] WL-09 Video join — build it or drop it. Open question to the founder
   since Nov 11 ("join them" was read as joining the dropdowns). Owner:
