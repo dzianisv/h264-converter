@@ -241,6 +241,30 @@ Close with a dated reason.
   the next verification. The smoke rig stays broken and
   open on this row; the supervisor owns the next fix
   attempt.
+  CORRECTION Nov 30 (hourly supervisor, live log readback of
+  46518500349): the verdict above misstates the macOS failure
+  — boot DID complete ("Emulator booted." 21:48:48 UTC, "Boot
+  completed in 432587 ms", inside the 600s timeout) and the
+  runner's `adb -s emulator-5554` DID see the device (~40
+  successful sys.boot_completed polls + settings commands up
+  to 21:48:50). What failed was the script's own adb: `adb
+  shell getprop ro.build.model` returned empty (release "15"
+  returned once), then 36x `adb shell getprop
+  ro.build.version.sdk` returned empty over 3 min — "device
+  never became queryable (last API level='')", exit 2, 0 tests
+  ran. Root cause (chain level): the script uses bare `adb`
+  from PATH with no serial, while the runner uses the SDK adb
+  with `-s emulator-5554` — and every diagnostic query
+  discards stderr (2>/dev/null), so the failure mode is
+  unrecorded. Also PR #26 dropped the 37.2.13.0 pin (the
+  `- emulator-build: 16740729` line), so macOS ran 37.3.10.0
+  — the emulator version was not the failure (boot succeeded);
+  the pin is not re-added by this fix. FIX (this run):
+  tool/smoke-test.sh uses the SDK adb binary with the explicit
+  serial, logs `adb devices` at start, and keeps adb stderr in
+  the log on the failing queries. The upload-anyway DECISION
+  above stands — its premise was re-verified this run
+  (`git diff v0.2.7 v0.2.8 -- app/src/main/` = empty).
 
 ## Done
 - [x] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
