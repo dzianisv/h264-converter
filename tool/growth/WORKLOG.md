@@ -127,7 +127,9 @@ Close with a dated reason.
   the upload to the internal track itself is still pending.
   (2) IAP product `convert264_pro` $9.99 not yet created in
   Console; (4) license tester not yet set. Next: upload the
-  v0.2.8 AAB once its smoke re-run (46506220464) goes green.
+  v0.2.8 AAB once its verification smoke (46512561673, dispatched
+  after the WL-44 TCG fix) goes green — the earlier re-run
+  (46506220464) failed on the emulator-boot infra break, not the app.
 
 - [ ] WL-40 Sweep §9 Sentry-token check unrunnable (Nov 18, 2026):
   the 04:17 product-unblock sweep (run ada3d644) FAILED on a
@@ -203,6 +205,10 @@ Close with a dated reason.
   identically. Fix: job-level `ANDROID_I_WANT_MY_TCG: 'yes'` in
   `.github/workflows/emulator-smoke.yml`. Verify: workflow_dispatch
   smoke on main after merge. Issue #23. Owner: Muse.
+  PROGRESS Nov 30 (hourly supervisor): PR #24 merged 137ffb9
+  (PR CI 46512076653 success); verification smoke 46512561673
+  dispatched on main, in flight (started 21:03 UTC) — verdict
+  owned by the next supervisor run; do not re-dispatch.
 
 ## Done
 - [x] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
