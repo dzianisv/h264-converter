@@ -7,6 +7,15 @@ on:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    env:
+      # Nov 30, 2026: ubuntu-latest is now the ubuntu-26.04 image, which
+      # has no KVM/hardware acceleration, and its bundled emulator refuses
+      # software CPU emulation unless this is set (run 46506220464, both
+      # attempts: "Software CPU emulation (-accel off) is not supported...
+      # set ANDROID_I_WANT_MY_TCG=yes to force TCG software emulation").
+      # The Nov 17 green smoke ran on the older image, where TCG was
+      # still allowed implicitly.
+      ANDROID_I_WANT_MY_TCG: 'yes'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
