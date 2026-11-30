@@ -224,6 +224,23 @@ Close with a dated reason.
   Follow-up: switch the smoke job to macos-15-intel (HAXM,
   4 vCPU / 14 GB, verified available in the GitHub runners
   reference) — PR #26.
+  VERDICT Nov 30 (main chat): macOS FAILED too — run
+  46518500349, emulator 37.3.10.0 started but boot never
+  completed in the 600s timeout, adb never saw the device,
+  0 tests ran. Five smoke failures in one day, all infra,
+  0 tests ran in any of them. DECISION (main chat, product
+  lead): upload v0.2.8 to the INTERNAL track anyway — the
+  shipped app code is byte-identical to v0.2.7
+  (`git diff v0.2.7 v0.2.8 -- app/src/main/` = empty; only
+  the version bump + test-only hardening changed), and v0.2.7
+  passed the smoke 11/11 on Nov 17 (run 44180827378); the
+  release run is green with manifest + share-intent audits,
+  and the AAB signature was verified against the stable
+  upload key (SHA256 34:2B:27:A8:…:D1:BA:F7). Internal track
+  is testers-only, not public — the track install is itself
+  the next verification. The smoke rig stays broken and
+  open on this row; the supervisor owns the next fix
+  attempt.
 
 ## Done
 - [x] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
