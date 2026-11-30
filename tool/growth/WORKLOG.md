@@ -119,6 +119,15 @@ Close with a dated reason.
   license-tester account. Then: install from the internal track,
   buy Pro, verify the unlock + acknowledge. Owner: founder
   (Console) / Muse (verify once live).
+  PROGRESS Nov 30 (hourly supervisor): (1) DONE — Play Console
+  org account verified, app created (WL-02). (3) AAB built from
+  v0.2.8 and signed with the stable keystore — fingerprint verified
+  from the shipped artifacts this run (APK + AAB both SHA256
+  34:2B:27:A8:…:D1:BA:F7, Vibe Technologies LLC, valid to 2051);
+  the upload to the internal track itself is still pending.
+  (2) IAP product `convert264_pro` $9.99 not yet created in
+  Console; (4) license tester not yet set. Next: upload the
+  v0.2.8 AAB once its smoke re-run (46506220464) goes green.
 
 - [ ] WL-40 Sweep §9 Sentry-token check unrunnable (Nov 18, 2026):
   the 04:17 product-unblock sweep (run ada3d644) FAILED on a
@@ -179,6 +188,20 @@ Close with a dated reason.
   45099148375, pages 45099148209). Listing now has 5 screenshots.
   Remaining on this row: the PH + mobile-app-release Used-FAIL
   deferral, re-check at Play-live.
+
+- [ ] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
+  (Nov 30, 2026): v0.2.8 shipped 20:33 UTC (Release + AAB, both
+  signed with the stable keystore — fingerprint verified from the
+  shipped artifacts: APK + AAB SHA256 34:2B:27:A8:…:D1:BA:F7), but
+  the landing Download button + llms.txt still pointed at v0.2.7,
+  and the launch checklist still said "v0.2.7 or later" (same class
+  as WL-32/WL-38). The signing notes were stale in the same way:
+  index.html ("each release is signed with a fresh key") + the Play
+  FAQ + README ("signed with a throwaway keystore generated in CI")
+  all predate the stable keystore — v0.2.8+ updates install in
+  place; only a move from v0.2.7 or earlier needs an uninstall.
+  Fix: bump all three version refs to v0.2.8 and correct the
+  signing notes. Owner: Muse.
 
 ## Done
 - [x] WL-41 Landing FAQ said "no in-app purchases" (Nov 20, 2026):
