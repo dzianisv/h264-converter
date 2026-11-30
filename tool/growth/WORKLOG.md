@@ -1380,7 +1380,8 @@ Close with a dated reason.
   DER-based check of the signer cert). Smoke rig failed 5x on infra
   (0 tests ran in any run: no-KVM Linux + emulator 37.3.10 refusal, TCG
   boot 471s + post-boot adb Broken pipe, pinned 37.2.13.0 same, macOS
-  Intel boot never completed) — upload proceeded on the Nov 17 green
+  Intel booted in 432s but the script's bare adb returned empty for
+  3 min — corrected verdict in WL-44, PR #27 fixes the script) — upload
   smoke (44180827378, 11/11): v0.2.8 app code is byte-identical to
   v0.2.7 (app/src/main/ diff empty). AAB uploaded, processed
   (v19, API 24+, target SDK 36, arm64-v8a), testers list "Convert264
