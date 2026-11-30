@@ -265,6 +265,18 @@ Close with a dated reason.
   the log on the failing queries. The upload-anyway DECISION
   above stands — its premise was re-verified this run
   (`git diff v0.2.7 v0.2.8 -- app/src/main/` = empty).
+  PROGRESS Nov 30 (hourly supervisor): fix merged as PR #27
+  (merge 00256f0, 22:05 UTC) — script now uses the SDK adb
+  binary with `-s emulator-5554` everywhere (incl. the
+  timeout-wrapped getprop calls, which bypass shell functions),
+  logs `adb devices` at start, keeps adb stderr in smoke.log;
+  workflow comment corrected (macOS boot ~7 min, not ~1 min).
+  Local evidence: bash -n clean + adb selection simulated
+  against a stub binary. Verification smoke 46523573641
+  dispatched on main @00256f0 (started 22:05 UTC), in flight
+  — verdict owned by this run; do not re-dispatch. Issue #23
+  reopened with the corrected verdict (Related to, not Fixes —
+  stays open until a smoke goes green).
 
 ## Done
 - [x] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
