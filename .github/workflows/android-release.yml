@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KEYSTORE_PATH: ${{ github.workspace }}/upload.keystore
-      STORE_PASSWORD: ci-upload-pass
-      KEY_PASSWORD: ci-upload-pass
+      STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+      KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -27,20 +27,28 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.3.1
-      - name: Generate CI keystores
+      - name: Generate CI debug keystore
         run: |
           keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Convert264 CI, OU=CI, O=CI, L=CI, ST=CI, C=US" -noprompt
-          keytool -genkeypair -keystore upload.keystore -storepass ci-upload-pass -alias upload -keypass ci-upload-pass -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Convert264 CI, OU=CI, O=CI, L=CI, ST=CI, C=US" -noprompt
+      # The release AAB must be signed with the STABLE upload keystore
+      # (created Nov 30 2026, alias "upload", stored as repo secret
+      # UPLOAD_KEYSTORE_BASE64; backup at ~/workspace/
+      # convert264-upload-keystore.jks). Never generate a throwaway
+      # upload key here: the first Play upload registers this key's
+      # certificate, and every later upload must use the same key.
+      - name: Restore stable upload keystore
+        run: |
+          echo "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}" | base64 -d > upload.keystore
+          [ -s upload.keystore ] || { echo "ERROR: UPLOAD_KEYSTORE_BASE64 secret is empty or missing"; exit 1; }
       - name: Unit tests
         run: gradle testPlayDebugUnitTest --no-daemon
       - name: Build release APK
         run: gradle assemblePlayRelease --no-daemon
       # Play Store needs an AAB, not the APK. Built from the same
       # tag so the store build is byte-identical in code to the
-      # sideload APK. Signing note: CI signs with a throwaway
-      # keystore — the AAB is a build artifact, NOT the Play upload.
-      # The first Play upload must use a stable upload keystore
-      # (see tool/play-store/listing.md).
+      # sideload APK. The AAB is signed with the stable upload
+      # keystore (see "Restore stable upload keystore" above) and
+      # is the Play upload.
       - name: Build release AAB (Play Store upload)
         run: gradle bundlePlayRelease --no-daemon
       # Flavors rename the outputs (app-play-release.apk/.aab); the
@@ -96,4 +104,4 @@ jobs:
           body: |
             Convert264 ${{ github.ref_name }} — clean, ad-free universal video converter (native Kotlin + Jetpack Compose, FFmpeg engine): queue, codec/container/audio choice, per-file trim.
 
-            **Signing note:** this APK is signed with a throwaway keystore generated in CI. A future properly-signed build will need a reinstall, not an update.
+            **Signing note:** signed with the stable upload keystore — this build can update the Play listing and, once installed from Play, update in place.
