@@ -209,6 +209,14 @@ Close with a dated reason.
   (PR CI 46512076653 success); verification smoke 46512561673
   dispatched on main, in flight (started 21:03 UTC) — verdict
   owned by the next supervisor run; do not re-dispatch.
+  VERDICT Nov 30 (main chat): 46512561673 FAILED — TCG let the
+  emulator boot (completed in 471s, inside the 600s timeout) but
+  the run died right after boot on a post-boot adb Broken pipe
+  (exit 224, 0 tests ran). Linux+TCG is marginal. Follow-up:
+  pin the emulator to build 16740729 (37.2.13.0, the Nov 17
+  green version) — the change was the emulator version, not the
+  runner image (Nov 17 ran ubuntu-26.04 too). If the pin fails,
+  next step is the macOS HAXM runner (free for this public repo).
 
 ## Done
 - [x] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
