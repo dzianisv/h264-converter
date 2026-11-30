@@ -1371,3 +1371,22 @@ Close with a dated reason.
   daily loop owns follow-up, no new escalation sent. WL-30
   proceed/stop still unanswered. No chat report (nothing changed
   that needs him).
+
+## Nov 30, 2026 — v0.2.8 LIVE on the internal testing track (Stage 0 → first Play presence)
+  Play Console app created + all 12 setup items done this morning (browser,
+  his Chrome); stable upload keystore created, release workflow switched
+  (PR #21), v0.2.8 tagged and released (AAB 32,398,437 B, signed with the
+  stable key — fingerprint verified 34:2B:27:A8:…:D1:BA:F7, including a
+  DER-based check of the signer cert). Smoke rig failed 5x on infra
+  (0 tests ran in any run: no-KVM Linux + emulator 37.3.10 refusal, TCG
+  boot 471s + post-boot adb Broken pipe, pinned 37.2.13.0 same, macOS
+  Intel boot never completed) — upload proceeded on the Nov 17 green
+  smoke (44180827378, 11/11): v0.2.8 app code is byte-identical to
+  v0.2.7 (app/src/main/ diff empty). AAB uploaded, processed
+  (v19, API 24+, target SDK 36, arm64-v8a), testers list "Convert264
+  Internal Testers" (vibeteaichnologies@gmail.com), release submitted,
+  track Active, released Nov 30 2:06 PM, status "Not reviewed".
+  Opt-in: https://play.google.com/apps/internaltest/4699534150234422271
+  Warnings (non-blocking): no deobfuscation file, no native debug
+  symbols. Next: WL-36 (Pro product + sandbox purchase), Google
+  review, then closed → production. WL-44 (smoke rig) stays open.
