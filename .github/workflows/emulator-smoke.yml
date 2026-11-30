@@ -6,16 +6,14 @@ on:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
-    env:
-      # Nov 30, 2026: ubuntu-latest is now the ubuntu-26.04 image, which
-      # has no KVM/hardware acceleration, and its bundled emulator refuses
-      # software CPU emulation unless this is set (run 46506220464, both
-      # attempts: "Software CPU emulation (-accel off) is not supported...
-      # set ANDROID_I_WANT_MY_TCG=yes to force TCG software emulation").
-      # The Nov 17 green smoke ran on the older image, where TCG was
-      # still allowed implicitly.
-      ANDROID_I_WANT_MY_TCG: 'yes'
+    # Nov 30, 2026: macOS Intel runner — the ubuntu-26.04 runner has no
+    # KVM, so the emulator runs under software emulation: boot takes
+    # ~7.5 min and the action's post-boot adb commands die with Broken
+    # pipe (exit 224) before any test runs (runs 46506220464,
+    # 46512561673, 46515440072 — the TCG opt-in and the 37.2.13.0 pin
+    # both failed the same way). macos-15-intel has HAXM, so the
+    # emulator boots in ~1 min. Free for this public repo.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -27,7 +25,7 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          if [ "$(uname)" = "Darwin" ]; then brew install ffmpeg; else sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; fi
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.3.1
@@ -44,17 +42,6 @@ jobs:
           cores: 4
           ram-size: 3072M
           disable-animations: true
-          # Nov 30, 2026: pin the emulator to build 16740729
-          # (37.2.13.0) — the version from the Nov 17 green smoke
-          # (44180827378, 11/11). The runner's default emulator
-          # updated to 37.3.10.0, which refuses software CPU
-          # emulation; TCG=yes lets it boot but it took 471s and
-          # the run then died on a post-boot adb Broken pipe
-          # (verification run 46512561673, exit 224, 0 tests).
-          # Correction to the WL-44 note: Nov 17 ran the same
-          # ubuntu-26.04 image — the change was the emulator
-          # version, not the image.
-          emulator-build: 16740729
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash tool/smoke-test.sh
       - name: Upload smoke evidence
