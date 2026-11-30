@@ -76,8 +76,11 @@ project in Android Studio or run Gradle 9.3.1 directly.)
 
 CI builds the release APK on every `v*` tag and publishes it as a
 GitHub Release (see `.github/workflows/android-release.yml`).
-The release APK is signed with a throwaway keystore generated in CI,
-so a future properly-signed build will need a reinstall, not an update.
+The release APK is signed with the stable upload keystore (Vibe
+Technologies LLC, valid to 2051) since v0.2.8, so releases from v0.2.8
+on update in place. Releases v0.2.7 and earlier were signed with a
+throwaway keystore generated in CI, so moving from one of those to
+v0.2.8 needs a reinstall, not an update.
 The FFmpeg AAR makes the APK much bigger than the Media3 builds
 (~18 MB → ~70 MB debug with x86_64 .so files; release arm64-v8a
 only — see the release notes for the exact size).
