@@ -130,6 +130,16 @@ Close with a dated reason.
   v0.2.8 AAB once its verification smoke (46512561673, dispatched
   after the WL-44 TCG fix) goes green — the earlier re-run
   (46506220464) failed on the emulator-boot infra break, not the app.
+  PROGRESS Nov 30 (main chat, recorded in MEMORY.md — sibling
+  session, not re-verified by this run): v0.2.8 AAB uploaded to the
+  internal track and LIVE (released Nov 30 2:06 PM, track Active,
+  opt-in https://play.google.com/apps/internaltest/4699534150234422271);
+  (2) DONE — Pro product `convert264_pro` created ACTIVE at $9.99
+  one-time (174 countries, purchase option ID convert264-pro; app
+  code queries by product ID only, no app change needed); (4) DONE
+  — license tester list added (vibeteaichnologies@gmail.com).
+  Remaining WL-36 step: on-device sandbox buy from the internal-track
+  install. Next: Google review, then closed → production.
 
 - [ ] WL-40 Sweep §9 Sentry-token check unrunnable (Nov 18, 2026):
   the 04:17 product-unblock sweep (run ada3d644) FAILED on a
@@ -191,7 +201,8 @@ Close with a dated reason.
   Remaining on this row: the PH + mobile-app-release Used-FAIL
   deferral, re-check at Play-live.
 
-- [ ] WL-44 Smoke: emulator refuses to start on the ubuntu-26.04
+## Done
+- [x] WL-44 Smoke: emulator refuses to start on the ubuntu-26.04
   runner (Nov 30, 2026): v0.2.8 smoke run 46506220464 failed TWICE
   (original + re-run) with "Timeout waiting for emulator to boot" —
   no tests ran. Root cause from the re-run log: `ERROR | Software
@@ -298,8 +309,18 @@ Close with a dated reason.
   merge: bash -n clean + run_timeout tested live (fast rc=0,
   slow killed at 2.0s rc=124, call-site shape captures API=35
   with stderr in err file).
-
-## Done
+  VERDICT Dec 1 (hourly supervisor): verification smoke 46526113682
+  GREEN — conclusion success, 26m33s, main @a2df6a2 (PR #28 merge).
+  11/11 tests passed, 0 failed, 0 skipped; BUILD SUCCESSFUL in
+  17m34s; connectedPlayDebugAndroidTest exit code 0. The run_timeout
+  fix works: emulator booted in 259s, device API level 35 queryable
+  immediately — no 'timeout: command not found', no 'device never
+  became queryable'. The smoke rig is fixed after 6 consecutive
+  infra failures (0 tests ran in any of them); v0.2.8 app code is
+  verified on the emulator on the v0.2.8 head. Issue #23 closed
+  this run. (Logcat screenshot-capture noise — PixelCopy failures
+  in the ErrorDetailsTest logcat dump — is pre-existing, not a test
+  failure: 11/11 passed.)
 - [x] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
   (Nov 30, 2026): v0.2.8 shipped 20:33 UTC (Release + AAB, both
   signed with the stable keystore — fingerprint verified from the
