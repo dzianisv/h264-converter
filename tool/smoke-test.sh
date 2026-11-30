@@ -35,6 +35,26 @@ ADB_BIN="${ADB_BIN:-adb}"
 ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}"
 adb() { "$ADB_BIN" -s "$ANDROID_SERIAL" "$@"; }
 
+# run_timeout SECS CMD... — portable timeout(1). macOS ships NO `timeout`
+# binary: run 46523573641 failed all 36 API-level queries with
+# "timeout: command not found" while the device was fine (adb devices
+# showed emulator-5554, boot completed in 315s). GNU timeout exists on
+# Linux, so the loop worked there and the gap only showed on macOS.
+# Runs CMD in background, kills it after SECS, exit 124 on timeout.
+run_timeout() {
+  local secs="$1"; shift
+  "$@" &
+  local pid=$!
+  local i
+  for i in $(seq 1 $((secs * 2))); do
+    if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; return $?; fi
+    sleep 0.5
+  done
+  kill "$pid" 2>/dev/null
+  wait "$pid" 2>/dev/null
+  return 124
+}
+
 RUN_ID="${GITHUB_RUN_ID:-local}-$(date +%Y%m%d-%H%M%S)"
 OUT="tool/smoke-screenshots/$RUN_ID"
 mkdir -p "$OUT"
@@ -58,7 +78,7 @@ adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
 say "waiting for device properties to become queryable (API level)"
 API=""
 for i in $(seq 1 36); do
-  API=$(timeout 20 "$ADB_BIN" -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk 2>"$OUT/adb-err.txt" | tr -d '\r')
+  API=$(run_timeout 20 "$ADB_BIN" -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk 2>"$OUT/adb-err.txt" | tr -d '\r')
   if [ "$API" = "35" ]; then
     say "device API level: $API"
     break
@@ -161,7 +181,7 @@ if [ "$RC" != "0" ] && grep -q -E "Unknown API Level|No compatible devices|Canno
   say "infra flake detected (device unresponsive at install time) — retrying once"
   API=""
   for i in $(seq 1 36); do
-    API=$(timeout 20 "$ADB_BIN" -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk 2>"$OUT/adb-err.txt" | tr -d '\r')
+    API=$(run_timeout 20 "$ADB_BIN" -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk 2>"$OUT/adb-err.txt" | tr -d '\r')
     if [ "$API" = "35" ]; then
       say "device API level queryable again: $API"
       break
