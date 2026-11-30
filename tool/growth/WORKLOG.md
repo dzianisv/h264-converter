@@ -217,6 +217,13 @@ Close with a dated reason.
   green version) — the change was the emulator version, not the
   runner image (Nov 17 ran ubuntu-26.04 too). If the pin fails,
   next step is the macOS HAXM runner (free for this public repo).
+  VERDICT Nov 30 (main chat): the pin FAILED the same way —
+  run 46515440072, emulator 37.2.13.0 booted in 444s, then the
+  same post-boot adb Broken pipe (exit 224, 0 tests). The
+  failure is the no-KVM Linux runner, not the emulator version.
+  Follow-up: switch the smoke job to macos-15-intel (HAXM,
+  4 vCPU / 14 GB, verified available in the GitHub runners
+  reference) — PR #26.
 
 ## Done
 - [x] WL-43 Landing + docs still serve v0.2.7 after the v0.2.8 release
