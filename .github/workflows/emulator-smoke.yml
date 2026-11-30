@@ -12,7 +12,7 @@ jobs:
     # pipe (exit 224) before any test runs (runs 46506220464,
     # 46512561673, 46515440072 — the TCG opt-in and the 37.2.13.0 pin
     # both failed the same way). macos-15-intel has HAXM, so the
-    # emulator boots in ~1 min. Free for this public repo.
+    # emulator boots in ~7 min (432s in run 46518500349). Free for this public repo.
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4

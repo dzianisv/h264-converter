@@ -17,6 +17,24 @@
 # Afterwards the workflow uploads tool/smoke-screenshots/ as an
 # artifact (retention 30 days).
 set -u
+
+# adb: use the SAME binary the runner uses, with the explicit serial.
+# Bare `adb` from PATH can be a different binary (its server kills and
+# restarts the runner's server on version mismatch) and with no -s it
+# fails outright when more than one device is visible. Run 46518500349
+# proved the gap: the emulator booted in 432s and the runner's
+# `adb -s emulator-5554` worked, while the script's bare adb returned
+# empty for 3 min — and every diagnostic query discarded stderr
+# (2>/dev/null), so the failure mode was unrecorded. ANDROID_SERIAL
+# overrides the serial (the workflow sets emulator-port 5554).
+ADB_BIN=""
+for _cand in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}"; do
+  if [ -n "$_cand" ] && [ -x "$_cand/platform-tools/adb" ]; then ADB_BIN="$_cand/platform-tools/adb"; break; fi
+done
+ADB_BIN="${ADB_BIN:-adb}"
+ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}"
+adb() { "$ADB_BIN" -s "$ANDROID_SERIAL" "$@"; }
+
 RUN_ID="${GITHUB_RUN_ID:-local}-$(date +%Y%m%d-%H%M%S)"
 OUT="tool/smoke-screenshots/$RUN_ID"
 mkdir -p "$OUT"
@@ -27,6 +45,9 @@ say() { echo "[smoke] $*" | tee -a "$LOG"; }
 say "run id: $RUN_ID"
 
 adb wait-for-device
+say "adb binary: $ADB_BIN (serial $ANDROID_SERIAL)"
+say "adb devices:"
+adb devices 2>&1 | tee -a "$LOG"
 say "device ready: $(adb shell getprop ro.build.model | tr -d '\r') / $(adb shell getprop ro.build.version.release | tr -d '\r')"
 say "waiting for boot_completed"
 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
@@ -37,10 +58,19 @@ adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
 say "waiting for device properties to become queryable (API level)"
 API=""
 for i in $(seq 1 36); do
-  API=$(timeout 20 adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')
+  API=$(timeout 20 "$ADB_BIN" -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk 2>"$OUT/adb-err.txt" | tr -d '\r')
   if [ "$API" = "35" ]; then
     say "device API level: $API"
     break
+  fi
+  # Never discard adb stderr again (run 46518500349: 36 empty queries,
+  # cause unrecorded). Log it, and the device list on the first miss.
+  if [ -s "$OUT/adb-err.txt" ]; then
+    { echo "[smoke] getprop stderr (attempt $i):"; cat "$OUT/adb-err.txt"; } | tee -a "$LOG"
+  fi
+  if [ "$i" = "1" ]; then
+    say "adb devices on first empty query:"
+    adb devices 2>&1 | tee -a "$LOG"
   fi
   sleep 5
 done
@@ -57,12 +87,15 @@ fi
 say "waiting for package + activity services to be registered"
 SERVICES_OK=""
 for i in $(seq 1 36); do
-  PKG=$(adb shell service check package 2>/dev/null | tr -d '\r')
-  ACT=$(adb shell service check activity 2>/dev/null | tr -d '\r')
+  PKG=$(adb shell service check package 2>"$OUT/adb-err.txt" | tr -d '\r')
+  ACT=$(adb shell service check activity 2>>"$OUT/adb-err.txt" | tr -d '\r')
   if echo "$PKG" | grep -q "found" && echo "$ACT" | grep -q "found"; then
     SERVICES_OK=1
     say "package + activity services ready ($PKG / $ACT)"
     break
+  fi
+  if [ -s "$OUT/adb-err.txt" ]; then
+    { echo "[smoke] service-check stderr (attempt $i):"; cat "$OUT/adb-err.txt"; } | tee -a "$LOG"
   fi
   sleep 5
 done
@@ -128,10 +161,13 @@ if [ "$RC" != "0" ] && grep -q -E "Unknown API Level|No compatible devices|Canno
   say "infra flake detected (device unresponsive at install time) — retrying once"
   API=""
   for i in $(seq 1 36); do
-    API=$(timeout 20 adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')
+    API=$(timeout 20 "$ADB_BIN" -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk 2>"$OUT/adb-err.txt" | tr -d '\r')
     if [ "$API" = "35" ]; then
       say "device API level queryable again: $API"
       break
+    fi
+    if [ -s "$OUT/adb-err.txt" ]; then
+      { echo "[smoke] getprop stderr on retry (attempt $i):"; cat "$OUT/adb-err.txt"; } | tee -a "$LOG"
     fi
     sleep 5
   done
