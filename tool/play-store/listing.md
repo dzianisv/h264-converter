@@ -1,7 +1,10 @@
 # Convert264 — Google Play listing (ready to paste into Play Console)
 
-Status: prepared Nov 12, 2026. Not yet submitted — needs a Play Console developer
-account ($25, one-time) and a signed release build (AAB).
+Status: submitted Nov 30, 2026 — app created in Play Console (org account Vibe
+Technologies, LLC), all 12 setup items complete, v0.2.8 AAB live on the internal
+testing track. App name still Convert264 pending WL-13 (due Dec 2). (Console
+state per the Nov 30 main-chat record; this run did not re-verify Console —
+no access from here.)
 
 ## Store identity
 
@@ -82,10 +85,11 @@ convert video to mp4, video converter no ads, offline video converter
 `PRIVACY.md` in the repo. Play Console link:
 https://github.com/dzianisv/h264-converter/blob/main/PRIVACY.md
 
-## Data Safety (DRAFT — for the Play Console form, not yet submitted)
+## Data Safety (filed Nov 30, 2026 — answers as submitted in Play Console)
 
-The Play Console developer account does not exist yet, so this form has
-not been filled in. Draft answers, to paste when the account is created:
+The Data Safety form was filled in when the app was created (Nov 30):
+data collected none, data shared none. The answers below are the record
+of what was filed:
 
 - **Data collected: none. Data shared: none.**
 - Grounding (all verified in the repo at v0.2.5):
@@ -125,18 +129,23 @@ not been filled in. Draft answers, to paste when the account is created:
 
 ## Launch checklist (owner)
 
-- [ ] Play Console developer account created ($25) — founder, needs his payment
-- [ ] Privacy policy URL set (PRIVACY.md link above)
-- [ ] Signed AAB built from a tagged release (v0.2.8 or later) — Play needs AAB,
-      not the sideload APK
-- [ ] Icon, feature graphic, 5 screenshots uploaded
-- [ ] Listing text pasted from this file
-- [ ] Content rating questionnaire filled (Everyone)
-- [ ] Closed testing track first (organization account — Vibe
-      Technologies, LLC — has no 14-day closed-test requirement; verify
-      current Play policy at submission time), then production
+- [x] Play Console developer account created ($25) — org account Vibe
+      Technologies, LLC, verified active Nov 30 (developer ID
+      8842655543970815326; the $25 was already paid — account holds 9 apps)
+- [x] Privacy policy URL set (PRIVACY.md link above)
+- [x] Signed AAB built from a tagged release (v0.2.8 or later) — v0.2.8 AAB
+      live on the internal track since Nov 30
+- [x] Icon, feature graphic, 5 screenshots uploaded
+- [x] Listing text pasted from this file
+- [x] Content rating questionnaire filled (Everyone)
+- [x] Closed testing track first (organization account — Vibe
+      Technologies, LLC — has no 14-day closed-test requirement; internal
+      track live Nov 30, closed track follows Google review)
 - [ ] Watch Vitals daily for the first week
 - [ ] Real Pixel test of the shipped build before production rollout
+
+(Checked items per the Nov 30 main-chat record; this run did not re-verify
+Console — no access from here.)
 
 ## The road to 1M downloads
 
