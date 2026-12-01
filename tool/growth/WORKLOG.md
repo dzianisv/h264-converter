@@ -229,9 +229,37 @@ Close with a dated reason.
   write-back phase's failure mode is unrecorded. Detection stays with
   the unblock sweep's per-run counts (per withdrawal 6129e63, which
   retired the settle-line trailer rule after 5 consecutive omissions).
-  Owner: hourly supervisor / daily loop. Next: if it recurs, capture
-  the failing run's result summary + any failed tool call before
-  backfilling, instead of backfilling blind.
+  Owner: hourly supervisor / daily loop. Next: on recurrence, check the
+  run's own memory entry for a collector mention before backfilling —
+  the result summary is null by design for this job (all runs, settled
+  or not), so it carries no evidence; the memory entry is the capture.
+  Investigation (parent, Dec 1 22:19 WITA, re the 20:40 recurrence):
+  the failure point is the collector tail, not the review. All three
+  missing runs lack any collector mention in their memory entry (12:40
+  left no entry at all; 13:40 and 20:40 record a full review — live
+  readback, stale-ref sweep, open rows — but no collector, no
+  checkpoint/log note); every settled run mentions the collector and
+  'checkpoint + runs log updated'. The checkpoint is the collector's
+  output and the settle line follows it, so when the collector doesn't
+  run, both go missing together. Duration does NOT separate them:
+  19:40 settled in 53s while 20:40 skipped in 86s (scheduler-verified;
+  18:40 settled in 60s). Scheduler records are identical across
+  settled and skipped runs (attempt 1, succeeded, null result_summary,
+  null error_text, worker_phase resolve, no timeout) — the execute phase
+  leaves no trace there, so no root cause is determinable from scheduler
+  records. Leading hypothesis (unproven, fits all evidence): the worker
+  finishes the no-op review + memory append and ends its turn, treating
+  the bookkeeping tail (collector → checkpoint → settle line) as
+  optional — the same behavioral variance as the trailer omissions (runs
+  knew the counts but never put them in the line). Nothing fails loudly
+  when the tail is skipped, and the scheduler reports success. Note:
+  PhotoBackup's 20:24 settle DID carry the single-copy trailer on its
+  first test, so the skill instructions can be followed — the skip is
+  specific to this job's workers, not a broken instruction. Durable fix
+  still open: the settle-gate proposal (a run with no settle line
+  reports itself failed) — implementing it needs a job-body change,
+  which needs Den's yes; skill text alone has now failed repeatedly on
+  this job's tail steps, so no further skill edit is expected to fix it.
 
 ## Done
 - [x] WL-45 Listing file still said "not yet submitted" after the Nov 30
