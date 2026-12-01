@@ -216,6 +216,23 @@ Close with a dated reason.
   Remaining on this row: the PH + mobile-app-release Used-FAIL
   deferral, re-check at Play-live.
 
+- [ ] WL-46 Hourly supervisor runs occasionally leave no settle record
+  (Dec 1, 2026): third occurrence of the same signature — the run is
+  scheduler-SUCCEEDED, its review is done (recorded in
+  ~/memory/2026-12-01.md), but no runs-log entry is written and the
+  checkpoint is not updated. Occurrences: 12:40 WITA (run 6bad7b39,
+  42s) + 13:40 WITA (run a5acb6f8, 52s), both backfilled by the parent
+  14:33 WITA; 20:40 WITA (run ac9b3a6e, 86s), backfilled by the daily
+  session reflection 20:48 WITA. The 18:40 run (60s) DID settle, so
+  short duration alone does not explain it. Root cause unknown — the
+  runs carry no error text and null result summaries, so the
+  write-back phase's failure mode is unrecorded. Detection stays with
+  the unblock sweep's per-run counts (per withdrawal 6129e63, which
+  retired the settle-line trailer rule after 5 consecutive omissions).
+  Owner: hourly supervisor / daily loop. Next: if it recurs, capture
+  the failing run's result summary + any failed tool call before
+  backfilling, instead of backfilling blind.
+
 ## Done
 - [x] WL-45 Listing file still said "not yet submitted" after the Nov 30
   Play submission (Dec 1, 2026): the WL-42 mobile-app-release re-check
@@ -1241,6 +1258,41 @@ Close with a dated reason.
   the daily loop owns follow-up, no new escalation sent. Article lane
   exhausted at 10. No skill fix needed; no fix attempted; nothing new
   for Den. No chat report (healthy no-op day).
+
+- [x] Dec 1, 2026 — NOT STOPPED (healthy, no-op day, with a bookkeeping
+  fix). Verdict from live readback 13:51 UTC: 0 open GitHub issues, 0
+  open PRs, last 5 CI runs green (latest 46557521254, WL-45 merge),
+  v0.2.8 latest release (2026-11-30T20:33:38Z), working tree clean at
+  47b806d. Landing page live (browser.open crawled 13:51 UTC),
+  Download serves v0.2.8, FAQ Pro $9.99 / 51 MB. All 5 jobs enabled
+  (daily loop, hourly supervisor, daily growth sweep, weekly
+  reflection, this reflection). Daily loop last ran Dec 1 08:48 WITA
+  succeeded (KPI pushed, framework commit 35a78cb); growth sweep same
+  time succeeded (WL-45 done, PR #29 merged 95473b3); hourly
+  supervisor ran every hour through 20:40 WITA today, all
+  scheduler-succeeded; weekly reflection last ran Nov 29 succeeded
+  (Week 3), next Dec 7 (expected). Chat: latest turns are the unblock
+  sweep's runs-log pushes + the 18:40 supervisor delivery; no stalled
+  agent, no new question for Den. FINDING (bookkeeping, not a stop):
+  the 20:40 WITA supervisor run (ac9b3a6e) did its review (memory
+  entry) but left no runs-log entry and no checkpoint update — third
+  occurrence of the skipped-settle signature (12:40 + 13:40 earlier
+  today). FIXED this run: 20:40 settle backfilled with fresh live
+  re-verification (runs log 271→272 lines; goal copy is a symlink, so
+  both copies agree by construction) + checkpoint Updated → 20:40
+  WITA; recorded as open row WL-46 (root cause unknown — runs carry no
+  error text; next recurrence must capture the failing run's result
+  summary before backfilling). CLOSED OBSERVATION: the settle-line
+  trailer omissions (14:40–19:40) are NOT a defect — the trailer rule
+  was withdrawn by framework commit 6129e63 (verified in the repo
+  log; exec-check 04:16 PST closed repeat #5 by the withdrawal; local
+  skill copy has no trailer rule, in sync). The 18:27 sweep push in
+  chat predates the withdrawal and is stale. No skill fix needed. All
+  open rows are founder-gated (WL-01/09/10/13/15/30/36/40/42 + WL-46
+  bookkeeping); WL-13 name + WL-40 token half come due Dec 2
+  (tomorrow) — the daily loop owns follow-up, no new escalation sent.
+  Article lane exhausted at 10. No chat report (healthy no-op day;
+  the fix is loop bookkeeping, and the sweep already watches this log).
 
 ## Daily growth sweep notes
 
