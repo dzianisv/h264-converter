@@ -24,17 +24,6 @@ Close with a dated reason.
 
 ## Open
 
-- [ ] WL-45 Listing file still says "not yet submitted" after the Nov 30
-  Play submission (Dec 1, 2026): the WL-42 mobile-app-release re-check
-  found three stale refs in `tool/play-store/listing.md` (same class as
-  WL-32/33/38/43) — header status "Not yet submitted — needs a Play
-  Console developer account ($25) and a signed release build", Data Safety
-  intro "The Play Console developer account does not exist yet", and the
-  launch checklist all unchecked — while the app was created Nov 30, all
-  12 setup items are complete, and the v0.2.8 AAB is live on the internal
-  track. Fix: header + Data Safety intro + checklist to the submitted
-  state, with the Console-state attribution (Nov 30 main-chat record, not
-  re-verified — no Console access from here). Owner: Muse.
 - [ ] WL-30 Directory submissions (Nov 15, 2026): per social-marketing
   lane + Week 2 plan — submit Convert264 to free directories
   (AlternativeTo, DevHunt, BetaList, Product Hunt, Show HN, Indie
@@ -228,6 +217,18 @@ Close with a dated reason.
   deferral, re-check at Play-live.
 
 ## Done
+- [x] WL-45 Listing file still said "not yet submitted" after the Nov 30
+  Play submission (Dec 1, 2026): the WL-42 mobile-app-release re-check
+  found three stale refs in `tool/play-store/listing.md` (same class as
+  WL-32/33/38/43) — header status "Not yet submitted", Data Safety intro
+  "The Play Console developer account does not exist yet", and the launch
+  checklist all unchecked — while the app was created Nov 30, all 12
+  setup items are complete, and the v0.2.8 AAB is live on the internal
+  track. Fixed: header + Data Safety intro + checklist to the submitted
+  state, with the Console-state attribution (Nov 30 main-chat record, not
+  re-verified — no Console access from here). DONE Dec 1 (PR #29, merge
+  95473b3; PR CI 46557046018 success, merge run 46557090354 success,
+  Pages deploy 46557087540 success). Owner: Muse.
 - [x] WL-44 Smoke: emulator refuses to start on the ubuntu-26.04
   runner (Nov 30, 2026): v0.2.8 smoke run 46506220464 failed TWICE
   (original + re-run) with "Timeout waiting for emulator to boot" —
