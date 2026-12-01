@@ -24,6 +24,17 @@ Close with a dated reason.
 
 ## Open
 
+- [ ] WL-45 Listing file still says "not yet submitted" after the Nov 30
+  Play submission (Dec 1, 2026): the WL-42 mobile-app-release re-check
+  found three stale refs in `tool/play-store/listing.md` (same class as
+  WL-32/33/38/43) — header status "Not yet submitted — needs a Play
+  Console developer account ($25) and a signed release build", Data Safety
+  intro "The Play Console developer account does not exist yet", and the
+  launch checklist all unchecked — while the app was created Nov 30, all
+  12 setup items are complete, and the v0.2.8 AAB is live on the internal
+  track. Fix: header + Data Safety intro + checklist to the submitted
+  state, with the Console-state attribution (Nov 30 main-chat record, not
+  re-verified — no Console access from here). Owner: Muse.
 - [ ] WL-30 Directory submissions (Nov 15, 2026): per social-marketing
   lane + Week 2 plan — submit Convert264 to free directories
   (AlternativeTo, DevHunt, BetaList, Product Hunt, Show HN, Indie
@@ -194,6 +205,21 @@ Close with a dated reason.
   mobile-app-release deferred per the new Stage-0 clause in the
   dispatcher skill (product-manager, Nov 22): re-check at Play-live /
   first PH launch. Owner: Muse. Re-check trigger: WL-02 clears.
+  PROGRESS Dec 1 (daily growth sweep): mobile-app-release half USED —
+  sequencing + anti-rejection checklist run against the Nov 30 Console
+  state + code readback: build-first rule satisfied (v0.2.8 AAB uploaded,
+  convert264_pro ACTIVE $9.99, license tester set); paywall uses the
+  store-reported price (queryProductDetails, $9.99 fallback only when
+  Play has not returned one); purchases restore via queryPurchasesAsync
+  on refresh + unacknowledged purchases acknowledged (no visible Restore
+  button — Google does not require one, purchases restore automatically);
+  org account, no 14-day closed-test rule; listing copy distinctive, no
+  trademarked names. ASO re-checked the same run: title 28, short 74,
+  MP4 4x / MKV 2x / MOV 2x / WebM 2x in the 188-word full description,
+  5 screenshots, feature graphic, icon, review prompt wired. The
+  listing.md staleness this check surfaced is WL-45. Remaining on this
+  row: the Product Hunt Used-FAIL deferral — PH launch waits for
+  production (first public launch, his go-ahead).
   PROGRESS Nov 22 18:15 PST (daily loop): ASO + screenshots halves
   DONE — store-05-done.png built from the real v0.2.7 smoke capture,
   critic PASS, PR #20 merged d1efaa5, merge runs green (Android PR

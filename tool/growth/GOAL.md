@@ -40,7 +40,12 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
   covered + top core fight "convert video to mp4" covered + secondary
   "trim video android" / "video trimmer" covered
   (verified Nov 15 — latest article trim-video.html HTTP 200).
-- Latest build: v0.2.7 (tag; Release published Nov 17, 2026 18:57 UTC,
+- Latest build: v0.2.8 (tag; Release published Nov 30, 2026 20:33 UTC,
+  APK + AAB, both stable-keystore signed — SHA256
+  34:2B:27:A8:…:D1:BA:F7; AAB live on the internal testing track since
+  Nov 30 2:06 PM; smoke test GREEN on run 46526113682 Dec 1, 11/11 in
+  26m33s — WL-44 smoke-rig fix; WL-43 landing v0.2.8 refs).
+  Previous: v0.2.7 (tag; Release published Nov 17, 2026 18:57 UTC,
   APK 51,300,028 B + AAB 32,398,402 B; smoke test GREEN on run
   44180827378 in 37m8s, 11/11 — WL-37 AAB-path fix + WL-39
   ProUpsellTest scroll fix; WL-18 closed as not-reproducible-on-emulator).
