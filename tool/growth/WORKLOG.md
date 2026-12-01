@@ -216,7 +216,9 @@ Close with a dated reason.
   Remaining on this row: the PH + mobile-app-release Used-FAIL
   deferral, re-check at Play-live.
 
-- [ ] WL-46 Hourly supervisor runs occasionally leave no settle record
+
+## Done
+- [x] WL-46 Hourly supervisor runs occasionally leave no settle record
   (Dec 1, 2026): third occurrence of the same signature — the run is
   scheduler-SUCCEEDED, its review is done (recorded in
   ~/memory/2026-12-01.md), but no runs-log entry is written and the
@@ -260,8 +262,22 @@ Close with a dated reason.
   reports itself failed) — implementing it needs a job-body change,
   which needs Den's yes; skill text alone has now failed repeatedly on
   this job's tail steps, so no further skill edit is expected to fix it.
-
-## Done
+  CLOSED Dec 2, 2026 (per-project unblock sweep 01:17 WITA, per exec-check
+  09:16 PST Dec 1): reconciliation — the FAILURE POINT is identified and
+  recorded (commit d1cba7c): the collector tail (collector → checkpoint →
+  settle line) is skipped; the worker ends its turn after review + memory
+  append. The underlying WHY still stands unknown: it is not determinable
+  from any available record — scheduler records are identical across
+  settled and skipped runs, duration does not discriminate (19:40 settled
+  in 53s, 20:40 skipped in 86s), and the missing runs carry no error text.
+  So 'root cause unknown' in this row meant the why, not the where — the
+  where is now pinned. Watch closed by compliance: four consecutive in-run
+  settles since the last skip (21:40, 22:40, 23:40, 00:40 — runs-log lines
+  273–276, checkpoint Updated 00:40 WITA). Ongoing detection stays with
+  the unblock sweep's per-run counts; a recurrence reopens as a new row.
+  The durable fix (settle-gate proposal — a run with no settle line reports
+  itself failed) is NOT closed by this row: it needs a job-body change and
+  Den's yes, tracked in exec-check proposals.
 - [x] WL-45 Listing file still said "not yet submitted" after the Nov 30
   Play submission (Dec 1, 2026): the WL-42 mobile-app-release re-check
   found three stale refs in `tool/play-store/listing.md` (same class as
