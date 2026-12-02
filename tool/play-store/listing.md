@@ -67,19 +67,18 @@ convert video to mp4, video converter no ads, offline video converter
 - `feature-graphic-1024x500.png` — 1024×500 feature graphic
 - `store-01-launch.png` — 1080×1920, "Convert any video"
 - `store-02-queue.png` — 1080×1920, "A whole queue, one tap"
-- `store-03-trim.png` — 1080×1920, "Trim with a real preview"
+- `store-03-settings.png` — 1080×1920, "Pick any format, codec, quality"
 - `store-04-converting.png` — 1080×1920, "Watch it convert"
 - `store-05-done.png` — 1080×1920, "Done. Open it or share it."
-- All five screenshots show the real app (emulator captures from the v0.2.0
-  smoke run for 01–04; 05 is a v0.2.7 capture from verification smoke
-  44180827378, green 11/11). Replace with Pixel captures once the real phone
+- All five screenshots show the real app (emulator captures from the
+  v0.2.9 smoke re-run 46832040569, green 11/11, Dec 2, 2026 — ReVid
+  build). 03 is the settings shot now, not trim: the smoke test
+  captures no trim screen, so the third slot shows the format/codec
+  choice instead. Replace with Pixel captures once the real phone
   is tested.
-- Critic verdict, store-05 (Nov 23, 2026): PASS — KPI (shows the done payoff
-  that closes the conversion loop), product (real v0.2.7 flow, matches the
-  listing's "open and share when it's done"), brand (navy #0F172A, white
-  headline, dark-bold/purple accent). Note: built in the app-store-screenshots
-  editor, so its phone frame is the editor's dark Android bezel, not the thin
-  white border on 01–04; same layout and brand otherwise.
+- store-05 (Dec 2, 2026): raw re-run capture, no editor frame — shows
+  the done payoff that closes the conversion loop ("Done. Open it or
+  share it.").
 
 ## Privacy policy
 
