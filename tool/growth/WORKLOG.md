@@ -24,16 +24,6 @@ Close with a dated reason.
 
 ## Open
 
-- [ ] WL-47 Landing + docs still serve v0.2.8 after the v0.2.9 release
-  (Dec 2, 2026): v0.2.9 shipped 06:55 UTC (Release + AAB, tag smoke
-  46827867279 GREEN 11/11) but the landing Download button +
-  llms.txt still pointed at v0.2.8, and GOAL.md still listed v0.2.8
-  as the latest build (same class as WL-32/WL-43). The v0.2.8 AAB
-  is still the one live on the internal track — the v0.2.9 AAB
-  upload is pending (main chat / WL-36) — so listing.md's track
-  lines are NOT stale and are left alone. Fix: bump the Download
-  button + llms.txt + GOAL.md latest-build line to v0.2.9.
-  Owner: Muse.
 - [ ] WL-30 Directory submissions (Nov 15, 2026): per social-marketing
   lane + Week 2 plan — submit Convert264 to free directories
   (AlternativeTo, DevHunt, BetaList, Product Hunt, Show HN, Indie
@@ -236,6 +226,21 @@ Close with a dated reason.
 
 
 ## Done
+- [x] WL-47 Landing + docs still serve v0.2.8 after the v0.2.9 release
+  (Dec 2, 2026): v0.2.9 shipped 06:55 UTC (Release + AAB, tag smoke
+  46827867279 GREEN 11/11) but the landing Download button +
+  llms.txt still pointed at v0.2.8, and GOAL.md still listed v0.2.8
+  as the latest build (same class as WL-32/WL-43). The v0.2.8 AAB
+  is still the one live on the internal track — the v0.2.9 AAB
+  upload is pending (main chat / WL-36) — so listing.md's track
+  lines are NOT stale and are left alone.
+  DONE Dec 2 (PR #32, merge e9d8ce1; PR CI 46835225080 success,
+  merge run 46835634732 success, Pages deploy 46835632572 success;
+  live landing verified this run: Download serves v0.2.9 (APK,
+  51 MB), llms.txt 200 with v0.2.9; v0.2.9 AAB fingerprint
+  re-verified this run from the shipped artifact, SHA256
+  34:2B:27:A8:…:D1:BA:F7, Vibe Technologies LLC, valid to 2051).
+  Owner: Muse.
 - [x] WL-46 Hourly supervisor runs occasionally leave no settle record
   (Dec 1, 2026): third occurrence of the same signature — the run is
   scheduler-SUCCEEDED, its review is done (recorded in
