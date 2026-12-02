@@ -784,6 +784,15 @@ Close with a dated reason.
   both resolved in competitors.md — the first pass had conflated two distinct
   Inverse AI listings (converter = com.inverseai.video_converter, 18M installs,
   ~209K ratings, the real leader); Code Craft identity confirmed unchanged.
+  RE-CHECKED Dec 2, 2026 (daily growth sweep): leader flat — 4.53★,
+  209,690 ratings, 18M installs, ~100K last 30 days, still on the Jan 5,
+  2026 build; VidSoftLab flat — 4.48★, 80,414 ratings, 8M installs,
+  ~19K last 30 days, still on the Nov 2025 build. New entrant in our exact
+  niche: fwit "Video Converter & Compressor" (com.fwit.videoconverter),
+  no-ads FFmpeg, 15K installs, 5.1K in the last 30 days, updated Nov 18,
+  2026 — recorded in competitors.md. One open conflict: AppBrain shows
+  com.video_converter.video_compressor updated Dec 21, 2025 vs the Nov 15
+  Play read of Oct 11, 2026 — re-verify from Play on the next pass.
 
 - [x] WL-08 First useful article: a how-to that works without the app
   (mention Convert264 once, at the end). DONE Nov 14, 2026 (pulled

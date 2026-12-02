@@ -25,6 +25,16 @@ all read Nov 13, 2026. No numbers invented.
   package `com.inverseai.video_converter` (AppBrain data Nov 7, 2026:
   18M installs, 4.5★, 209,288 ratings, last updated Jan 5, 2026) —
   the larger of the two, and the real category leader by ratings.
+- RE-CHECKED Dec 2, 2026 (AppBrain, crawl ~Nov 30): 4.53★, 209,690
+  ratings (androidrank shows 216,006 as of Oct 31 — source discrepancy,
+  AppBrain taken as primary), 18M installs, ~100K in the last 30 days
+  (~3.5K/day), last updated Jan 5, 2026 — unchanged since January.
+  Essentially flat vs Nov 15 (209,288 → 209,690 ratings): the leader is
+  coasting on a 10-month-old build while still adding ~3.5K installs/day.
+- Sibling `com.video_converter.video_compressor` ("Compress Video Size
+  Compressor"): AppBrain now shows 4.47★, 178,150 ratings, 8.2M installs,
+  last updated Dec 21, 2025 — the update date conflicts with the Nov 15
+  Play read (Oct 11, 2026); re-verify from Play directly on the next pass.
 - Free with ads + PRO paywall; conversion to MP4/MKV/AVI/3GP/FLV/MTS/M4V/MOV
   is a PRO feature. Batch queue included.
 - 1-star complaints (Nov 13): lifetime purchase advertised $9.99 but
@@ -57,8 +67,10 @@ all read Nov 13, 2026. No numbers invented.
 - Size: 64 MB. Contains ads + in-app purchases. FFmpeg-based (LGPL).
 - 1-star complaints: "Does its job (60% of the time)"; "ads are awful";
   free tier limited, quality slightly degraded; **no queue option**.
-- 8M installs with a year-old build: the demand is durable, the product
-  is coasting. Beating it = same formats, no ads, a real queue, current build.
+- RE-CHECKED Dec 2, 2026 (AppBrain, crawl ~Nov 30): 4.48★, 80,414
+  ratings, 8M installs, ~19K in the last 30 days (~630/day), last
+  updated Nov 22, 2025 — flat vs Nov 15 (80.3K → 80.4K ratings) and
+  still a year stale. The demand is durable, the product is coasting.
 - Screenshots (Nov 14, first three): 1) Wide banner "Video Converter —
   Your Freedom To Creativity" over a Welcome screen (Video Tools: Video
   Cutter, Join Video, SlowMotion Video, Reverse Video, Compress Video;
@@ -183,6 +195,21 @@ all read Nov 13, 2026. No numbers invented.
 - This is Convert264's exact niche (private, free, no-ads FFmpeg converter)
   and it has had no maintained occupant since 2019. The gap is real.
 
+## New entrant (Dec 2, 2026): Video Converter & Compressor — fwit
+
+- Package: `com.fwit.videoconverter`
+- No-ads, on-device FFmpeg converter — the same niche as Convert264.
+  Launched June 2026; 15K installs, 5.1K of them in the last 30 days
+  (~170/day), no ratings yet; last updated Nov 18, 2026 (AppBrain,
+  crawl ~Nov 30). Growing fast for its size: a third of its installs
+  came in the last month.
+- Early 1-star reviews already report h264↔h265 conversion crashes —
+  the reliability failure Convert264's WL-12 fix is built to avoid.
+- Implication: the no-ads FFmpeg niche is no longer empty — a maintained
+  rival is already in it and growing. Convert264's opening is still the
+  same (free core, no ads, reliable outputs, real queue), but the
+  first-mover window is closing; watch this one on the next pass.
+
 ## Repeated complaints across competitors (the demand)
 
 Confirmed by the Nov 14 deeper sampling (top 10 newest 1-star reviews
@@ -236,3 +263,11 @@ per app, from the live Play listings) — the ranking below held:
   19 MB) and format breadth; SilentLexx's screenshots sell nothing
   (raw terminal UI). Our screenshots must promise the outcome
   (converted file, no ads) in plain words, not show raw UI.
+- RE-CHECKED Dec 2, 2026 (daily growth sweep): leader flat (209,288 →
+  209,690 ratings, still on the Jan 5 build, ~3.5K installs/day);
+  VidSoftLab flat (80.3K → 80.4K ratings, still on the Nov 2025 build,
+  ~630/day); new entrant fwit `com.fwit.videoconverter` added — a
+  no-ads FFmpeg converter in our exact niche, 15K installs, 5.1K in
+  the last 30 days, growing fast. Next pass: re-verify the
+  `com.video_converter.video_compressor` update-date conflict from
+  Play directly (AppBrain Dec 21, 2025 vs Play Oct 11, 2026).
