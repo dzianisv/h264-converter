@@ -14,11 +14,11 @@ import androidx.test.platform.app.InstrumentationRegistry
  * Captures the current Compose root as a PNG.
  *
  * Screenshots are written via MediaStore into the public
- * Pictures/Convert264-shots/ directory (NOT the app-private external
+ * Pictures/ReVid-shots/ directory (NOT the app-private external
  * files dir — adb shell cannot read app-private scoped storage on
  * API 30+, so screenshots written there could never be pulled off
  * the emulator). The CI runner script pulls
- * /sdcard/Pictures/Convert264-shots/ into
+ * /sdcard/Pictures/ReVid-shots/ into
  * tool/smoke-screenshots/<run-id>/screenshots/, so screenshots
  * survive the run under unique, non-overwriting names.
  *
@@ -34,7 +34,7 @@ fun captureScreenshot(
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "$name.png")
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Convert264-shots")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/ReVid-shots")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }

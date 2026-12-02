@@ -46,7 +46,7 @@ class ProUpsellTest {
         // Fresh install on the emulator: not Pro.
         scrollTo("get_pro_button")
         composeRule.onNodeWithTag("get_pro_button").performClick()
-        composeRule.onNodeWithText("Convert264 Pro").assertIsDisplayed()
+        composeRule.onNodeWithText("ReVid Pro").assertIsDisplayed()
         composeRule.onNodeWithText("One-time purchase, \$9.99. No subscription.", substring = true)
             .assertIsDisplayed()
         composeRule.onNodeWithTag("buy_pro_button").assertIsNotEnabled()
@@ -55,6 +55,6 @@ class ProUpsellTest {
         // The whole-folder entry opens the same upsell for free users.
         scrollTo("add_folder_button")
         composeRule.onNodeWithTag("add_folder_button").performClick()
-        composeRule.onNodeWithText("Convert264 Pro").assertIsDisplayed()
+        composeRule.onNodeWithText("ReVid Pro").assertIsDisplayed()
     }
 }

@@ -38,7 +38,7 @@ import kotlinx.coroutines.withContext
  * command is built from [ConversionSettings], progress comes from
  * ffmpeg's own statistics callback (output time / trimmed
  * duration — a real percent, never a time-based estimate), and
- * the finished file is published to Movies/Convert264 exactly
+ * the finished file is published to Movies/ReVid exactly
  * like the old engine did.
  *
  * Cancellation: [cancel] cancels the running FFmpeg session.
@@ -92,15 +92,15 @@ class FfmpegTranscoder(private val context: Context) {
         val totalTrimDurationMs = (trimEnd - trimStart).coerceAtLeast(100L)
 
         val moviesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
-        val convert264Dir = File(moviesDir, "Convert264").apply { if (!exists()) mkdirs() }
+        val revidDir = File(moviesDir, "ReVid").apply { if (!exists()) mkdirs() }
 
         val outputName = FormatUtils.generateUniqueOutputName(
             originalName = videoInfo.name,
-            targetDirectory = convert264Dir,
+            targetDirectory = revidDir,
             suffix = settings.videoCodec.shortName,
             extension = settings.container.extension,
         )
-        val finalOutputFile = File(convert264Dir, outputName)
+        val finalOutputFile = File(revidDir, outputName)
 
         // Stage input + output in the app cache so cancellation /
         // errors leave no partial files in Movies/.
@@ -303,7 +303,7 @@ class FfmpegTranscoder(private val context: Context) {
     }
 
     /**
-     * Copies the staging file to Movies/Convert264, registers with
+     * Copies the staging file to Movies/ReVid, registers with
      * MediaStore & MediaScanner. Same behaviour as the old Media3
      * engine: the MediaStore insert is a fallback ONLY when the
      * direct file write failed — inserting unconditionally left
@@ -343,7 +343,7 @@ class FfmpegTranscoder(private val context: Context) {
                 val values = ContentValues().apply {
                     put(MediaStore.Video.Media.DISPLAY_NAME, displayName)
                     put(MediaStore.Video.Media.MIME_TYPE, mimeType)
-                    put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Convert264")
+                    put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/ReVid")
                     put(MediaStore.Video.Media.IS_PENDING, 0)
                 }
                 context.contentResolver.insert(
@@ -372,7 +372,7 @@ class FfmpegTranscoder(private val context: Context) {
 
         // Success means the file the result points at is real
         // and non-empty. The MediaStore fallback above lands at
-        // this same path (Movies/Convert264/<displayName>), so a
+        // this same path (Movies/ReVid/<displayName>), so a
         // fallback-only success still counts — but a 0-byte row
         // left behind by a failed fallback copy does not.
         return targetFile.exists() && targetFile.length() > 0L

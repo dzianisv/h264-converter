@@ -1,4 +1,4 @@
-# Convert264 — Decision Log
+# ReVid — Decision Log
 
 Every closed decision: decision, date, decider, reason in one line. A
 decision in this log is closed — a new session does not re-open it without
@@ -57,3 +57,10 @@ new evidence.
   the edge — competitors paywall basic conversion and get 1-star
   complaints for it; $9.99 is the category's advertised lifetime
   price and matches SnapDisk's Pro; one-time, no subscription.
+- 2026-12-02 — App name DECIDED: ReVid. Decider: owner (picked Dec 2
+  over VidSwitch and keeping Convert264). Reason: '264' means nothing
+  to a normal person; ReVid is short and clear on Play. Rename =
+  display name + store title + repo/landing copy only; applicationId
+  dev.dzianisv.convert264 and Pro product ID convert264_pro unchanged;
+  outputs move Movies/Convert264 → Movies/ReVid. Rename in PR
+  rename/revid-wl13; ships in v0.2.9.

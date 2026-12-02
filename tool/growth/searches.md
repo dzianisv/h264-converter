@@ -1,4 +1,4 @@
-# Convert264 — searches to win
+# ReVid — searches to win
 
 Keywords from the store listing (tool/play-store/listing.md). Scored Nov 14,
 2026 (WL-11, pulled forward from Nov 20).

@@ -1,11 +1,12 @@
-# Convert264 — goal file (app-product-owner)
+# ReVid — goal file (app-product-owner)
 
 Owner: Dzianis Vashchuk. Product owner: Muse, running the `app-product-owner`
 skill (`dzianisv/skills-internal`, local copy in `~/workspace/custom-skills/`).
 Repo: `dzianisv/h264-converter`. Package: `dev.dzianisv.convert264`.
 Hub: Notion "ffmpeg app" page. Chat: the "ffmpeg app" side chat.
 Goal record: `Convert264: 1M downloads on Google Play` (slug
-`convert264-1m-downloads-on-google-play`).
+`convert264-1m-downloads-on-google-play`). App renamed ReVid Dec 2, 2026
+(WL-13, owner pick); goal record name unchanged.
 
 ## Goal (owner's words)
 
@@ -137,7 +138,7 @@ still open.
   + listing, next growth work.
 - Weekly reflection — Mondays ~09:48 WITA; writes the reflection and the
   next three actions into this file.
-- Daily session reflection — 21:48 WITA; reflects on the Convert264 /
+- Daily session reflection — 21:48 WITA; reflects on the ReVid /
   ffmpeg session only (bounded scope, Nov 14).
 - The four-role set (loop + supervisor + sweep + reflection) is complete
   since the Nov 14 framework adoption, which superseded the Nov 13
@@ -342,7 +343,7 @@ Week 2 (publish) still cannot start until WL-02 clears.
   unanswered since Nov 16 (13 days).
 - `last_blocker_check.py` still returns NOT-FIRED on a read failure
   each supervisor run (script targets the AgentPod repo via a missing
-  gh_api.py helper, yields no Convert264 verdict) — no dispatch owed
+  gh_api.py helper, yields no ReVid verdict) — no dispatch owed
   while >1 criterion is unproven, but a product-local collector is
   still missing; owned by the daily loop, not this reflection.
 - Article lane exhausted at 10; no new articles this week.

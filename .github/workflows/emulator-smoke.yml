@@ -31,7 +31,7 @@ jobs:
           gradle-version: 9.3.1
       - name: Generate CI debug keystore
         run: |
-          keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Convert264 CI, OU=CI, O=CI, L=CI, ST=CI, C=US" -noprompt
+          keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ReVid CI, OU=CI, O=CI, L=CI, ST=CI, C=US" -noprompt
       - name: Emulator smoke test (instrumented, in-process)
         uses: reactivecircus/android-emulator-runner@v2
         with:

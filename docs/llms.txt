@@ -1,6 +1,6 @@
-# Convert264
+# ReVid
 
-> Convert264 is a free video converter for Android. No ads, no account, no watermark — your videos never leave your phone.
+> ReVid is a free video converter for Android. No ads, no account, no watermark — your videos never leave your phone.
 
 ## What it does
 
@@ -16,7 +16,7 @@ Convert any video on your Android phone: pick a video or share one to the app, c
 
 ## Privacy
 
-Convert264 collects nothing. Conversion runs entirely on your device; the app has no internet permission, so your videos cannot leave your phone.
+ReVid collects nothing. Conversion runs entirely on your device; the app has no internet permission, so your videos cannot leave your phone.
 
 ## How-to guides
 

@@ -1,4 +1,4 @@
-# Convert264 — directory submissions (WL-30)
+# ReVid — directory submissions (WL-30)
 
 Week 2 plan item (directories in the first week, social-marketing lane).
 Researched 2026-11-15 by the hourly supervisor. Sources: dev.to "35 Best
@@ -8,14 +8,14 @@ okara.ai "Product Hunt Alternatives" (Sep 2026), AlternativeTo add page
 
 ## Submission copy (use verbatim everywhere)
 
-- **Name:** Convert264
+- **Name:** ReVid
 - **URL:** https://dzianisv.github.io/h264-converter/
 - **Tagline (48 chars):** Free on-device Android video converter — no ads
-- **Short description (300 chars):** Convert264 converts videos on your
+- **Short description (300 chars):** ReVid converts videos on your
   Android phone — MP4, MKV, MOV, WebM with H.264, H.265, VP9. Trim with a
   real preview, queue multiple files. No ads, no account, no watermark,
   and no internet permission — your videos never leave your device.
-- **Long description (500 chars):** Convert264 is a free video converter
+- **Long description (500 chars):** ReVid is a free video converter
   for Android that works entirely on your phone. Convert to MP4, MKV, MOV
   or WebM with H.264, H.265, VP9, MPEG-4 or Copy video and AAC, MP3, Opus,
   Vorbis, FLAC or Copy audio. Trim with a real preview and queue multiple

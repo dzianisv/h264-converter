@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emulator smoke driver for Convert264.
+"""Emulator smoke driver for ReVid.
 
 Drives the real UI via `adb shell uiautomator dump` — matches on
 text / content-desc, taps node bounds centers, never hard-codes
@@ -197,12 +197,12 @@ def check_error(nodes):
 
 def main():
     os.makedirs(SHOT_DIR, exist_ok=True)
-    log("=== Convert264 emulator smoke test ===")
+    log("=== ReVid emulator smoke test ===")
 
     # 1. Launch
-    nodes = wait_for(lambda ns: find(ns, text="Convert264") is not None, 180, "app title")
+    nodes = wait_for(lambda ns: find(ns, text="ReVid") is not None, 180, "app title")
     if nodes is None:
-        log("FAIL: app title 'Convert264' never appeared")
+        log("FAIL: app title 'ReVid' never appeared")
         screenshot("99-failure.png")
         return 1
     log("app launched, title visible")

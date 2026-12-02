@@ -1,4 +1,4 @@
-# Convert264 — history
+# ReVid — history
 
 - **Nov 8, 2026** — v0.1.0: first CI-built release (18.2 MB), emulator
   conversion proven. Built in Google AI Studio as "Convert264".

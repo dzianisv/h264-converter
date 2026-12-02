@@ -1,4 +1,4 @@
-# Convert264 — reviews
+# ReVid — reviews
 
 No reviews yet — the app is not on Play (Stage 0). When it is live:
 

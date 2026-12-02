@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Convert264"
+rootProject.name = "ReVid"
 
 include(":app")

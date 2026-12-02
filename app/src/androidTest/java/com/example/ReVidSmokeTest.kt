@@ -32,7 +32,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * End-to-end smoke test for Convert264 v0.2.0 (FFmpeg engine,
+ * End-to-end smoke test for ReVid v0.2.0 (FFmpeg engine,
  * queue UI), run on a real emulator via `gradle
  * connectedDebugAndroidTest` (see .github/workflows/emulator-smoke.yml).
  *
@@ -69,7 +69,7 @@ import org.junit.Test
  * gates on at least one real (available) percent — a 0% that never
  * moves would fail.
  */
-class Convert264SmokeTest {
+class ReVidSmokeTest {
 
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
@@ -475,9 +475,9 @@ class Convert264SmokeTest {
         val outs = newestOutputFiles()
         val mediaStoreHits = queryMediaStore()
         println("SMOKE output dir contents: ${outputDirListing()}")
-        println("SMOKE MediaStore Convert264 entries: $mediaStoreHits")
+        println("SMOKE MediaStore ReVid entries: $mediaStoreHits")
         assertTrue(
-            "Expected 2 _vp9.mkv outputs in Movies/Convert264 " +
+            "Expected 2 _vp9.mkv outputs in Movies/ReVid " +
                 "(dir: ${outputDirListing()}, MediaStore: $mediaStoreHits)",
             outs.size >= 2,
         )
@@ -508,7 +508,7 @@ class Convert264SmokeTest {
 
     private fun outputDir(): File = File(
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES),
-        "Convert264",
+        "ReVid",
     )
 
     private fun outputDirListing(): List<String> =
@@ -537,7 +537,7 @@ class Convert264SmokeTest {
                 MediaStore.Video.Media.SIZE,
             ),
             "${MediaStore.Video.Media.RELATIVE_PATH} LIKE ?",
-            arrayOf("%Convert264%"),
+            arrayOf("%ReVid%"),
             null,
         )?.use { cursor ->
             val nameIdx = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)

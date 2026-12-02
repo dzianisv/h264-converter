@@ -14,7 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 // Dynamic color (Android 12+) is a stock Material 3 feature and
 // is kept: on a Pixel the app follows the system wallpaper colors.
 @Composable
-fun Convert264Theme(
+fun ReVidTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
@@ -41,5 +41,5 @@ fun MyApplicationTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    Convert264Theme(darkTheme = darkTheme, dynamicColor = dynamicColor, content = content)
+    ReVidTheme(darkTheme = darkTheme, dynamicColor = dynamicColor, content = content)
 }

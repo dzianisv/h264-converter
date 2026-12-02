@@ -98,7 +98,7 @@ fun QueueScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(text = "Convert264") },
+                title = { Text(text = "ReVid") },
                 actions = {
                     IconButton(
                         enabled = canStart,
@@ -269,7 +269,7 @@ fun QueueScreen(
                             onClick = { showProDialog = true },
                             modifier = Modifier.testTag("get_pro_button")
                         ) {
-                            Text(text = "Get Convert264 Pro")
+                            Text(text = "Get ReVid Pro")
                         }
                     }
                 }
@@ -283,7 +283,7 @@ fun QueueScreen(
                         onClick = { ReviewPrompt.openStoreListing(context) },
                         modifier = Modifier.testTag("rate_app_button")
                     ) {
-                        Text(text = "Rate Convert264 on Google Play")
+                        Text(text = "Rate ReVid on Google Play")
                     }
                 }
             }
@@ -310,7 +310,7 @@ fun QueueScreen(
                     showProDialog = false
                     viewModel.clearPurchaseFailed()
                 },
-                title = { Text(text = "Convert264 Pro") },
+                title = { Text(text = "ReVid Pro") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
