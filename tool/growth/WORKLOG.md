@@ -105,6 +105,14 @@ Close with a dated reason.
   ReVid (short but unclear). All four .com domains registered. Rename is
   display name + store title + repo/landing copy only — applicationId
   never changes. Rename in PR rename/revid-wl13; ships in v0.2.9.
+  Follow-up: the rename sed missed tool/smoke-test.sh — its
+  screenshot/output pull paths still pointed at
+  Pictures/Convert264-shots + Movies/Convert264, so the v0.2.9 smoke
+  run collected no screenshots and no output files (tests passed;
+  only the evidence pull was empty). Fixed in PR #31 (merge 227acfd);
+  smoke re-run 46832040569 dispatched to collect clean ReVid
+  screenshots for the store listing. Store screenshots refresh + Play
+  upload pending that run.
   Owner: founder (his pick). Due: Dec 2 — met.
 
 - [ ] WL-15 PostHog: install the Android SDK + run the self-driving
