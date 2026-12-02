@@ -274,7 +274,9 @@ no chat report (silent per the silence rule).
   Remaining on this row: the PH + mobile-app-release Used-FAIL
   deferral, re-check at Play-live.
 
-- [ ] WL-48 Listing still says the v0.2.8 AAB is live on the internal track
+
+## Done
+- [x] WL-48 Listing still says the v0.2.8 AAB is live on the internal track
   after the v0.2.9 upload (Dec 2, 2026): found by the hourly supervisor's
   stale-ref sweep — tool/play-store/listing.md header ("v0.2.8 AAB live on
   the internal testing track") + launch checklist ("v0.2.8 AAB live on the
@@ -284,9 +286,11 @@ no chat report (silent per the silence rule).
   Same class as WL-45/WL-47. Fix: both lines to v0.2.9 with the Dec 2
   main-chat attribution (not re-verified from here — no Console access).
   Owner: Muse.
-
-
-## Done
+  DONE Dec 2 (PR #33, merge a1375cb; no PR CI run started for the PR —
+  zero checks after ~5 min, mergeState CLEAN, merged on local verification
+  per the Nov 30 rule; merge run 46928701196 success, Pages deploy
+  46928696605 success; listing.md read back on origin/main with the
+  v0.2.9 lines). WORKLOG now 69 rows, 61 done, 8 open.
 - [x] WL-47 Landing + docs still serve v0.2.8 after the v0.2.9 release
   (Dec 2, 2026): v0.2.9 shipped 06:55 UTC (Release + AAB, tag smoke
   46827867279 GREEN 11/11) but the landing Download button +
