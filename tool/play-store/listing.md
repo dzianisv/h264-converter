@@ -1,10 +1,11 @@
 # ReVid — Google Play listing (ready to paste into Play Console)
 
 Status: submitted Nov 30, 2026 — app created in Play Console (org account Vibe
-Technologies, LLC), all 12 setup items complete, v0.2.8 AAB live on the internal
-testing track. App name decided Dec 2, 2026: ReVid (WL-13 closed).
+Technologies, LLC), all 12 setup items complete, v0.2.9 AAB live on the internal
+testing track since Dec 2, 2:50 PM (versionCode 20). App name decided Dec 2,
+2026: ReVid (WL-13 closed). Listing change saved but not yet sent for review.
 (Console
-state per the Nov 30 main-chat record; this run did not re-verify Console —
+state per the Dec 2 main-chat record; this run did not re-verify Console —
 no access from here.)
 
 ## Store identity
@@ -133,8 +134,8 @@ of what was filed:
       Technologies, LLC, verified active Nov 30 (developer ID
       8842655543970815326; the $25 was already paid — account holds 9 apps)
 - [x] Privacy policy URL set (PRIVACY.md link above)
-- [x] Signed AAB built from a tagged release (v0.2.8 or later) — v0.2.8 AAB
-      live on the internal track since Nov 30
+- [x] Signed AAB built from a tagged release (v0.2.8 or later) — v0.2.9 AAB
+      live on the internal track since Dec 2, 2:50 PM
 - [x] Icon, feature graphic, 5 screenshots uploaded
 - [x] Listing text pasted from this file
 - [x] Content rating questionnaire filled (Everyone)
