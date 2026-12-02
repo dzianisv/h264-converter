@@ -24,6 +24,16 @@ Close with a dated reason.
 
 ## Open
 
+- [ ] WL-47 Landing + docs still serve v0.2.8 after the v0.2.9 release
+  (Dec 2, 2026): v0.2.9 shipped 06:55 UTC (Release + AAB, tag smoke
+  46827867279 GREEN 11/11) but the landing Download button +
+  llms.txt still pointed at v0.2.8, and GOAL.md still listed v0.2.8
+  as the latest build (same class as WL-32/WL-43). The v0.2.8 AAB
+  is still the one live on the internal track — the v0.2.9 AAB
+  upload is pending (main chat / WL-36) — so listing.md's track
+  lines are NOT stale and are left alone. Fix: bump the Download
+  button + llms.txt + GOAL.md latest-build line to v0.2.9.
+  Owner: Muse.
 - [ ] WL-30 Directory submissions (Nov 15, 2026): per social-marketing
   lane + Week 2 plan — submit Convert264 to free directories
   (AlternativeTo, DevHunt, BetaList, Product Hunt, Show HN, Indie
