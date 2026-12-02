@@ -274,6 +274,17 @@ no chat report (silent per the silence rule).
   Remaining on this row: the PH + mobile-app-release Used-FAIL
   deferral, re-check at Play-live.
 
+- [ ] WL-48 Listing still says the v0.2.8 AAB is live on the internal track
+  after the v0.2.9 upload (Dec 2, 2026): found by the hourly supervisor's
+  stale-ref sweep — tool/play-store/listing.md header ("v0.2.8 AAB live on
+  the internal testing track") + launch checklist ("v0.2.8 AAB live on the
+  internal track since Nov 30") still name v0.2.8 as the live internal-track
+  build, while WORKLOG WL-13 records the v0.2.9 AAB uploaded Dec 2 2:50 PM
+  (versionCode 20, "Available to internal testers", status Not reviewed).
+  Same class as WL-45/WL-47. Fix: both lines to v0.2.9 with the Dec 2
+  main-chat attribution (not re-verified from here — no Console access).
+  Owner: Muse.
+
 
 ## Done
 - [x] WL-47 Landing + docs still serve v0.2.8 after the v0.2.9 release
