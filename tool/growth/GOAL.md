@@ -44,7 +44,9 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
 - Latest build: v0.2.9 (tag; Release published Dec 2, 2026 06:55 UTC,
   APK 51,300,024 B + AAB 32,398,440 B, stable-keystore signed — SHA256
   34:2B:27:A8:…:D1:BA:F7; smoke test GREEN on run 46827867279 Dec 2, 11/11 —
-  WL-13 rename to ReVid; internal-track upload of the v0.2.9 AAB pending).
+  WL-13 rename to ReVid; v0.2.9 AAB live on the internal track since
+  Dec 2 2:50 PM (versionCode 20, Available to internal testers, Not
+  reviewed); listing title + Pro renamed in Console).
   Previous: v0.2.8 (tag; Release published Nov 30, 2026 20:33 UTC,
   APK + AAB, both stable-keystore signed — SHA256
   34:2B:27:A8:…:D1:BA:F7; AAB live on the internal testing track since

@@ -63,4 +63,8 @@ new evidence.
   display name + store title + repo/landing copy only; applicationId
   dev.dzianisv.convert264 and Pro product ID convert264_pro unchanged;
   outputs move Movies/Convert264 → Movies/ReVid. Rename in PR
-  rename/revid-wl13; ships in v0.2.9.
+  rename/revid-wl13; shipped in v0.2.9 — live on the internal track
+  Dec 2 2:50 PM (versionCode 20, Available to internal testers, Not
+  reviewed); listing title 'ReVid – Video Converter' + Pro 'ReVid Pro'
+  renamed in Console; 5 screenshots + feature graphic replaced;
+  opt-in link unchanged.

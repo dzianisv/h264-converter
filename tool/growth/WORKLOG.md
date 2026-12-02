@@ -111,9 +111,18 @@ Close with a dated reason.
   run collected no screenshots and no output files (tests passed;
   only the evidence pull was empty). Fixed in PR #31 (merge 227acfd);
   smoke re-run 46832040569 dispatched to collect clean ReVid
-  screenshots for the store listing. Store screenshots refresh + Play
-  upload pending that run.
-  Owner: founder (his pick). Due: Dec 2 — met.
+  screenshots for the store listing. Screenshots refreshed (commit
+  37a84e4); v0.2.9 uploaded to the internal track Dec 2 2:50 PM
+  (versionCode 20, "Available to internal testers", status Not
+  reviewed) — listing title 'ReVid – Video Converter' + Pro 'ReVid
+  Pro' renamed in Console, 5 screenshots + feature graphic replaced,
+  opt-in link unchanged. Listing change saved but not yet sent for
+  review (Console: 'Send app for review' disabled — dashboard lists
+  App content items, needs a check against the Nov 30 'all 12
+  complete' record before the production review step). Console also
+  warns: no deobfuscation file / no native debug symbols — follow-up,
+  not a blocker.
+  Owner: founder (his pick). Due: Dec 2 — met. SHIPPED.
 
 - [ ] WL-15 PostHog: install the Android SDK + run the self-driving
   wizard on the landing page; project key in the Secure Vault only.
