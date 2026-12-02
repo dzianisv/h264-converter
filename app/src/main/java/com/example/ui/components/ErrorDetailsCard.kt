@@ -93,7 +93,7 @@ fun ErrorDetailsCard(
                             Context.CLIPBOARD_SERVICE
                         ) as ClipboardManager
                         clipboard.setPrimaryClip(
-                            ClipData.newPlainText("Convert264 error", details)
+                            ClipData.newPlainText("ReVid error", details)
                         )
                         copied = true
                         Toast.makeText(

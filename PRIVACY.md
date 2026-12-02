@@ -1,13 +1,13 @@
-# Privacy Policy — Convert264
+# Privacy Policy — ReVid
 
 Last updated: November 12, 2026.
 
-Convert264 is an offline video converter. This policy explains what the app
+ReVid is an offline video converter. This policy explains what the app
 does — and does not — collect.
 
 ## What the app collects
 
-Nothing. Convert264 has no account system, no analytics SDK, no advertising
+Nothing. ReVid has no account system, no analytics SDK, no advertising
 SDK, and no tracking. It does not collect, store, or transmit personal data.
 
 ## What happens to your videos

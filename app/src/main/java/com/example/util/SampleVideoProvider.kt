@@ -18,7 +18,7 @@ object SampleVideoProvider {
 
     /**
      * Generates a small 3-second 640x360 H.264 test video in the cache directory
-     * so users on emulators can test Convert264 immediately even if no local files exist.
+     * so users on emulators can test ReVid immediately even if no local files exist.
      */
     suspend fun getOrCreateSampleVideo(context: Context): Uri? = withContext(Dispatchers.IO) {
         val sampleFile = File(context.cacheDir, "sample_clip.mp4")
@@ -71,7 +71,7 @@ object SampleVideoProvider {
                 val bgColor = Color.HSVToColor(floatArrayOf(hue, 0.7f, 0.35f))
                 canvas.drawColor(bgColor)
 
-                canvas.drawText("Convert264 Sample", width / 2f, height / 2f - 20, paint)
+                canvas.drawText("ReVid Sample", width / 2f, height / 2f - 20, paint)
                 val timeSec = frame.toFloat() / frameRate
                 canvas.drawText(String.format("Frame: %d/%d (%.1fs)", frame, totalFrames, timeSec), width / 2f, height / 2f + 25, subPaint)
 

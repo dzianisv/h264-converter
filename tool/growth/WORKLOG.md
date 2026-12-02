@@ -1,4 +1,4 @@
-# Convert264 — Work Log (the only task tracker)
+# ReVid — Work Log (the only task tracker)
 
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
@@ -94,18 +94,18 @@ Close with a dated reason.
   Optional — Vitals + in-app review cover crashes and feedback until then.
   Owner: founder. No date.
 
-- [ ] WL-13 App name — pick a name people understand. 'Convert264'
-  reopened Nov 14 (owner): '264' means nothing to a normal person.
-  Checked: VidConvert TAKEN on Play (Vinson Developers, $0.89, live
-  since Sep 2026) + older VidConvert by Acro Media Studio; VidConverter
-  taken on Play too; 'Video Converter' is the incumbent's name
-  (VidSoftLab, 4.6 stars, 12K reviews, 100K+ downloads). Clear on Play:
-  VidSwitch (recommended — says 'switch video formats', brandable,
-  title 'VidSwitch – Video Converter' is 27 chars), ReVid (short but
-  unclear). All four .com domains registered. Rename is display name +
-  store title + repo/landing copy only — applicationId never changes.
-  Owner: founder (his pick). Due: Nov 19 (week 1 — listing cannot be
-  finalised without the name; set by the Nov 16 weekly reflection).
+- [x] WL-13 App name — DECIDED Dec 2, 2026: ReVid (owner picked it over
+  VidSwitch / keeping Convert264). 'Convert264' reopened Nov 14 (owner):
+  '264' means nothing to a normal person. Checked: VidConvert TAKEN on
+  Play (Vinson Developers, $0.89, live since Sep 2026) + older VidConvert
+  by Acro Media Studio; VidConverter taken on Play too; 'Video Converter'
+  is the incumbent's name (VidSoftLab, 4.6 stars, 12K reviews, 100K+
+  downloads). Clear on Play: VidSwitch (recommended — says 'switch video
+  formats', brandable, title 'VidSwitch – Video Converter' is 27 chars),
+  ReVid (short but unclear). All four .com domains registered. Rename is
+  display name + store title + repo/landing copy only — applicationId
+  never changes. Rename in PR rename/revid-wl13; ships in v0.2.9.
+  Owner: founder (his pick). Due: Dec 2 — met.
 
 - [ ] WL-15 PostHog: install the Android SDK + run the self-driving
   wizard on the landing page; project key in the Secure Vault only.

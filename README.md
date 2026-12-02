@@ -1,4 +1,4 @@
-# Convert264
+# ReVid
 
 Clean, ad-free Android video converter: queue videos (or share them
 from File Manager), trim start/end, convert to any of the supported
@@ -24,7 +24,7 @@ codecs and containers.
   time, Cancel) plus a per-row progress bar in the queue
 - When finished: Open and Share per file, plus Recent conversions
   history with Open/Share
-- Output: `Movies/Convert264/<name>_<codec>.<ext>` (never overwrites)
+- Output: `Movies/ReVid/<name>_<codec>.<ext>` (never overwrites)
 - "Try Sample Clip" generates a 3-second test video on-device, so
   the app can be tested end to end with no local files
 - No ads, no account, fully offline
@@ -88,12 +88,12 @@ only — see the release notes for the exact size).
 ## Emulator smoke test
 
 `.github/workflows/emulator-smoke.yml` runs the in-process Compose
-instrumented tests `app/src/androidTest/.../Convert264SmokeTest.kt`,
+instrumented tests `app/src/androidTest/.../ReVidSmokeTest.kt`,
 `ShareIntentSmokeTest.kt` and `FfmpegSpikeTest.kt`
 (`gradle connectedPlayDebugAndroidTest`) on an API 35 emulator. The
 runner script is `tool/smoke-test.sh`.
 
-`Convert264SmokeTest` (v0.2.0): launch (light + dark screenshots,
+`ReVidSmokeTest` (v0.2.0): launch (light + dark screenshots,
 no chips/claims), "Try sample clip" → one queue entry with a real
 thumbnail + duration, a second generated clip joins the queue (2
 entries), settings dropdowns select MKV / VP9 / Opus (dropdown-open

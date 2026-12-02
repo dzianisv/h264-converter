@@ -1,15 +1,16 @@
-# Convert264 — Google Play listing (ready to paste into Play Console)
+# ReVid — Google Play listing (ready to paste into Play Console)
 
 Status: submitted Nov 30, 2026 — app created in Play Console (org account Vibe
 Technologies, LLC), all 12 setup items complete, v0.2.8 AAB live on the internal
-testing track. App name still Convert264 pending WL-13 (due Dec 2). (Console
+testing track. App name decided Dec 2, 2026: ReVid (WL-13 closed).
+(Console
 state per the Nov 30 main-chat record; this run did not re-verify Console —
 no access from here.)
 
 ## Store identity
 
-- **App name:** Convert264
-- **Store title (max 30 chars):** `Convert264 – Video Converter` (28)
+- **App name:** ReVid
+- **Store title (max 30 chars):** `ReVid – Video Converter` (23)
 - **Package:** `dev.dzianisv.convert264`
 - **Category:** Video Players & Editors
 - **Content rating:** Everyone (no user content, no ads; one-time Pro unlock $9.99)
@@ -33,7 +34,7 @@ no access from here.)
 Convert any video, right on your phone. No account, no ads, no watermark —
 your videos never leave your device.
 
-Pick a video or share one to Convert264, choose the format, and press play.
+Pick a video or share one to ReVid, choose the format, and press play.
 Convert MP4 to MKV, MOV to MP4, or WebM to MP4 — any format to any format,
 or keep the original quality with stream copy.
 
@@ -51,7 +52,7 @@ BUILT FOR REAL USE
 - Dark mode included
 
 PRIVACY
-Convert264 has no account, no ads, and no tracking. Conversion runs entirely
+ReVid has no account, no ads, and no tracking. Conversion runs entirely
 on your phone. Nothing is uploaded anywhere.
 
 ## Keywords (for the listing text, not a Play field)

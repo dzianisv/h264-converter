@@ -29,7 +29,7 @@ jobs:
           gradle-version: 9.3.1
       - name: Generate CI debug keystore
         run: |
-          keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Convert264 CI, OU=CI, O=CI, L=CI, ST=CI, C=US" -noprompt
+          keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ReVid CI, OU=CI, O=CI, L=CI, ST=CI, C=US" -noprompt
       # The release AAB must be signed with the STABLE upload keystore
       # (created Nov 30 2026, alias "upload", stored as repo secret
       # UPLOAD_KEYSTORE_BASE64; backup at ~/workspace/
@@ -96,12 +96,12 @@ jobs:
           unzip -p app/build/outputs/apk/release/app-release.apk classes.dex | strings | grep -q 'Lkotlin/coroutines/Continuation;' && echo "dex not obfuscated (Continuation descriptor present)"
       - uses: softprops/action-gh-release@v2
         with:
-          name: Convert264 ${{ github.ref_name }}
+          name: ReVid ${{ github.ref_name }}
           files: |
             app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/app-release.aab
           generate_release_notes: true
           body: |
-            Convert264 ${{ github.ref_name }} — clean, ad-free universal video converter (native Kotlin + Jetpack Compose, FFmpeg engine): queue, codec/container/audio choice, per-file trim.
+            ReVid ${{ github.ref_name }} — clean, ad-free universal video converter (native Kotlin + Jetpack Compose, FFmpeg engine): queue, codec/container/audio choice, per-file trim.
 
             **Signing note:** signed with the stable upload keystore — this build can update the Play listing and, once installed from Play, update in place.

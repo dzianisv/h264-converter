@@ -14,7 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.example.ui.MainScreen
-import com.example.ui.theme.Convert264Theme
+import com.example.ui.theme.ReVidTheme
 import com.example.util.ReviewPrompt
 import com.example.viewmodel.ConverterViewModel
 
@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
 
         setContent {
-            Convert264Theme {
+            ReVidTheme {
                 // Play review prompt (v0.2.1): once, after the 3rd
                 // successful conversion. Play decides whether to show
                 // it; whatever it does, we never ask again.

@@ -1,4 +1,4 @@
-# Convert264 — competitors
+# ReVid — competitors
 
 Researched Nov 13, 2026 (WL-07, first pass — ratings, 1-star complaints,
 update cadence from Play/AppBrain search results; screenshots not yet
@@ -39,7 +39,7 @@ all read Nov 13, 2026. No numbers invented.
   is a PRO feature. Batch queue included.
 - 1-star complaints (Nov 13): lifetime purchase advertised $9.99 but
   charged $16.53; conversion formats locked behind PRO; ads (the reason
-  Convert264 exists — tried Nov 8, 2026, rejected for ads + awful UI/UX).
+  ReVid exists — tried Nov 8, 2026, rejected for ads + awful UI/UX).
 - The category leader by review count. Bar to beat: 4.5★ at ~209K ratings.
 - Screenshots (Nov 14, first three): 1) "No.1 Video Compressor" —
   Multiple Compress Options, Custom Settings, Batch Compression, Trim
@@ -165,7 +165,7 @@ all read Nov 13, 2026. No numbers invented.
   corrupt files + dead battery; crashes when selecting the output folder;
   hard to navigate, not beginner-friendly. A video over 4 min gets
   auto-reconverted ~3 min after finishing (bug since the FFmpeg 6.0 update).
-- The cautionary tale for Convert264: this is what a raw FFmpeg wrapper
+- The cautionary tale for ReVid: this is what a raw FFmpeg wrapper
   looks like when lifecycle bugs ship. Our WL-12 bug (0-byte file reported
   Done) is the same class — fix it before launch, not after.
 - Screenshots (Nov 14): raw dark terminal-style UI, no marketing
@@ -192,21 +192,21 @@ all read Nov 13, 2026. No numbers invented.
 - Rating: 3.4★, ~630 ratings. Last updated **Jan 2019** — abandoned.
 - Open source, FFmpeg, no ads, no IAPs, no network permission. Reviewers
   call it "the Android App Golden Standard" and love it despite the age.
-- This is Convert264's exact niche (private, free, no-ads FFmpeg converter)
+- This is ReVid's exact niche (private, free, no-ads FFmpeg converter)
   and it has had no maintained occupant since 2019. The gap is real.
 
 ## New entrant (Dec 2, 2026): Video Converter & Compressor — fwit
 
 - Package: `com.fwit.videoconverter`
-- No-ads, on-device FFmpeg converter — the same niche as Convert264.
+- No-ads, on-device FFmpeg converter — the same niche as ReVid.
   Launched June 2026; 15K installs, 5.1K of them in the last 30 days
   (~170/day), no ratings yet; last updated Nov 18, 2026 (AppBrain,
   crawl ~Nov 30). Growing fast for its size: a third of its installs
   came in the last month.
 - Early 1-star reviews already report h264↔h265 conversion crashes —
-  the reliability failure Convert264's WL-12 fix is built to avoid.
+  the reliability failure ReVid's WL-12 fix is built to avoid.
 - Implication: the no-ads FFmpeg niche is no longer empty — a maintained
-  rival is already in it and growing. Convert264's opening is still the
+  rival is already in it and growing. ReVid's opening is still the
   same (free core, no ads, reliable outputs, real queue), but the
   first-mover window is closing; watch this one on the next pass.
 
@@ -215,7 +215,7 @@ all read Nov 13, 2026. No numbers invented.
 Confirmed by the Nov 14 deeper sampling (top 10 newest 1-star reviews
 per app, from the live Play listings) — the ranking below held:
 
-1. **Ads everywhere** — the #1 complaint in every top app. Convert264's
+1. **Ads everywhere** — the #1 complaint in every top app. ReVid's
    no-ads edge is the headline, not a footnote.
 2. **Paywalled formats / surprise charges** — PRO locks on basic conversion,
    lifetime price ≠ charged price. Free means free.
@@ -224,11 +224,11 @@ per app, from the live Play listings) — the ranking below held:
    Inverse AI compressor crashes. A converter that silently produces a
    dead file is the worst failure in the category (see WL-12).
 4. **No queue / no batch** — VidSoftLab has none; Inverse AI has one behind
-   its compressor. Convert264's queue is a differentiator, not a commodity.
+   its compressor. ReVid's queue is a differentiator, not a commodity.
 5. **Hard to use** — SilentLexx is powerful but "not beginner friendly".
    Presets + one-tap convert win over flag exposure.
 
-## What this means for Convert264
+## What this means for ReVid
 
 - The bar: 4.5★ is table stakes; the leaders hold it with ads + paywalls +
   stale builds. A 4.5★+ no-ads, current, reliable converter has a real opening.

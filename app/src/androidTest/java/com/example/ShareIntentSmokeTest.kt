@@ -23,7 +23,7 @@ import org.junit.Test
  * Two layers, kept separate on purpose:
  *
  * 1. RESOLUTION — PackageManager.queryIntentActivities must list
- *    Convert264 for the intents real senders fire (ACTION_SEND and
+ *    ReVid for the intents real senders fire (ACTION_SEND and
  *    ACTION_SEND_MULTIPLE with a video type, ACTION_VIEW with a
  *    content:// URI + a video type). This is what the share sheet
  *    and "Open with" use; if it fails here, the app never appears
@@ -79,7 +79,7 @@ class ShareIntentSmokeTest {
             addCategory(Intent.CATEGORY_DEFAULT)
             putExtra(Intent.EXTRA_STREAM, uri)
         }
-        assertTrue("ACTION_SEND video/mp4 does not resolve Convert264", resolves(sendMp4))
+        assertTrue("ACTION_SEND video/mp4 does not resolve ReVid", resolves(sendMp4))
         println("SMOKE share-resolve: ACTION_SEND video/mp4 resolves")
 
         val sendWildcard = Intent(Intent.ACTION_SEND).apply {
@@ -87,7 +87,7 @@ class ShareIntentSmokeTest {
             addCategory(Intent.CATEGORY_DEFAULT)
             putExtra(Intent.EXTRA_STREAM, uri)
         }
-        assertTrue("ACTION_SEND video/* does not resolve Convert264", resolves(sendWildcard))
+        assertTrue("ACTION_SEND video/* does not resolve ReVid", resolves(sendWildcard))
         println("SMOKE share-resolve: ACTION_SEND video/* resolves")
 
         val sendMultiple = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
@@ -95,7 +95,7 @@ class ShareIntentSmokeTest {
             addCategory(Intent.CATEGORY_DEFAULT)
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, arrayListOf(uri))
         }
-        assertTrue("ACTION_SEND_MULTIPLE video/* does not resolve Convert264", resolves(sendMultiple))
+        assertTrue("ACTION_SEND_MULTIPLE video/* does not resolve ReVid", resolves(sendMultiple))
         println("SMOKE share-resolve: ACTION_SEND_MULTIPLE video/* resolves")
 
         // "Open with" from Files / Gallery: ACTION_VIEW with BOTH a
@@ -106,7 +106,7 @@ class ShareIntentSmokeTest {
             addCategory(Intent.CATEGORY_DEFAULT)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        assertTrue("ACTION_VIEW content:// + video/mp4 does not resolve Convert264", resolves(view))
+        assertTrue("ACTION_VIEW content:// + video/mp4 does not resolve ReVid", resolves(view))
         println("SMOKE share-resolve: ACTION_VIEW content:// + video/mp4 resolves")
     }
 
