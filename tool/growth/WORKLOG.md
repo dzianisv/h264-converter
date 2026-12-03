@@ -662,7 +662,12 @@ no chat report (silent per the silence rule).
   47076095420 is not to be re-dispatched and WL-52 stays
   closed. Run 47079873895 also cancelled (queued on the
   pre-guard head 995941f). PR #54 merged 995941f. Smoke
-  47078614822 still in flight — verdict owed next run.
+  47078614822 SUCCESS (completed 10:03:38Z, job 'smoke'
+  success) — re-proof of the PR #52 singleTask manifest
+  change on @30b9df8; shipped code identical to the smoke
+  head (the one commit since, 92dd8e6, is test-only +
+  WORKLOG), so the manifest change breaks nothing. Last
+  open verdict from the WL-52 close settled Dec 3, 17:40 run.
 - [x] WL-49 Console store listing full description still said "Convert264" after the ReVid rename (Dec 3, 2026): found by the Dec 3 daily loop's live Play Console read — the Dec 2 rename changed the listing title + screenshots but the full description body in Console still read "Convert264 converts …" / "share one to Convert264" (994 chars). Repo tool/play-store/listing.md was already clean (zero Convert264 refs) — Console-only drift. Fix: repasted the exact repo full description into the Console listing (984 chars) via the signed-in browser session, saved as draft, read back: reads "ReVid", zero "Convert264" hits. Owner: Muse.
   DONE Dec 3 (browser task, Console-only change; no PR — repo listing.md needed no edit). WORKLOG now 72 rows, 62 done, 10 open.
 - [x] WL-48 Listing still says the v0.2.8 AAB is live on the internal track
