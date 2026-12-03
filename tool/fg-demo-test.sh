@@ -134,8 +134,12 @@ if adb shell ls /system/bin/screenrecord >/dev/null 2>&1; then
   (
     n=1
     while true; do
-      echo "[fg-demo] screenrecord chunk $n starting (default size)" >> "$OUT/screenrecord.log"
-      adb shell screenrecord --time-limit 170 "/data/local/tmp/fg-demo-video-$n.mp4" >> "$OUT/screenrecord.log" 2>&1
+      echo "[fg-demo] screenrecord chunk $n starting (720x1280)" >> "$OUT/screenrecord.log"
+      # Fixed 720x1280 on every chunk: the default 1080x2400 encoder
+      # failed to configure (run 47031339231 chunk 1: err=-38) and its
+      # internal 720x1280 retry produced the only usable chunk, while
+      # chunk 2 recorded at 1080x2400 — a mixed-resolution concat.
+      adb shell screenrecord --size 720x1280 --time-limit 170 "/data/local/tmp/fg-demo-video-$n.mp4" >> "$OUT/screenrecord.log" 2>&1
       rc=$?
       echo "[fg-demo] screenrecord chunk $n exited rc=$rc" >> "$OUT/screenrecord.log"
       if [ "$rc" != "0" ]; then
@@ -222,20 +226,40 @@ ls -l "$OUT"/fg-demo-video-*.mp4 2>/dev/null | tee -a "$LOG" || say "no video ch
 adb pull /sdcard/Pictures/ReVid-shots "$OUT/screenshots" 2>&1 | tee -a "$LOG" || say "no in-test screenshots pulled"
 
 # --- Pull the JUnit XML for the demo class (the FGDEMO markers live in its system-out) ---
-# Search the whole app/build tree: the outputs/androidTest-results
-# path the first version used holds nothing on AGP 9.3.1 (run
-# 47027060536 pulled zero XML), so a narrow find silently loses
-# every FGDEMO marker.
+# Find by CONTENT, not by filename: AGP names connected-test XML
+# files by device ("TEST-test(AVD)-15-...xml"), never by test class,
+# so the old `*ForegroundServiceDemoTest*.xml` pattern matched
+# nothing (run 47031339231: FGDEMO markers lost, 364s untrimmed
+# fallback clip). Copy every *.xml under app/build that mentions
+# FGDEMO; fall back to all XML under the androidTest-results dirs.
 mkdir -p "$OUT/test-results"
-find app/build -name "*ForegroundServiceDemoTest*.xml" 2>/dev/null | while read -r f; do
-  cp "$f" "$OUT/test-results/" 2>&1 | tee -a "$LOG" || true
+FOUND_XML=""
+# Null-delimited: AGP device dirs contain spaces ("test(AVD) - 15").
+find app/build -name "*.xml" \( -path "*androidTest*" -o -path "*test-results*" \) -print0 2>/dev/null | while IFS= read -r -d '' xml; do
+  if grep -q "FGDEMO" "$xml" 2>/dev/null; then
+    cp "$xml" "$OUT/test-results/" 2>&1 | tee -a "$LOG" || true
+    echo 1 >> "$OUT/.found-xml"
+  fi
 done
+[ -f "$OUT/.found-xml" ] && FOUND_XML=1
+rm -f "$OUT/.found-xml"
+if [ -z "$FOUND_XML" ]; then
+  say "no XML mentioning FGDEMO under app/build — copying all androidTest-results XML as fallback"
+  find app/build -name "*.xml" -path "*androidTest*" -print0 2>/dev/null | while IFS= read -r -d '' f; do
+    cp "$f" "$OUT/test-results/" 2>&1 | tee -a "$LOG" || true
+  done
+fi
 ls -l "$OUT/test-results/" 2>/dev/null | tee -a "$LOG" || say "no JUnit XML found for the demo class"
 if ls "$OUT/test-results/"*.xml >/dev/null 2>&1; then
   grep -h -o "FGDEMO[^<]*" "$OUT/test-results/"*.xml 2>/dev/null | tee -a "$LOG" || say "no FGDEMO lines in the JUnit XML"
 else
   say "no JUnit XML found for the demo class under app/build — FGDEMO markers lost"
 fi
+
+# --- Second evidence channel: logcat (the FGDEMO println lines land
+# here too, so a future AGP path change cannot lose them again) ---
+adb logcat -d > "$OUT/logcat.txt" 2>>"$LOG" || say "logcat dump failed"
+grep -a "FGDEMO\|ConversionService\|Foreground service" "$OUT/logcat.txt" 2>/dev/null | tee -a "$LOG" | head -100 || say "no FGDEMO lines in logcat"
 
 # --- Build the final clip: concat chunks, trim to the FGDEMO window ---
 FINAL="$OUT/fg-service-demo.mp4"
