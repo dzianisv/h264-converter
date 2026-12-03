@@ -47,6 +47,16 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
   WL-13 rename to ReVid; v0.2.9 AAB live on the internal track since
   Dec 2 2:50 PM (versionCode 20, Available to internal testers, Not
   reviewed); listing title + Pro renamed in Console).
+  CORRECTION Dec 3, 2026 (live Console read, signed in as Vibe
+  Technologies, LLC): the Nov 30 "all 12 setup items complete" record
+  no longer holds — App content showed 2 "Need attention" (Advertising
+  ID, Foreground service permissions) and "Create and publish a
+  release" 0 of 5. Cleared Dec 3: Advertising ID declaration ("No"),
+  countries/regions (all 178 targeted), listing full description
+  repasted to ReVid (WL-49). Still blocking review: the foreground-service
+  declaration needs a demo video link (WL-51) + a production release
+  must be created and sent for review (first publish, his confirm)
+  — WL-50. "Send app for review" verified still disabled Dec 3 09:02.
   Previous: v0.2.8 (tag; Release published Nov 30, 2026 20:33 UTC,
   APK + AAB, both stable-keystore signed — SHA256
   34:2B:27:A8:…:D1:BA:F7; AAB live on the internal testing track since
