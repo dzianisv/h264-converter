@@ -588,6 +588,25 @@ no chat report (silent per the silence rule).
   Files + dark ReVid, f5-125/f5-135). Artifacts:
   ~/workspace/revid-029/fg-demo-5/fg-service-demo/ (185s clip,
   391 frames).
+  PROGRESS Dec 3 (hourly supervisor): PR #52 merged 429b3e5
+  (singleTask; PR CI 47074002207 SUCCESS) and PR #53 merged
+  30b9df8 (re-resolve activity/VM after the share; PR CI
+  47075618650 SUCCESS, merge run 47076082752 SUCCESS, pages
+  47076081309 SUCCESS) — both test-only except PR #52's
+  manifest launchMode change (app/src/main, real behavior
+  change: one MainActivity system-wide). Re-dispatched: demo
+  run 47075028650 on main @429b3e5 (singleTask head, in flight)
+  + demo run 47076095420 on main @30b9df8 (current head,
+  queued) — the @30b9df8 run is the deciding one. Verification
+  smoke 47078614822 dispatched on main @30b9df8 (re-proof for
+  the PR #52 manifest change; prior green smoke 47059418835 is
+  on @54bb9c0, before it) — verdict owed. Clip + frame
+  verification owed on the demo runs; hosting still waits for
+  the new clip. NOTE: a `gh run watch 47075028650` background
+  session from the prior run was interrupted by a runtime
+  restart with no confirmed result — the watch has no side
+  effects and the run itself is still in_progress, so nothing
+  to retry.
 
 
 ## Done
