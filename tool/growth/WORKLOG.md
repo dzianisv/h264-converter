@@ -439,6 +439,47 @@ no chat report (silent per the silence rule).
   47054481650 dispatched on the same head (re-proof: the PR
   touches app/src/main, behavior change in how the foreground
   state is registered) — verdict owed.
+  VERDICT Dec 3 (hourly supervisor): run 47054476493 FAILED in
+  21m0s — test FAILED at the notification assert (failure mode 2:
+  service ran, notification never appeared), but the PR #45 probe
+  + PR #43 logging DECIDE the mechanism: the service's own logcat
+  lines say channel exists=true importance=2
+  notificationsEnabled=false; startForeground returned at
+  07:19:16.622 with activeNotifications=0 channelVisible=false;
+  six ACTION_UPDATE notifies all report activeNotifications=0;
+  the system logged "does not have any types" during the call
+  (07:19:16.578) and stopped the service on "Stop FGS timeout"
+  (07:19:53). The pre-Play probe proves the notify path itself
+  is dead: probe notificationsEnabled=false channelImportance=null,
+  probe active=false activeNotifications=0 — the plain notification
+  never appeared either. The emulator has the app's notifications
+  OFF (fresh install on API 33+ defaults POST_NOTIFICATIONS to
+  denied; the app never declares or requests it), so no
+  notification can post and the service never enters foreground
+  state. The 2-arg form (PR #45) and the 3-arg DATA_SYNC form
+  before it both hit the same wall — the type log is a consequence
+  of the never-posted notification, not a separate manifest fault
+  (merged manifest verified in-run: foregroundServiceType="dataSync").
+  Conversion itself completed (sample_clip_vp9.mkv, 190,913 B,
+  isPro=true). Verification smoke 47054481650 on the same head
+  FAILED in 21m44s — NOT an app failure: "Test run failed to
+  complete. No test results. INSTRUMENTATION_ABORTED: System has
+  crashed" (emulator GPU ColorBuffer errors + /sdcard I/O error);
+  harness flake, re-run per the standing rule.
+  PROGRESS Dec 3 (hourly supervisor): PR #47 merged 54bb9c0
+  (PR CI 47058796689 SUCCESS 1m29s) — declare POST_NOTIFICATIONS
+  in the manifest and grant it via UiAutomation before launch in
+  the demo test, with a fail-fast assert on
+  areNotificationsEnabled() so a future grant failure names its
+  cause instead of failing in the poll; probe comment updated to
+  cite this run. The app itself does not prompt for the permission
+  (FGS notifications are exempt on real devices); the grant exists
+  only to make the demo's notification path live on the emulator.
+  Re-dispatched: fg-service-demo run 47059413361 on main @54bb9c0,
+  in flight — clip + probe verdict owed; verification smoke
+  47059418835 re-dispatched on the same head (emulator-crash
+  re-run, no code cause) — verdict owed. Merge CI 47059380947 in
+  flight at dispatch time — confirm on the next run.
 
 
 ## Done
