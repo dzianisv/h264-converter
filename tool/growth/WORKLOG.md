@@ -575,6 +575,18 @@ no chat report (silent per the silence rule).
   clip with DEMO_FAST=1 and the default path still passes on
   the long clip. This fast cut REPLACES the 186s trimmed and
   the 112s final for the WL-50(a) hosting ask. DONE Dec 3.
+  V2 (same day, founder: "I don't see a share screen with the
+  app"): the v1 share beat used a frame with the Messaging
+  long-press popup over the sheet, so the ReVid target was
+  barely readable. Rebuilt the beat from the RAW clip
+  (raw 116s — clean "Sharing 1 file" sheet, ReVid / Convert
+  to ... clearly visible, no popup) and lengthened it to 1.2s;
+  total now exactly 5.00s (0.8 + 1.2 + 0.8 + 0.8 + 0.8 + 0.6),
+  150 frames, 135,020 B; all 6 beats re-read frame by frame
+  (0.4 / 1.4 / 2.4 / 3.2 / 4.0 / 4.7s) + validator PASSES
+  (DEMO_FAST=1). Lesson: the trimmed clip's timestamps in the
+  sheet region are warped (trimmed 73–77s all land on popup
+  frames); the clean frame only exists in the raw clip.
   Artifact: ~/workspace/revid-029/fg-demo-6/fg-service-demo/
   fg-service-share-demo-fast.mp4 (+ fast/ segments + beat frames).
 - [x] WL-52 Re-shoot the foreground-service demo video via the
