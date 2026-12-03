@@ -279,7 +279,11 @@ class ForegroundServiceShareDemoTest {
             }
             println("FGDEMO files app package not installed: $pkg")
         }
-        fail(
+        // throw, not fail(): JUnit's Assert.fail is Java void, so
+        // Kotlin sees it as Unit and a String-returning function
+        // ending in fail() does not compile ("Missing return
+        // statement"). AssertionError is exactly what fail throws.
+        throw AssertionError(
             "Files app not found: neither ${FILES_PACKAGES.joinToString(" nor ")} " +
                 "resolves a launch intent on this emulator — the Files share " +
                 "flow cannot be driven",
