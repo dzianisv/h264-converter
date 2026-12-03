@@ -3,6 +3,23 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Daily growth sweep — Dec 3, 2026 (08:48 WITA)
+
+Triage clean: 0 open issues, 0 open PRs, last 10 CI runs green (latest
+47015079602, this run's commit). v0.2.9 smokes both green on readback
+(46827867279 tag head, 46832040569 re-run on PR #31 merge head).
+Landing live: HTTP 200, Download serves v0.2.9, llms.txt 200.
+Growth work: competitor re-check — the `com.video_converter.video_compressor`
+update-date conflict (AppBrain Dec 21, 2025 vs Play Oct 11, 2026) is NOT
+resolved to one date: Play's crawled page (Dec 3 01:50 UTC) exposes no
+"Updated on" date, AppBrain changelog (Dec 21, 2025, v18.4.1) is the only
+dated versioned evidence, a third source claims Aug 26, 2026 — Oct 11,
+2026 treated as unverified. Recorded in competitors.md (commit 52892f2,
+CI 47015079602 success). All 8 open rows remain founder-gated or
+deferred (WL-01/09/10/15/30/36/40/42); WL-40 token + WL-36 sandbox buy
+still await him, no re-ask this run (already asked; Dec 3 daily loop
+owns the overdue follow-up).
+
 ## Daily session reflection — Dec 2, 2026 (20:48 WITA)
 
 Verdict: NOT STOPPED — healthy, productive day; no fix, no skill change,
