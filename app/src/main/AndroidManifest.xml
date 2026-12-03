@@ -7,6 +7,14 @@
     <!-- Foreground service for Pro background conversion (v0.2.6, WL-14). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- POST_NOTIFICATIONS (WL-51, run 47054476493): the CI emulator
+         has the app's notifications OFF (areNotificationsEnabled=false)
+         and the FGS notification never appears in activeNotifications —
+         the service is then stopped on "Stop FGS timeout". Declaring
+         the permission lets the demo test grant it (pm grant) so the
+         notification path is live; the app itself does not prompt for
+         it (FGS notifications are exempt on real devices). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"

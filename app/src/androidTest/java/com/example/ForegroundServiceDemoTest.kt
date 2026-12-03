@@ -236,6 +236,29 @@ class ForegroundServiceDemoTest {
             .edit().putBoolean("pro_unlocked", true).commit()
         println("FGDEMO pro seeded: pro_unlocked=true")
 
+        // WL-51 grant (run 47054476493): the emulator has the app's
+        // notifications OFF — areNotificationsEnabled=false, the
+        // pre-Play probe notification never appeared, the service's
+        // startForeground returned cleanly yet activeNotifications
+        // stayed 0 and the system stopped the service on "Stop FGS
+        // timeout". Grant POST_NOTIFICATIONS (declared in the
+        // manifest) before launch so the notification path is live;
+        // fail fast with the cause named if the grant did not take.
+        instrumentation.uiAutomation.executeShellCommand(
+            "pm grant ${targetContext.packageName} android.permission.POST_NOTIFICATIONS",
+        )
+        Thread.sleep(1_000)
+        val notificationsEnabledAfterGrant = targetContext
+            .getSystemService(NotificationManager::class.java)
+            ?.areNotificationsEnabled() ?: false
+        println("FGDEMO notificationsEnabled after grant=$notificationsEnabledAfterGrant")
+        assertTrue(
+            "POST_NOTIFICATIONS grant did not take (areNotificationsEnabled=false " +
+                "after pm grant) — the FGS notification cannot appear and the " +
+                "service will be stopped on FGS timeout (run 47054476493)",
+            notificationsEnabledAfterGrant,
+        )
+
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { activity = it }
 
@@ -318,6 +341,10 @@ class ForegroundServiceDemoTest {
             // app-level block / icon) and the fix is there, not
             // in the service. Cancel it before Play so the poll
             // can only see the service's own notification.
+            // (Run 47054476493 proved the app-level block:
+            // notificationsEnabled=false. The test now grants
+            // POST_NOTIFICATIONS before launch, so a probe
+            // failure here means channel/icon, not the grant.)
             val probeManager =
                 targetContext.getSystemService(NotificationManager::class.java)
             val probeChannel = probeManager?.getNotificationChannel(CHANNEL_ID)
