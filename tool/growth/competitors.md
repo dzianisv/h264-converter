@@ -35,6 +35,16 @@ all read Nov 13, 2026. No numbers invented.
   Compressor"): AppBrain now shows 4.47★, 178,150 ratings, 8.2M installs,
   last updated Dec 21, 2025 — the update date conflicts with the Nov 15
   Play read (Oct 11, 2026); re-verify from Play directly on the next pass.
+- RE-CHECKED Dec 3, 2026 (daily growth sweep): the conflict is NOT resolved
+  to one date. Play page crawled Dec 3 01:50 UTC exposes NO "Updated on"
+  date in its text (rating 4.467, 182,498 ratings — up from AppBrain's
+  178,150, so reviews are still arriving), so the Nov 15 Play read of
+  Oct 11, 2026 cannot be confirmed from the live Play page. AppBrain's
+  changelog is the only dated, versioned evidence: last update Dec 21,
+  2025, v18.4.1 (prior: Dec 15 v18.4.0, Dec 7 v18.3.1). A third source
+  (thedroidguy, read Nov 2026) claims Play showed Aug 26, 2026 — a third
+  date. Treat the Oct 11, 2026 Play date as unverified; use AppBrain's
+  Dec 21, 2025 / v18.4.1 until Play's own page shows a date again.
 - Free with ads + PRO paywall; conversion to MP4/MKV/AVI/3GP/FLV/MTS/M4V/MOV
   is a PRO feature. Batch queue included.
 - 1-star complaints (Nov 13): lifetime purchase advertised $9.99 but
@@ -271,3 +281,7 @@ per app, from the live Play listings) — the ranking below held:
   the last 30 days, growing fast. Next pass: re-verify the
   `com.video_converter.video_compressor` update-date conflict from
   Play directly (AppBrain Dec 21, 2025 vs Play Oct 11, 2026).
+- RE-CHECKED Dec 3, 2026 (daily growth sweep): conflict NOT resolved —
+  Play's crawled page exposes no update date; AppBrain changelog
+  (Dec 21, 2025, v18.4.1) is the dated evidence, Oct 11, 2026
+  unverified. Next pass: re-check fwit growth + leader ratings.
