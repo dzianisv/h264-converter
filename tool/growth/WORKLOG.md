@@ -308,6 +308,20 @@ no chat report (silent per the silence rule).
   (err=-38), concat failed, no clip. Branch fix/wl51-demo-window
   (ab9ba89, demo-window/screenrecord/JUnit fixes) exists ahead of
   main, unmerged — next run to verify it and re-dispatch.
+  PROGRESS Dec 3 (hourly supervisor): PR #39 merged 318a6f8 (head
+  ab9ba89, PR CI 47030985923 SUCCESS) — demo window fix: sample
+  queued 6x (~20-35s of encode), notification polled immediately
+  after the converting card (before any screenshot), isPro
+  re-asserted at Play, per-second poll logging into the JUnit XML;
+  script: screenrecord retries instead of breaking on codec
+  failure (+640x360 retry), SIGINT stop for the moov atom, 0-byte
+  chunks skipped in the concat, JUnit XML searched across all of
+  app/build. Root-cause hypothesis for 47027060536 (from its
+  artifacts): the 3s clip encoded in seconds, so the conversion
+  finished and the service stopped before the poll ever ran — the
+  instrumentation in this fix proves or disproves it on the next
+  run. Re-dispatched: fg-service-demo run 47031339231 on main
+  @318a6f8, in flight — clip + frame verification owed.
 
 
 ## Done
