@@ -407,6 +407,38 @@ no chat report (silent per the silence rule).
   logcat, not the assertion alone. Verification smoke
   47046183559 dispatched on the same head (re-proof: the PR
   touches app/src/main, log-only) — verdict owed.
+  VERDICT Dec 3 (hourly supervisor): run 47046136816 FAILED in
+  17m55s — test FAILED at the notification assert (failure mode 2:
+  service ran, notification never appeared), but the PR #43
+  logging DECIDES the mechanism further: onStartCommand
+  CONVERSION_START startId=1 ran 06:10:59.676, channel exists=true,
+  and startForeground(id, notification, DATA_SYNC) RETURNED without
+  throwing at 06:10:59.901 — yet activeNotifications=0
+  channelVisible=false immediately after, the system logged
+  "Foreground service start for UID: 10148 does not have any types"
+  DURING the call (06:10:59.845), six ACTION_UPDATE notifies all
+  report activeNotifications=0, and the system stopped the service
+  on "Stop FGS timeout" at 06:11:33. No NotificationService/enqueue
+  lines anywhere in logcat. The 3-arg startForeground executed but
+  registered neither a type nor a notification. The clip WAS
+  produced (fg-service-demo.mp4, 128.089s, trimmed window) but
+  shows no notification. Verification smoke 47046183559 on the same
+  head GREEN 11/11 (0 failed, 0 skipped) — the PR #43 log-only
+  change is re-proven; shipped code fine.
+  PROGRESS Dec 3 (hourly supervisor): PR #45 merged f11b792
+  (PR CI 47054080433 SUCCESS 2m11s, head 44a98cb, CLEAN) — 2-arg
+  startForeground (framework applies the manifest dataSync type)
+  + areNotificationsEnabled/channel-importance logging at START;
+  pre-Play plain-notify probe in the test (posts the service's
+  exact notification on the same channel, logs whether it appears,
+  cancels before the poll; outcome-2 message carries the probe
+  result); merged-manifest lookup fixed (find, not the fixed
+  playDebug path that matched nothing in 47046136816).
+  Re-dispatched: fg-service-demo run 47054476493 on main @f11b792,
+  in flight — clip + probe verdict owed; verification smoke
+  47054481650 dispatched on the same head (re-proof: the PR
+  touches app/src/main, behavior change in how the foreground
+  state is registered) — verdict owed.
 
 
 ## Done
