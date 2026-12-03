@@ -508,6 +508,17 @@ no chat report (silent per the silence rule).
   frame-verified — the foreground-service notification shows in
   the shade while the conversion runs backgrounded. WORKLOG now
   72 rows, 63 done, 9 open.
+  FOLLOW-UP Dec 3 (founder watched the clip): the first 15s are a
+  "System UI isn't responding" ANR dialog over a black screen —
+  cut. Trimmed with ffmpeg (-ss 16, re-encode): the trimmed clip
+  (fg-service-demo-trimmed.mp4, 140.15s, 720x1280, 318,656 B)
+  was re-verified frame by frame per the new video-verify skill —
+  0s clean launch screen, 79s shade with "ReVid / Converting
+  sample_clip.mp4", 135s clean shade after Done. The trimmed
+  clip is the one to host. Skill created:
+  ~/workspace/custom-skills/video-verify/SKILL.md (frame
+  inspection before posting is now mandatory — a green run does
+  not prove the video is watchable).
 
 
 ## Done
