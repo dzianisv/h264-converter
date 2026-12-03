@@ -322,6 +322,43 @@ no chat report (silent per the silence rule).
   instrumentation in this fix proves or disproves it on the next
   run. Re-dispatched: fg-service-demo run 47031339231 on main
   @318a6f8, in flight — clip + frame verification owed.
+  VERDICT Dec 3 (hourly supervisor): run 47031339231 FAILED — test
+  FAILED at the notification assert again (first item already Done
+  at poll end: sample_clip_vp9.mkv, 193,718 B, isPro=true), but this
+  run's artifacts make the failure diagnosable, and the
+  service-vs-observation question is STILL undecidable: (1) the
+  per-second FGDEMO poll lines are lost — the script's
+  `*ForegroundServiceDemoTest*.xml` find matched nothing (AGP names
+  connected-test XML by device, never by class), so no JUnit XML
+  was uploaded and the 364s clip is the untrimmed fallback;
+  (2) the service path is verified correct by inspection
+  (startQueue calls ConversionService.start when isPro; manifest
+  declares the service + dataSync type + both permissions;
+  transcoder runs on Dispatchers.IO, so the main thread is free for
+  onStartCommand) — but inspection is not runtime proof;
+  (3) video frames prove the conversion DID run (converting card
+  "MKV · VP9 · Opus", 00:00/00:03) with NO notification icon in the
+  status bar, and a "System UI isn't responding" ANR dialog sat over
+  the screen from 04:08 (home screen) through the whole test —
+  System UI was hung, which also makes the clip unusable as a demo.
+  The poll ran only AFTER the waitForTag card wait, so the card
+  idle-wait under load remains a suspect for burning the window.
+  PROGRESS Dec 3 (hourly supervisor): PR #41 merged dac7f89 (PR CI
+  47037846411 SUCCESS; one compile fix en route — UiObject.click()
+  returns Unit, not Boolean) — test polls the notification
+  IMMEDIATELY after Play (no card wait first, 60s), logging active
+  channels + converting count + isPro + ConversionService in the
+  running-services list each second, with three distinct failure
+  messages (service never started / service ran but notification
+  never visible / window too short); ANR dialog dismissed
+  best-effort at launch; script: screenrecord fixed 720x1280 every
+  chunk (chunk 1 failed at 1080x2400 err=-38, mixed-resolution
+  concat), JUnit XML found by content (grep FGDEMO,
+  null-delimited), logcat dump as a second FGDEMO channel.
+  Re-dispatched: fg-service-demo run 47038118116 on main @dac7f89,
+  in flight — clip + frame verification owed; the next run reads
+  the poll lines from the JUnit XML or logcat, not from the
+  assertion alone.
 
 
 ## Done
