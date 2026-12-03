@@ -31,9 +31,21 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.MyApplication">
+            <!-- singleTask, not singleTop (WL-52, run 47070970373):
+                 a share from Files/Gallery arrives with
+                 FLAG_ACTIVITY_NEW_TASK from another app's task, and
+                 singleTop dedupes only within a task — the system
+                 created a SECOND MainActivity (taskId=11,
+                 @aff096c) while the already-running one (taskId=8,
+                 @ceb8d88) sat with an empty queue. singleTask keeps
+                 one instance system-wide: the share brings the
+                 existing task forward and delivers via onNewIntent.
+                 This is also the correct behavior for real users:
+                 sharing while ReVid is already open must not spawn
+                 a second window with its own queue. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

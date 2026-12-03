@@ -544,6 +544,25 @@ no chat report (silent per the silence rule).
   fallback: if Files or the share sheet proves undrivable, the
   test fails with the exact step named and the run stops — the
   Files UI path is the point. Owner: Muse. Blocks WL-50(a).
+  RUN 47070970373 FAILED (Dec 3, 16:12 WITA): the share flow itself
+  worked — Files → Share → "Convert to H.264" tapped, and the clip
+  proves the file DID land in the queue (frame f5-125: dark ReVid,
+  sample_clip.mp4 00:02 / 361.1 KB in the queue) — but in a SECOND
+  MainActivity instance. Logcat: the test's instance @ceb8d88
+  (taskId=8, LAUNCHER) was STOPPED; the share arrived with
+  FLAG_ACTIVITY_NEW_TASK and the system created taskId=11 with a
+  fresh @aff096c, which ran onCreate → handleIntent and queued the
+  file. singleTop dedupes only within a task, so onNewIntent never
+  fired on the test's instance and its ViewModel queue stayed empty
+  for the 60s poll. FIX (this PR): launchMode singleTop →
+  singleTask — one instance system-wide; the share brings the
+  existing task forward and delivers via onNewIntent. Also the
+  correct behavior for real users (no second ReVid window with
+  its own queue when sharing while the app is already open).
+  Dark theme verified from the failed run's clip frames (dark
+  Files + dark ReVid, f5-125/f5-135). Artifacts:
+  ~/workspace/revid-029/fg-demo-5/fg-service-demo/ (185s clip,
+  391 frames).
 
 
 ## Done
