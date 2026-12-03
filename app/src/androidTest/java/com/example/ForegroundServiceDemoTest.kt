@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.core.app.NotificationCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.IdlingResourceTimeoutException
@@ -70,7 +71,12 @@ annotation class DemoOnly
  *      card — under load the Compose idle-wait for the card can burn
  *      most of the conversion window, and the notification lives only
  *      while the conversion runs; run 47031339231 polled after the
- *      card wait and saw nothing for 30s). Each poll second logs
+ *      card wait and saw nothing for 30s). Before Play, a plain-notify
+ *      probe posts the service's exact notification on the same
+ *      channel and logs areNotificationsEnabled + channel importance
+ *      (run 47046136816: startForeground returned cleanly yet no
+ *      notification ever appeared — the probe says whether the
+ *      notify path itself works on this emulator). Each poll second logs
  *      active notification channels, queue status, isPro, AND whether
  *      ConversionService is in the running-services list, so the next
  *      run's evidence distinguishes "service never started" from
@@ -299,6 +305,50 @@ class ForegroundServiceDemoTest {
                 vm.isPro.value,
             )
             println("FGDEMO pro confirmed at Play: isPro=true")
+            // WL-51 probe (run 47046136816): the service's
+            // startForeground returned cleanly yet no notification
+            // ever appeared, and plain notify() calls also left
+            // activeNotifications at 0 — so the notification path
+            // itself is unproven on this emulator. Post a plain
+            // notification built exactly like the service's, on
+            // the same channel, BEFORE Play: if it appears, the
+            // notify path works and the fault is
+            // startForeground-specific; if it does not, the
+            // notification itself is suppressed (channel /
+            // app-level block / icon) and the fix is there, not
+            // in the service. Cancel it before Play so the poll
+            // can only see the service's own notification.
+            val probeManager =
+                targetContext.getSystemService(NotificationManager::class.java)
+            val probeChannel = probeManager?.getNotificationChannel(CHANNEL_ID)
+            println(
+                "FGDEMO probe notificationsEnabled=${probeManager?.areNotificationsEnabled()} " +
+                    "channelImportance=${probeChannel?.importance}",
+            )
+            val probeNotification = NotificationCompat.Builder(targetContext, CHANNEL_ID)
+                .setContentTitle("ReVid")
+                .setContentText("probe")
+                .setSmallIcon(android.R.drawable.ic_menu_upload)
+                .setOngoing(true)
+                .build()
+            probeManager?.notify(999, probeNotification)
+            Thread.sleep(2_000)
+            val probeActive = probeManager?.activeNotifications
+                ?.any { it.notification.channelId == CHANNEL_ID } ?: false
+            println(
+                "FGDEMO probe active=$probeActive " +
+                    "activeNotifications=${probeManager?.activeNotifications?.size}",
+            )
+            probeManager?.cancel(999)
+            Thread.sleep(1_000)
+            val probeCleared = probeManager?.activeNotifications
+                ?.none { it.notification.channelId == CHANNEL_ID } ?: true
+            println("FGDEMO probe cleared=$probeCleared")
+            assertTrue(
+                "Probe notification did not clear after cancel — the poll " +
+                    "cannot tell the service's notification from the probe's",
+                probeCleared,
+            )
             composeRule.onNodeWithTag("play_queue_button").performClick()
             fgdemo("converting")
             val notificationManager =
@@ -358,7 +408,8 @@ class ForegroundServiceDemoTest {
                         "poll seconds with items Converting; first item status at poll " +
                         "end: $firstStatusAtEnd, isPro=${vm.isPro.value}) — the service " +
                         "ran but its notification never appeared in activeNotifications " +
-                        "(observation/rendering failure, not a missing service)",
+                        "(observation/rendering failure, not a missing service; " +
+                        "pre-Play probe active=$probeActive)",
                 )
             }
             assertTrue(

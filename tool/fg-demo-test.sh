@@ -269,11 +269,11 @@ grep -a "FGDEMO\|ConversionService\|Foreground service" "$OUT/logcat.txt" 2>/dev
 # the exact debug build the test just ran, from the build's own
 # merged manifest, instead of trusting the source file.) ---
 say "merged manifest foregroundServiceType on ConversionService:"
-MANIFEST_FGSTYPE=$(grep -a -o 'foregroundServiceType="[^"]*"' app/build/intermediates/merged_manifests/playDebug/AndroidManifest.xml 2>/dev/null | head -1)
+MANIFEST_FGSTYPE=$(find app/build/intermediates -name "AndroidManifest.xml" -path "*merged_manifests*" -exec grep -a -h -o 'foregroundServiceType="[^"]*"' {} + 2>/dev/null | sort -u)
 if [ -n "$MANIFEST_FGSTYPE" ]; then
-  say "merged manifest: $MANIFEST_FGSTYPE"
+  say "merged manifest foregroundServiceType: $MANIFEST_FGSTYPE"
 else
-  say "merged manifest not found under app/build/intermediates/merged_manifests/playDebug/ — check the build"
+  say "no foregroundServiceType in any merged manifest under app/build/intermediates/merged_manifests/ — check the build"
 fi
 
 # --- Build the final clip: concat chunks, trim to the FGDEMO window ---
