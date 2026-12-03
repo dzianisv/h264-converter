@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
@@ -30,27 +31,45 @@ class ConversionService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // WL-51 diagnostic logging (run 47038118116): the service
+        // started (AMS "Background started FGS: Allowed") but its
+        // notification never appeared in activeNotifications and
+        // the system stopped it on "Stop FGS timeout" — so whether
+        // onStartCommand ran and startForeground executed is
+        // unproven from the log. These lines make the next run
+        // decidable: entry, channel state, startForeground
+        // outcome, and the app's own post-call visibility check.
+        Log.i(TAG, "onStartCommand action=${intent?.action} startId=$startId")
         when (intent?.action) {
             ACTION_START -> {
                 createChannel()
+                val manager = getSystemService(NotificationManager::class.java)
+                Log.i(TAG, "channel exists=${manager?.getNotificationChannel(CHANNEL_ID) != null}")
                 val text = intent.getStringExtra(EXTRA_TEXT) ?: "Converting…"
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    startForeground(
-                        NOTIFICATION_ID,
-                        buildNotification(text),
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    startForeground(NOTIFICATION_ID, buildNotification(text))
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        startForeground(
+                            NOTIFICATION_ID,
+                            buildNotification(text),
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+                        )
+                    } else {
+                        @Suppress("DEPRECATION")
+                        startForeground(NOTIFICATION_ID, buildNotification(text))
+                    }
+                    Log.i(TAG, "startForeground returned; activeNotifications=${manager?.activeNotifications?.size} channelVisible=${manager?.activeNotifications?.any { it.notification.channelId == CHANNEL_ID }}")
+                } catch (t: Throwable) {
+                    Log.e(TAG, "startForeground threw", t)
                 }
             }
             ACTION_UPDATE -> {
                 val text = intent?.getStringExtra(EXTRA_TEXT) ?: return START_NOT_STICKY
                 val manager = getSystemService(NotificationManager::class.java)
                 manager?.notify(NOTIFICATION_ID, buildNotification(text))
+                Log.i(TAG, "ACTION_UPDATE notified; activeNotifications=${manager?.activeNotifications?.size}")
             }
             ACTION_STOP -> {
+                Log.i(TAG, "ACTION_STOP")
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
@@ -81,6 +100,7 @@ class ConversionService : Service() {
             .build()
 
     companion object {
+        private const val TAG = "ConversionService"
         private const val CHANNEL_ID = "convert264_conversions"
         private const val NOTIFICATION_ID = 1
         private const val ACTION_START = "com.example.action.CONVERSION_START"

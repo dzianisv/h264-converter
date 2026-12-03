@@ -429,10 +429,12 @@ class ForegroundServiceDemoTest {
                 vm.queue.value.all { it.status is QueueItemStatus.Done },
             )
         } finally {
+            // End marker here, not after the try: a failing run
+            // (notification assert) never reaches the lines below,
+            // and without window_end_ms the script cannot trim the
+            // clip to the observed window for diagnosis.
+            println("FGDEMO window_end_ms=${System.currentTimeMillis()}")
             scenario.close()
         }
-
-        val windowEndMs = System.currentTimeMillis()
-        println("FGDEMO window_end_ms=$windowEndMs")
     }
 }

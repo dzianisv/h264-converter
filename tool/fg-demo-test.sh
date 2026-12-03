@@ -261,6 +261,21 @@ fi
 adb logcat -d > "$OUT/logcat.txt" 2>>"$LOG" || say "logcat dump failed"
 grep -a "FGDEMO\|ConversionService\|Foreground service" "$OUT/logcat.txt" 2>/dev/null | tee -a "$LOG" | head -100 || say "no FGDEMO lines in logcat"
 
+# --- Merged-manifest check: does the built APK actually carry
+# foregroundServiceType on ConversionService? (Run 47038118116
+# logged "Foreground service start ... does not have any types"
+# although the source manifest declares dataSync and the shipped
+# v0.2.9 APK's manifest carries 0x00000001 — this proves it for
+# the exact debug build the test just ran, from the build's own
+# merged manifest, instead of trusting the source file.) ---
+say "merged manifest foregroundServiceType on ConversionService:"
+MANIFEST_FGSTYPE=$(grep -a -o 'foregroundServiceType="[^"]*"' app/build/intermediates/merged_manifests/playDebug/AndroidManifest.xml 2>/dev/null | head -1)
+if [ -n "$MANIFEST_FGSTYPE" ]; then
+  say "merged manifest: $MANIFEST_FGSTYPE"
+else
+  say "merged manifest not found under app/build/intermediates/merged_manifests/playDebug/ — check the build"
+fi
+
 # --- Build the final clip: concat chunks, trim to the FGDEMO window ---
 FINAL="$OUT/fg-service-demo.mp4"
 CONCAT="$OUT/fg-demo-concat.mp4"
@@ -298,9 +313,15 @@ if [ ! -s "$CONCAT" ]; then
 fi
 say "full recording: $CONCAT"
 
-# Parse the FGDEMO window from the JUnit XML system-out.
-WIN_START_MS=$(grep -h -o "FGDEMO window_start_ms=[0-9]*" "$OUT/test-results/"*.xml 2>/dev/null | head -1 | cut -d= -f2)
-WIN_END_MS=$(grep -h -o "FGDEMO window_end_ms=[0-9]*" "$OUT/test-results/"*.xml 2>/dev/null | head -1 | cut -d= -f2)
+# Parse the FGDEMO window from logcat FIRST: the test prints the
+# markers with println, which lands in logcat — the JUnit XML has
+# no system-out at all (run 47038118116: 0 system-out elements, so
+# the XML-only parse left every clip the 504s untrimmed fallback
+# even though logcat held window_start_ms). XML is the fallback.
+WIN_START_MS=$(grep -a -h -o "FGDEMO window_start_ms=[0-9]*" "$OUT/logcat.txt" 2>/dev/null | head -1 | cut -d= -f2)
+[ -z "$WIN_START_MS" ] && WIN_START_MS=$(grep -h -o "FGDEMO window_start_ms=[0-9]*" "$OUT/test-results/"*.xml 2>/dev/null | head -1 | cut -d= -f2)
+WIN_END_MS=$(grep -a -h -o "FGDEMO window_end_ms=[0-9]*" "$OUT/logcat.txt" 2>/dev/null | head -1 | cut -d= -f2)
+[ -z "$WIN_END_MS" ] && WIN_END_MS=$(grep -h -o "FGDEMO window_end_ms=[0-9]*" "$OUT/test-results/"*.xml 2>/dev/null | head -1 | cut -d= -f2)
 if [ -n "$WIN_START_MS" ] && [ -n "$WIN_END_MS" ] && [ "$WIN_END_MS" -gt "$WIN_START_MS" ]; then
   # Offsets from the recording start, ~2s padding each side.
   START_OFF=$(( WIN_START_MS / 1000 - RECORD_START_EPOCH - 2 ))
@@ -309,7 +330,7 @@ if [ -n "$WIN_START_MS" ] && [ -n "$WIN_END_MS" ] && [ "$WIN_END_MS" -gt "$WIN_S
   say "FGDEMO window: start_ms=$WIN_START_MS end_ms=$WIN_END_MS -> trim -ss $START_OFF -t $DUR"
   ffmpeg -y -v error -ss "$START_OFF" -i "$CONCAT" -t "$DUR" -c copy "$FINAL" 2>&1 | tee -a "$LOG"
 else
-  say "FGDEMO window markers missing from the JUnit XML (start='$WIN_START_MS' end='$WIN_END_MS') — falling back to the full concatenated clip"
+  say "FGDEMO window markers missing from logcat and the JUnit XML (start='$WIN_START_MS' end='$WIN_END_MS') — falling back to the full concatenated clip"
   cp "$CONCAT" "$FINAL"
 fi
 
