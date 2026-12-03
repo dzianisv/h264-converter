@@ -292,7 +292,7 @@ no chat report (silent per the silence rule).
   deferral, re-check at Play-live.
 
 - [ ] WL-50 "Send app for review" still disabled — review blockers in Play Console (Dec 3, 2026): live Console read Dec 3 08:51–08:55 (signed in as Vibe Technologies, LLC) disproved the Nov 30 "all 12 complete" record — App content showed 2 "Need attention" (Advertising ID, Foreground service permissions) and "Create and publish a release" was 0 of 5 (countries/regions + production release outstanding). Cleared this run via the signed-in browser session (draft-only, nothing submitted): (1) Advertising ID declaration answered "No" — verified from code: no ads, no AdvertisingIdClient, no INTERNET permission; (2) Countries/regions — all 178 targeted (incl. Rest of World; Play lists 178 entries vs the 174-country IAP footprint); (3) listing description repasted (WL-49). Still blocking, verified 09:02: (a) Foreground service permissions declaration — selecting "Media transcoding" (correct purpose for background conversion; manifest declares FOREGROUND_SERVICE_DATA_SYNC, ConversionService uses type dataSync) requires a video link demonstrating the app using it — see WL-51; (b) create a production release from the v0.2.9 AAB + send for review — the first Play publish, gated on his explicit confirm. Owner: Muse (video + release) / founder (confirm + video link if he records it). Next: WL-51 video, then the production-release confirm ask.
-- [ ] WL-51 Demo video for the foreground-service declaration (Dec 3, 2026): Play Console requires a video URL demonstrating the app using FOREGROUND_SERVICE_DATA_SYNC for media transcoding (background conversion) before the declaration can be saved — no video link was supplied and none exists in the repo (checked Dec 3: the .mp4 files under tool/smoke-evidence/ are conversion test clips, e.g. 640x360 15s output.mp4, not screen recordings of the app). What the video must show: start a conversion, leave the app (background it), conversion continues with the foreground-service notification. Routes: (a) CI screen-record — emulator smoke job + `adb shell screenrecord`, then host the clip at a public URL (YouTube unlisted / Drive link — hosting under his account needs his go-ahead); (b) he records ~30s on his phone from the internal-track build and shares the link. Owner: Muse (record) / founder (host go-ahead or record it himself). Blocks WL-50(a) and therefore the review submission.
+- [x] WL-51 Demo video for the foreground-service declaration (Dec 3, 2026): Play Console requires a video URL demonstrating the app using FOREGROUND_SERVICE_DATA_SYNC for media transcoding (background conversion) before the declaration can be saved — no video link was supplied and none exists in the repo (checked Dec 3: the .mp4 files under tool/smoke-evidence/ are conversion test clips, e.g. 640x360 15s output.mp4, not screen recordings of the app). What the video must show: start a conversion, leave the app (background it), conversion continues with the foreground-service notification. Routes: (a) CI screen-record — emulator smoke job + `adb shell screenrecord`, then host the clip at a public URL (YouTube unlisted / Drive link — hosting under his account needs his go-ahead); (b) he records ~30s on his phone from the internal-track build and shares the link. Owner: Muse (record) / founder (host go-ahead or record it himself). Blocks WL-50(a) and therefore the review submission.
   PROGRESS Dec 3 (hourly supervisor): PR #35 merged ac2446a (head 8d7d567; Stage 4 PASS, PR CI 47023146014 SUCCESS) — demo test + dispatch-only workflow now on main; fg-service-demo run 47024211065 dispatched on main @ac2446a, in flight — clip + frame verification owed. The merge unblocked the dispatch (GitHub 404 on the PR branch, as diagnosed).
   VERDICT Dec 3 (hourly supervisor): run 47024211065 FAILED in 18m5s — 0 tests ran. Root cause from the step log: `gradle connectedPlayDebugAndroidTest --tests ...` → "Unknown command-line option '--tests'" (AGP connected tasks don't accept it). Second bug in the same run: ffmpeg concat failed on the doubled path `tool/fg-demo/tool/fg-demo/fg-demo-video-1.mp4` — concat-list entries resolve relative to the list file's dir. The pulled 42KB clip is idle-emulator only, no demo content. Fix: PR #37 merged 0f7f05c (both gradle invocations → `-Pandroid.testInstrumentationRunnerArguments.class=...`, same mechanism smoke-test.sh uses for notAnnotation; concat list → bare filenames). Re-dispatched: fg-service-demo run 47027060536 on main @0f7f05c, in flight — clip + frame verification owed.
   VERDICT Dec 3 (hourly supervisor): run 47027060536 FAILED — smoke
@@ -480,6 +480,34 @@ no chat report (silent per the silence rule).
   47059418835 re-dispatched on the same head (emulator-crash
   re-run, no code cause) — verdict owed. Merge CI 47059380947 in
   flight at dispatch time — confirm on the next run.
+  VERDICT Dec 3 (hourly supervisor): run 47059413361 SUCCESS in
+  20m19s — the grant fix works. JUnit XML: 1 test, 0 failures
+  (206s). FGDEMO log: notificationsEnabled after grant=true;
+  poll found activeChannels=[convert264_conversions] at 67%
+  progress, serviceRunning=true; "foreground-service notification
+  active on convert264_conversions" at 11s after Play; Home at
+  31s; shade opened; conversion Done while backgrounded with all
+  6 outputs (sample_clip_vp9*.mkv, 206,295 B each). Clip verified
+  frame by frame (fg-service-demo.mp4, 170.08s, 720x1280, 823,807
+  B): shade frames at 95s and 115s show "ReVid · now / ReVid /
+  Converting sample_clip.mp4" while the app is backgrounded —
+  exactly what the Play declaration needs. The 130s frame shows
+  the shade after Done (notification cleared) — expected, not a
+  miss. Known limitation, documented not fixed: the pre-Play probe
+  still reports active=false with channelImportance=null because
+  it posts before the service creates the channel; the poll is the
+  deciding check, the probe is advisory. Verification smoke
+  47059418835 on the same head SUCCESS 11/11 (0 failures, 0
+  skipped, 332s) — the manifest + test change re-proven; shipped
+  code fine. Merge CI 47059380947 SUCCESS. Clip lives in the run
+  artifact + ~/workspace/revid-029/fg-demo-4/fg-service-demo/.
+  Still owed: hosting go-ahead (founder) to put the clip at a
+  public URL, then paste the link into the Console declaration
+  (WL-50(a)).
+  DONE Dec 3 (hourly supervisor): demo video recorded, green, and
+  frame-verified — the foreground-service notification shows in
+  the shade while the conversion runs backgrounded. WORKLOG now
+  72 rows, 63 done, 9 open.
 
 
 ## Done
