@@ -1,9 +1,12 @@
 name: Foreground Service Demo Video
-# WL-51: records the demo video for the Play Console
+# WL-52: records the demo video for the Play Console
 # foreground-service declaration (FOREGROUND_SERVICE_DATA_SYNC,
-# "Media transcoding"): a conversion starting, the app backgrounded
-# (Home), the conversion continuing with the foreground-service
-# notification visible.
+# "Media transcoding") via the Files-app share flow: in Files (dark
+# theme) long-press a video -> Share -> "Convert to H.264" -> Play
+# -> background the app (Home) -> the conversion continues with the
+# foreground-service notification visible in the shade.
+# This clip REPLACES the WL-51 clip (hosting of the old clip is
+# cancelled).
 #
 # Dispatch-only: the demo test forces Pro on via a persisted
 # pro_unlocked pref and backgrounds the app, so it must never run

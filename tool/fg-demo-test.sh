@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# ReVid foreground-service demo video (WL-51, Play Console
+# ReVid foreground-service demo video (WL-52, Play Console
 # declaration: FOREGROUND_SERVICE_DATA_SYNC, "Media transcoding").
-# Runs ONLY ForegroundServiceDemoTest
-# (app/src/androidTest/.../ForegroundServiceDemoTest.kt) on the
+# Re-shoots the WL-51 clip via the Files-app share flow (founder
+# request Dec 3, 2026): Files (dark theme) -> long-press the sample
+# clip -> Share -> "Convert to H.264" -> Play -> background the app
+# -> conversion continues with the foreground-service notification
+# in the shade. Runs ONLY ForegroundServiceShareDemoTest
+# (app/src/androidTest/.../ForegroundServiceShareDemoTest.kt) on the
 # emulator, screen-records the whole run, then trims the recording
 # to the FGDEMO window the test prints (window_start_ms /
 # window_end_ms, ~2s padding each side).
@@ -177,7 +181,7 @@ stop_recording() {
 }
 
 say "running foreground-service demo test only"
-gradle connectedPlayDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.ForegroundServiceDemoTest --no-daemon 2>&1 | tee -a "$LOG"
+gradle connectedPlayDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.ForegroundServiceShareDemoTest --no-daemon 2>&1 | tee -a "$LOG"
 RC=${PIPESTATUS[0]}
 say "connectedPlayDebugAndroidTest exit code: $RC"
 
@@ -204,7 +208,7 @@ if [ "$RC" != "0" ] && grep -q -E "Unknown API Level|No compatible devices|Canno
     sleep 5
   done
   if [ "$API" = "35" ]; then
-    gradle connectedPlayDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.ForegroundServiceDemoTest --no-daemon 2>&1 | tee -a "$LOG"
+    gradle connectedPlayDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.ForegroundServiceShareDemoTest --no-daemon 2>&1 | tee -a "$LOG"
     RC=${PIPESTATUS[0]}
     say "retry connectedPlayDebugAndroidTest exit code: $RC"
   else
