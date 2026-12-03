@@ -13,14 +13,13 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.android.ComposeNotIdleException
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.IdlingResourceTimeoutException
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiScrollable
@@ -49,6 +48,27 @@ import org.junit.Test
  * Run ONLY via tool/fg-demo-test.sh / the fg-service-demo workflow —
  * never inside the full smoke (see [DemoOnly]).
  *
+ * TWO MainActivity instances (run 47070970373 — the first WL-52 run
+ * failed exactly here, and the fix is this class's shape, not a
+ * retry): the test pre-launches MainActivity via ActivityScenario to
+ * verify Pro/billing, but the share from Files starts the target
+ * with FLAG_ACTIVITY_NEW_TASK, so the system creates a SECOND
+ * MainActivity in a NEW task (onCreate with the SEND intent, NOT
+ * onNewIntent on the pre-launched instance) — logcat 09:10:29 shows
+ * handleIntent running at onCreate:29, and the frame at 09:10:29
+ * shows the new instance WITH sample_clip.mp4 queued. The
+ * pre-launched instance's ViewModel stays empty forever, so polling
+ * it deadlocks the test for 60s. The test therefore NEVER holds a
+ * ViewModel across the share: [vm] re-resolves the currently RESUMED
+ * MainActivity via ActivityLifecycleMonitorRegistry on every access
+ * (falling back to the last-seen instance while the app is
+ * backgrounded, when nothing is RESUMED), and every UI tap after
+ * the share goes through UiAutomator (text / content-description),
+ * which operates on whatever is in the foreground — never through
+ * the Compose rule, which is bound to the pre-launched instance.
+ * This is test-only: the app behaved correctly (the new instance
+ * queued the shared file, frame-proven); no app change.
+ *
  * Flow (screen-recorded by the script):
  *   1. Seed `pro_unlocked=true` + grant POST_NOTIFICATIONS (WL-51
  *      run 47054476493: the emulator has the app's notifications OFF,
@@ -73,15 +93,16 @@ import org.junit.Test
  *      "Convert to H.264" target on the system share sheet (scrolled
  *      into view; a missing target fails with a named cause, never a
  *      silent skip).
- *   6. The share lands in the already-running MainActivity via
- *      onNewIntent (singleTop) and queues the file — the test polls
- *      the ViewModel queue for the shared item, then adds 5 more
- *      copies of the same URI (6 total: one 3s clip encodes in
- *      ~3-6s, a single copy gives no observable backgrounded
- *      window). MKV / VP9 / Opus.
- *   7. Play -> poll the ConversionService notification IMMEDIATELY
- *      (WL-51 runs 47031339231/47038118116: poll after the card wait
- *      misses the window; three distinct failure messages).
+ *   6. The share lands in the NEW MainActivity instance (onCreate);
+ *      the test re-resolves the ViewModel, polls the queue for the
+ *      shared item, then adds 5 more copies of the same URI (6
+ *      total: one 3s clip encodes in ~3-6s, a single copy gives no
+ *      observable backgrounded window). MKV / VP9 / Opus via
+ *      UiAutomator taps on the dropdown values.
+ *   7. Play (UiAutomator tap on "Start converting queue") -> poll
+ *      the ConversionService notification IMMEDIATELY (WL-51 runs
+ *      47031339231/47038118116: poll after the card wait misses the
+ *      window; three distinct failure messages).
  *   8. Home (UiDevice) -> pull the notification shade so the video
  *      shows the "Converting…" notification -> poll until ALL copies
  *      are Done -> assert a real non-empty _vp9.mkv output in
@@ -107,8 +128,45 @@ class ForegroundServiceShareDemoTest {
 
     private var activity: ComponentActivity? = null
 
+    /**
+     * Last MainActivity instance seen RESUMED. The share creates a
+     * second instance (see the class comment) — while the app is
+     * backgrounded nothing is RESUMED, so the last-seen instance is
+     * the fallback. Never null after the first resolution.
+     */
+    private var lastActivity: ComponentActivity? = null
+
+    /**
+     * The ViewModel of the CURRENT MainActivity instance, re-resolved
+     * on every access. The pre-launched instance's ViewModel is
+     * stale after the share (run 47070970373: polling it deadlocks —
+     * the shared file lands in the second instance's queue), so no
+     * ViewModel is ever cached across the share boundary.
+     */
     private val vm: ConverterViewModel
-        get() = ViewModelProvider(activity!!)[ConverterViewModel::class.java]
+        get() = ViewModelProvider(currentActivity()!!)[ConverterViewModel::class.java]
+
+    /**
+     * The currently RESUMED MainActivity, or the last-seen one while
+     * the app is backgrounded (Home / shade: nothing is RESUMED).
+     * Falls back to the ActivityScenario instance before any
+     * resolution. getActivitiesInStage must run on the main thread.
+     */
+    private fun currentActivity(): ComponentActivity? {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        var resumed: ComponentActivity? = null
+        instrumentation.runOnMainSync {
+            resumed = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>()
+                .firstOrNull()
+        }
+        if (resumed != null) {
+            lastActivity = resumed
+            return resumed
+        }
+        return lastActivity ?: activity
+    }
 
     private fun fgdemo(phase: String) {
         println("FGDEMO $phase ms=${System.currentTimeMillis()}")
@@ -368,8 +426,11 @@ class ForegroundServiceShareDemoTest {
             )
         }
         println("FGDEMO files: found $SAMPLE_FILE_NAME, long-pressing")
-        val longPressed = clipObj!!.longClick()
-        println("FGDEMO files: long-press returned $longPressed")
+        // UiObject2.longClick() returns Unit in this uiautomator
+        // version (not Boolean) — the long-press either works or
+        // throws; there is no return value to log.
+        clipObj!!.longClick()
+        println("FGDEMO files: long-pressed $SAMPLE_FILE_NAME")
         Thread.sleep(1_500)
 
         // Share action: icon with content-desc "Share" (DocumentsUI
@@ -426,13 +487,103 @@ class ForegroundServiceShareDemoTest {
         println("FGDEMO share target '$SHARE_TARGET_LABEL' picked")
     }
 
-    /** Picks one option from a settings dropdown (tag -> menu text). */
-    private fun selectDropdownOption(dropdownTag: String, optionText: String) {
-        composeRule.onNodeWithTag(dropdownTag).performClick()
-        waitForText(optionText, 30_000)
-        composeRule.onNodeWithText(optionText).performClick()
-        waitForText(optionText, 30_000)
+    /**
+     * Picks one settings dropdown option via UiAutomator (post-share
+     * the foreground activity is the SECOND MainActivity instance,
+     * which the Compose rule is not bound to — see the class
+     * comment). The closed dropdown shows its current value as exact
+     * text ("MP4", "H.264", "AAC"); the queue item's "MP4 · H.264 ·
+     * AAC" line is a different string, so exact-match taps are
+     * unambiguous. Fails with the exact step named.
+     */
+    private fun selectDropdownOptionUi(
+        device: UiDevice,
+        dropdownTag: String,
+        currentValueText: String,
+        optionText: String,
+    ) {
+        val valueNode = device.findObject(By.text(currentValueText))
+        if (valueNode == null) {
+            val visibleTexts = device.findObjects(By.text(Pattern.compile(".+")))
+                .mapNotNull { it.text }.distinct().take(40)
+            fail(
+                "Settings dropdown $dropdownTag: current value '$currentValueText' " +
+                    "not visible — the settings card is not on screen (the " +
+                    "foreground activity may not be the queue screen). " +
+                    "Visible texts: ${visibleTexts.joinToString(" | ")}",
+            )
+        }
+        valueNode!!.click()
+        Thread.sleep(1_500)
+        val optionNode = device.findObject(By.text(optionText))
+        if (optionNode == null) {
+            fail(
+                "Settings dropdown $dropdownTag: option '$optionText' not " +
+                    "visible after opening the '$currentValueText' dropdown",
+            )
+        }
+        optionNode.click()
+        Thread.sleep(1_000)
         println("FGDEMO settings: $dropdownTag -> $optionText")
+    }
+
+    /**
+     * Taps Play via UiAutomator (post-share UI is UiAutomator-only —
+     * see the class comment). The button's content-description is
+     * "Start converting queue" (QueueScreen.kt).
+     */
+    private fun clickPlayUi(device: UiDevice) {
+        val playBtn = device.findObject(By.desc("Start converting queue"))
+        if (playBtn == null) {
+            fail(
+                "Play button ('Start converting queue') not visible — the " +
+                    "queue screen's top bar is not on screen",
+            )
+        }
+        playBtn.click()
+        println("FGDEMO Play tapped via UiAutomator")
+    }
+
+    /**
+     * Best-effort UiAutomator screenshot into Pictures/ReVid-shots
+     * (same public dir the script pulls). The Compose capture helper
+     * is bound to the pre-launched instance, so post-share shots go
+     * through UiDevice instead. Never fails the test.
+     */
+    private fun captureUiScreenshot(device: UiDevice, name: String) {
+        try {
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val tmp = File(targetContext.externalCacheDir, "$name.png")
+            if (!device.takeScreenshot(tmp)) {
+                println("FGDEMO screenshot FAILED for $name: takeScreenshot returned false")
+                return
+            }
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, "$name.png")
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/ReVid-shots")
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+            val uri = targetContext.contentResolver.insert(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                values,
+            ) ?: run {
+                println("FGDEMO screenshot FAILED for $name: MediaStore insert returned null")
+                return
+            }
+            targetContext.contentResolver.openOutputStream(uri)?.use { out ->
+                tmp.inputStream().use { it.copyTo(out) }
+            }
+            targetContext.contentResolver.update(
+                uri,
+                ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) },
+                null,
+                null,
+            )
+            println("FGDEMO screenshot saved: $name.png")
+        } catch (e: Throwable) {
+            println("FGDEMO screenshot FAILED for $name: ${e.message}")
+        }
     }
 
     private fun outputDir(): File = File(
@@ -535,15 +686,19 @@ class ForegroundServiceShareDemoTest {
                 vm.isPro.value,
             )
             println("FGDEMO pro confirmed after billing settle: isPro=true")
+            println("FGDEMO launched activity identity: ${activity.hashCode()}")
 
             // (d) Stage the sample in Downloads, drive the Files
-            // app share flow, and wait for the shared item to land
-            // in the queue via onNewIntent. Then top the queue up
-            // to six copies of the same URI, trim to 5s (the
-            // generated sample can report ~37s on a slow emulator
-            // — never encode the full length), MKV / VP9 / Opus.
-            // VP9 software encode is slow — that is what gives a
-            // comfortable backgrounded window for the video.
+            // app share flow. The share creates a SECOND MainActivity
+            // instance (NEW_TASK — see the class comment), so from
+            // here on the ViewModel is re-resolved on every access
+            // ([vm] getter) and the queue wait below reads the NEW
+            // instance's queue, not the pre-launched one (run
+            // 47070970373 failed here by polling the stale one).
+            // Trim to 5s (the generated sample can report ~37s on a
+            // slow emulator — never encode the full length), MKV /
+            // VP9 / Opus. VP9 software encode is slow — that is what
+            // gives a comfortable backgrounded window for the video.
             stageSampleInDownloads()
             val device = UiDevice.getInstance(instrumentation)
             device.pressHome()
@@ -551,38 +706,66 @@ class ForegroundServiceShareDemoTest {
             val filesPkg = launchFilesApp(instrumentation)
             shareFromFiles(instrumentation, filesPkg)
             val sharedDeadline = System.currentTimeMillis() + 60_000
-            while (System.currentTimeMillis() < sharedDeadline && vm.queue.value.isEmpty()) {
+            var sharedQueueSize = 0
+            while (System.currentTimeMillis() < sharedDeadline) {
+                sharedQueueSize = vm.queue.value.size
+                if (sharedQueueSize >= 1) break
                 Thread.sleep(1_000)
             }
             assertTrue(
                 "Shared video never arrived in the queue within 60s after " +
-                    "picking '$SHARE_TARGET_LABEL' — onNewIntent did not " +
-                    "deliver the Files share to MainActivity (queue still empty)",
-                vm.queue.value.isNotEmpty(),
+                    "picking '$SHARE_TARGET_LABEL' — the re-resolved ViewModel's " +
+                    "queue is still empty (queue size $sharedQueueSize; the share " +
+                    "may not have delivered to any MainActivity instance)",
+                sharedQueueSize >= 1,
             )
             val sharedItem = vm.queue.value.first()
             println(
                 "FGDEMO shared item arrived: name=${sharedItem.video.name} " +
-                    "uri=${sharedItem.video.uri} durationMs=${sharedItem.video.durationMs}",
+                    "uri=${sharedItem.video.uri} durationMs=${sharedItem.video.durationMs} " +
+                    "on activity identity ${currentActivity().hashCode()}",
             )
             fgdemo("shared-queued")
             val sharedUri = sharedItem.video.uri
-            composeRule.runOnUiThread {
-                repeat(DEMO_QUEUE_COPIES - 1) { vm.addVideos(listOf(sharedUri)) }
+            // The new instance reads the same prefs, so Pro should
+            // already be on — but its ViewModel's billing refresh
+            // runs async after onCreate, so poll isPro (up to 20s)
+            // instead of asserting it once: a refresh landing here
+            // would flip isPro to false and startQueue would
+            // silently skip the service.
+            val proDeadline = System.currentTimeMillis() + 20_000
+            while (System.currentTimeMillis() < proDeadline && !vm.isPro.value) {
+                Thread.sleep(1_000)
             }
-            waitUntilWithIdleRetry(120_000) { vm.queue.value.size == DEMO_QUEUE_COPIES }
-            composeRule.runOnUiThread {
-                for (item in vm.queue.value) {
-                    if (item.video.durationMs > 5_000L) {
-                        vm.setTrimEndMs(item.id, 5_000L)
-                    }
+            assertTrue(
+                "Pro flag not on in the share-receiving instance within 20s " +
+                    "after the share (vm.isPro false — the new instance's " +
+                    "billing refresh may have overwritten the cached Pro flag)",
+                vm.isPro.value,
+            )
+            println("FGDEMO pro confirmed in share-receiving instance: isPro=true")
+            vm.addVideos(List(DEMO_QUEUE_COPIES - 1) { sharedUri })
+            val queueDeadline = System.currentTimeMillis() + 120_000
+            while (System.currentTimeMillis() < queueDeadline &&
+                vm.queue.value.size != DEMO_QUEUE_COPIES
+            ) {
+                Thread.sleep(1_000)
+            }
+            assertTrue(
+                "Queue did not reach $DEMO_QUEUE_COPIES copies within 120s " +
+                    "(size ${vm.queue.value.size})",
+                vm.queue.value.size == DEMO_QUEUE_COPIES,
+            )
+            for (item in vm.queue.value) {
+                if (item.video.durationMs > 5_000L) {
+                    vm.setTrimEndMs(item.id, 5_000L)
                 }
             }
             Thread.sleep(1_000)
-            selectDropdownOption("dropdown_container", "Matroska (MKV)")
-            selectDropdownOption("dropdown_video_codec", "VP9")
-            selectDropdownOption("dropdown_audio_codec", "Opus")
-            captureScreenshot(composeRule, "fg-02-settings")
+            selectDropdownOptionUi(device, "dropdown_container", "MP4", "Matroska (MKV)")
+            selectDropdownOptionUi(device, "dropdown_video_codec", "H.264", "VP9")
+            selectDropdownOptionUi(device, "dropdown_audio_codec", "AAC", "Opus")
+            captureUiScreenshot(device, "fg-02-settings")
 
             // (e) Play -> poll the ConversionService notification
             // IMMEDIATELY. No waitForTag first: under load the Compose
@@ -595,12 +778,7 @@ class ForegroundServiceShareDemoTest {
             // list — the three outcomes below are distinguishable in
             // the evidence, instead of one "notification not active"
             // line that cannot tell "service never started" from
-            // "service ran, notification never visible". Assert Pro
-            // once more right before Play: a billing refresh landing
-            // between step (c) and here would flip isPro to false
-            // and startQueue would silently skip the service — that
-            // failure must read as a billing flip, not a service
-            // failure.
+            // "service ran, notification never visible".
             assertTrue(
                 "Pro flag lost between billing settle and Play: " +
                     "billing refresh overwrote the cached Pro flag " +
@@ -662,7 +840,7 @@ class ForegroundServiceShareDemoTest {
                     "cannot tell the service's notification from the probe's",
                 probeCleared,
             )
-            composeRule.onNodeWithTag("play_queue_button").performClick()
+            clickPlayUi(device)
             fgdemo("converting")
             val notificationManager =
                 targetContext.getSystemService(NotificationManager::class.java)
@@ -736,13 +914,15 @@ class ForegroundServiceShareDemoTest {
             )
             fgdemo("notification shown")
             println("FGDEMO foreground-service notification active on $CHANNEL_ID")
-            captureScreenshot(composeRule, "fg-03-converting")
+            captureUiScreenshot(device, "fg-03-converting")
 
             // (f) Background the app, then pull the notification
             // shade so the video shows the "Converting…"
             // notification. From here on, ONLY direct vm polling
             // (Thread.sleep loop) — the activity is paused, so no
-            // Compose APIs.
+            // Compose APIs. [vm] still resolves: while backgrounded
+            // nothing is RESUMED, so currentActivity() falls back
+            // to the last-seen (share-receiving) instance.
             device.pressHome()
             fgdemo("backgrounded")
             println("FGDEMO pressed Home, app backgrounded")

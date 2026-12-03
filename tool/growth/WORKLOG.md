@@ -544,7 +544,32 @@ no chat report (silent per the silence rule).
   fallback: if Files or the share sheet proves undrivable, the
   test fails with the exact step named and the run stops — the
   Files UI path is the point. Owner: Muse. Blocks WL-50(a).
-  RUN 47070970373 FAILED (Dec 3, 16:12 WITA): the share flow itself
+  VERDICT Dec 3 (hourly supervisor): fg-service-demo run
+  47070970373 on main @2d1e58a FAILED in 16m5s — test FAILED at
+  the shared-queue wait ("Shared video never arrived in the queue
+  within 60s"). The share flow itself WORKED (logcat + frames):
+  ui_night_mode=2, ANR dismissed, sample staged in Downloads
+  (369,798 B), DocumentsUI launched, Downloads opened, clip found
+  + long-pressed, Share tapped, "Convert to H.264" picked after
+  one scroll — and the frame at 09:10:29 shows ReVid dark with
+  sample_clip.mp4 QUEUED (00:02 · 361.1 KB). Root cause, decidable
+  from logcat: the share starts MainActivity with
+  FLAG_ACTIVITY_NEW_TASK, so the system creates a SECOND
+  MainActivity in a NEW task (onCreate with the SEND intent at
+  09:10:29, NOT onNewIntent on the pre-launched instance) — the
+  test kept polling the pre-launched instance's ViewModel, which
+  stays empty forever. No app bug: the new instance queued the
+  file, frame-proven. Fix (this PR): the test never holds a
+  ViewModel across the share — [vm] re-resolves the currently
+  RESUMED MainActivity via ActivityLifecycleMonitorRegistry on
+  every access (last-seen fallback while backgrounded), Pro is
+  re-polled in the share-receiving instance, and all post-share UI
+  goes through UiAutomator (dropdown values by exact text, Play by
+  content-description "Start converting queue", screenshots via
+  UiDevice.takeScreenshot → MediaStore). Clip from the failed run
+  (fg-service-demo.mp4, 185.16s) is unusable as a demo (ends on
+  the idle queue screen) — kept only in the run artifact +
+  ~/workspace/revid-029/fg-demo-5/ as failure evidence.  RUN 47070970373 FAILED (Dec 3, 16:12 WITA): the share flow itself
   worked — Files → Share → "Convert to H.264" tapped, and the clip
   proves the file DID land in the queue (frame f5-125: dark ReVid,
   sample_clip.mp4 00:02 / 361.1 KB in the queue) — but in a SECOND
