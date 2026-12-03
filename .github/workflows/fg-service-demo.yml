@@ -1,0 +1,58 @@
+name: Foreground Service Demo Video
+# WL-51: records the demo video for the Play Console
+# foreground-service declaration (FOREGROUND_SERVICE_DATA_SYNC,
+# "Media transcoding"): a conversion starting, the app backgrounded
+# (Home), the conversion continuing with the foreground-service
+# notification visible.
+#
+# Dispatch-only: the demo test forces Pro on via a persisted
+# pro_unlocked pref and backgrounds the app, so it must never run
+# inside the full smoke (it would leak Pro into ProUpsellTest).
+# It does NOT run on push/tags. The clip is NOT published anywhere
+# — it is uploaded as an artifact for the Play Console declaration.
+on:
+  workflow_dispatch:
+
+jobs:
+  fg-demo:
+    # Same runner + emulator config as the smoke (emulator-smoke.yml):
+    # macOS Intel has HAXM; the ubuntu runner has no KVM and the
+    # emulator never boots there.
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Android SDK components + ffmpeg
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          if [ "$(uname)" = "Darwin" ]; then brew install ffmpeg; else sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; fi
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.3.1
+      - name: Generate CI debug keystore
+        run: |
+          keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ReVid CI, OU=CI, O=CI, L=CI, ST=CI, C=US" -noprompt
+      - name: Foreground-service demo test (instrumented, screen-recorded)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash tool/fg-demo-test.sh
+      - name: Upload demo clip
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fg-service-demo
+          path: tool/fg-demo/
+          retention-days: 30

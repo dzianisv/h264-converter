@@ -1,0 +1,270 @@
+#!/usr/bin/env bash
+# ReVid foreground-service demo video (WL-51, Play Console
+# declaration: FOREGROUND_SERVICE_DATA_SYNC, "Media transcoding").
+# Runs ONLY ForegroundServiceDemoTest
+# (app/src/androidTest/.../ForegroundServiceDemoTest.kt) on the
+# emulator, screen-records the whole run, then trims the recording
+# to the FGDEMO window the test prints (window_start_ms /
+# window_end_ms, ~2s padding each side).
+#
+# Evidence lands in tool/fg-demo/:
+#   - fg-service-demo.mp4 — the trimmed demo clip (the artifact)
+#   - fg-demo.log — this script's log
+#   - the JUnit XML for the demo class + the FGDEMO lines from it
+#   - fg-demo-concat.mp4 — the full untrimmed recording
+#   - in-test screenshots (best effort) under screenshots/
+# Afterwards the workflow uploads tool/fg-demo/ as an artifact
+# (retention 30 days). The clip is NOT published anywhere.
+#
+# Run ONLY via the fg-service-demo workflow (workflow_dispatch) —
+# never inside the full smoke: the demo test forces Pro on via a
+# persisted pro_unlocked pref, which would leak into ProUpsellTest.
+set -u
+
+# adb: use the SAME binary the runner uses, with the explicit serial.
+# (Same pattern as tool/smoke-test.sh — bare `adb` from PATH can be
+# a different binary and fails when more than one device is visible.)
+ADB_BIN=""
+for _cand in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}"; do
+  if [ -n "$_cand" ] && [ -x "$_cand/platform-tools/adb" ]; then ADB_BIN="$_cand/platform-tools/adb"; break; fi
+done
+ADB_BIN="${ADB_BIN:-adb}"
+ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}"
+adb() { "$ADB_BIN" -s "$ANDROID_SERIAL" "$@"; }
+
+# run_timeout SECS CMD... — portable timeout(1). macOS ships NO
+# `timeout` binary (see tool/smoke-test.sh). Runs CMD in
+# background, kills it after SECS, exit 124 on timeout.
+run_timeout() {
+  local secs="$1"; shift
+  "$@" &
+  local pid=$!
+  local i
+  for i in $(seq 1 $((secs * 2))); do
+    if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; return $?; fi
+    sleep 0.5
+  done
+  kill "$pid" 2>/dev/null
+  wait "$pid" 2>/dev/null
+  return 124
+}
+
+OUT="tool/fg-demo"
+mkdir -p "$OUT"
+LOG="$OUT/fg-demo.log"
+: > "$LOG"
+
+say() { echo "[fg-demo] $*" | tee -a "$LOG"; }
+say "run id: ${GITHUB_RUN_ID:-local}-$(date +%Y%m%d-%H%M%S)"
+
+adb wait-for-device
+say "adb binary: $ADB_BIN (serial $ANDROID_SERIAL)"
+say "adb devices:"
+adb devices 2>&1 | tee -a "$LOG"
+say "device ready: $(adb shell getprop ro.build.model | tr -d '\r') / $(adb shell getprop ro.build.version.release | tr -d '\r')"
+say "waiting for boot_completed"
+adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+# The runner reports boot completed while the device is still
+# unresponsive often enough that Gradle then fails with
+# "Skipping device 'emulator-5554': Unknown API Level" — do not
+# start the build until the API level is actually queryable.
+say "waiting for device properties to become queryable (API level)"
+API=""
+for i in $(seq 1 36); do
+  API=$(run_timeout 20 "$ADB_BIN" -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk 2>"$OUT/adb-err.txt" | tr -d '\r')
+  if [ "$API" = "35" ]; then
+    say "device API level: $API"
+    break
+  fi
+  if [ -s "$OUT/adb-err.txt" ]; then
+    { echo "[fg-demo] getprop stderr (attempt $i):"; cat "$OUT/adb-err.txt"; } | tee -a "$LOG"
+  fi
+  if [ "$i" = "1" ]; then
+    say "adb devices on first empty query:"
+    adb devices 2>&1 | tee -a "$LOG"
+  fi
+  sleep 5
+done
+if [ "$API" != "35" ]; then
+  say "device never became queryable (last API level='$API') — emulator infra failure, retry the run"
+  exit 2
+fi
+# boot_completed + a queryable API level is NOT enough: on some
+# runs the system server is still coming up and the package/activity
+# services are not registered yet, so the test APK install then
+# fails with "cmd: Can't find service: package". Do not start
+# Gradle until both services answer (same pattern as smoke-test.sh).
+say "waiting for package + activity services to be registered"
+SERVICES_OK=""
+for i in $(seq 1 36); do
+  PKG=$(adb shell service check package 2>"$OUT/adb-err.txt" | tr -d '\r')
+  ACT=$(adb shell service check activity 2>>"$OUT/adb-err.txt" | tr -d '\r')
+  if echo "$PKG" | grep -q "found" && echo "$ACT" | grep -q "found"; then
+    SERVICES_OK=1
+    say "package + activity services ready ($PKG / $ACT)"
+    break
+  fi
+  if [ -s "$OUT/adb-err.txt" ]; then
+    { echo "[fg-demo] service-check stderr (attempt $i):"; cat "$OUT/adb-err.txt"; } | tee -a "$LOG"
+  fi
+  sleep 5
+done
+if [ -z "$SERVICES_OK" ]; then
+  say "package/activity services never became available — emulator infra failure, retry the run"
+  exit 2
+fi
+say "boot completed; letting the system settle (first-boot dexopt, ANRs)"
+sleep 90
+# Digital Wellbeing ANRs on first boot; absent on AOSP images —
+# the error below is harmless there.
+adb shell pm disable-user --user 0 com.google.android.apps.wellbeing 2>&1 | tee -a "$LOG" || true
+# The Settings app ANRs on slow first boots; force-stop it so no
+# dialog blocks the app from drawing.
+adb shell am force-stop com.android.settings 2>&1 | tee -a "$LOG" || true
+
+# --- Screen recording (best effort; never fails the run) ---
+# screenrecord caps a single recording at 180s, so restart it in
+# 170s chunks for the whole (long) test. Killed when the test
+# finishes. RECORD_START_EPOCH is the wall-clock anchor the FGDEMO
+# window markers (epoch millis) are measured against.
+RECORD_START_EPOCH=$(date +%s)
+say "recording start epoch: $RECORD_START_EPOCH"
+RECORD_PID=""
+if adb shell ls /system/bin/screenrecord >/dev/null 2>&1; then
+  (
+    n=1
+    while true; do
+      adb shell screenrecord --time-limit 170 "/data/local/tmp/fg-demo-video-$n.mp4" >> "$OUT/screenrecord.log" 2>&1 || break
+      n=$((n + 1))
+    done
+  ) &
+  RECORD_PID=$!
+  say "screen recording started (background pid $RECORD_PID)"
+else
+  say "screenrecord not available on this emulator — video evidence skipped"
+fi
+stop_recording() {
+  if [ -n "$RECORD_PID" ]; then
+    kill "$RECORD_PID" 2>/dev/null || true
+    # A chunk may still be recording; give it a moment, then stop it.
+    sleep 3
+    adb shell pkill screenrecord 2>/dev/null || true
+    sleep 2
+  fi
+}
+
+say "running foreground-service demo test only"
+gradle connectedPlayDebugAndroidTest --tests "com.example.ForegroundServiceDemoTest" --no-daemon 2>&1 | tee -a "$LOG"
+RC=${PIPESTATUS[0]}
+say "connectedPlayDebugAndroidTest exit code: $RC"
+
+# Infra flake: the emulator sometimes goes unresponsive during
+# the (multi-minute) build, and Gradle then fails at install time
+# with "Skipping device 'emulator-5554': Unknown API Level" /
+# "No compatible devices connected" / "Cannot install split APKs
+# with API level < 21" — 0 tests ran, nothing about the app was
+# exercised. Retry once after the device answers again instead of
+# failing the run on it. The recording loop keeps running across
+# the retry, so the clip still covers the whole run.
+if [ "$RC" != "0" ] && grep -q -E "Unknown API Level|No compatible devices|Cannot install split APKs|Failed to install split APK" "$LOG"; then
+  say "infra flake detected (device unresponsive at install time) — retrying once"
+  API=""
+  for i in $(seq 1 36); do
+    API=$(run_timeout 20 "$ADB_BIN" -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk 2>"$OUT/adb-err.txt" | tr -d '\r')
+    if [ "$API" = "35" ]; then
+      say "device API level queryable again: $API"
+      break
+    fi
+    if [ -s "$OUT/adb-err.txt" ]; then
+      { echo "[fg-demo] getprop stderr on retry (attempt $i):"; cat "$OUT/adb-err.txt"; } | tee -a "$LOG"
+    fi
+    sleep 5
+  done
+  if [ "$API" = "35" ]; then
+    gradle connectedPlayDebugAndroidTest --tests "com.example.ForegroundServiceDemoTest" --no-daemon 2>&1 | tee -a "$LOG"
+    RC=${PIPESTATUS[0]}
+    say "retry connectedPlayDebugAndroidTest exit code: $RC"
+  else
+    say "device never became queryable again — emulator infra failure, retry the run"
+  fi
+fi
+
+stop_recording
+
+# --- Pull screen-recorded video chunks (written to /data/local/tmp:
+# screenrecord cannot open files under /sdcard on API 35 —
+# "Permission denied" — but /data/local/tmp is shell-writable) ---
+adb shell ls /data/local/tmp/fg-demo-video-*.mp4 2>/dev/null | tr -d '\r' | while read -r f; do
+  adb pull "$f" "$OUT/" 2>&1 | tee -a "$LOG" || true
+done
+ls -l "$OUT"/fg-demo-video-*.mp4 2>/dev/null | tee -a "$LOG" || say "no video chunks pulled"
+
+# --- Pull in-test screenshots (public Pictures dir — see ScreenshotHelper.kt) ---
+adb pull /sdcard/Pictures/ReVid-shots "$OUT/screenshots" 2>&1 | tee -a "$LOG" || say "no in-test screenshots pulled"
+
+# --- Pull the JUnit XML for the demo class (the FGDEMO markers live in its system-out) ---
+mkdir -p "$OUT/test-results"
+find app/build/outputs/androidTest-results -name "*ForegroundServiceDemoTest*.xml" 2>/dev/null | while read -r f; do
+  cp "$f" "$OUT/test-results/" 2>&1 | tee -a "$LOG" || true
+done
+ls -l "$OUT/test-results/" 2>/dev/null | tee -a "$LOG" || say "no JUnit XML found for the demo class"
+grep -h -o "FGDEMO[^<]*" "$OUT/test-results/"*.xml 2>/dev/null | tee -a "$LOG" || say "no FGDEMO lines in the JUnit XML"
+
+# --- Build the final clip: concat chunks, trim to the FGDEMO window ---
+FINAL="$OUT/fg-service-demo.mp4"
+CONCAT="$OUT/fg-demo-concat.mp4"
+CLIP_OK=""
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  say "ffmpeg not found — cannot concat/trim the recording; failing loudly (the workflow installs ffmpeg)"
+  exit 3
+fi
+if ! ls "$OUT"/fg-demo-video-*.mp4 >/dev/null 2>&1; then
+  say "no video chunks to concat — the demo clip is missing; failing loudly"
+  exit 3
+fi
+: > "$OUT/concat-list.txt"
+for chunk in "$OUT"/fg-demo-video-*.mp4; do
+  echo "file '$chunk'" >> "$OUT/concat-list.txt"
+done
+ffmpeg -y -v error -f concat -safe 0 -i "$OUT/concat-list.txt" -c copy "$CONCAT" 2>&1 | tee -a "$LOG"
+if [ ! -s "$CONCAT" ]; then
+  say "concat failed — no full recording; failing loudly"
+  exit 3
+fi
+say "full recording: $CONCAT"
+
+# Parse the FGDEMO window from the JUnit XML system-out.
+WIN_START_MS=$(grep -h -o "FGDEMO window_start_ms=[0-9]*" "$OUT/test-results/"*.xml 2>/dev/null | head -1 | cut -d= -f2)
+WIN_END_MS=$(grep -h -o "FGDEMO window_end_ms=[0-9]*" "$OUT/test-results/"*.xml 2>/dev/null | head -1 | cut -d= -f2)
+if [ -n "$WIN_START_MS" ] && [ -n "$WIN_END_MS" ] && [ "$WIN_END_MS" -gt "$WIN_START_MS" ]; then
+  # Offsets from the recording start, ~2s padding each side.
+  START_OFF=$(( WIN_START_MS / 1000 - RECORD_START_EPOCH - 2 ))
+  [ "$START_OFF" -lt 0 ] && START_OFF=0
+  DUR=$(( (WIN_END_MS - WIN_START_MS) / 1000 + 4 ))
+  say "FGDEMO window: start_ms=$WIN_START_MS end_ms=$WIN_END_MS -> trim -ss $START_OFF -t $DUR"
+  ffmpeg -y -v error -ss "$START_OFF" -i "$CONCAT" -t "$DUR" -c copy "$FINAL" 2>&1 | tee -a "$LOG"
+else
+  say "FGDEMO window markers missing from the JUnit XML (start='$WIN_START_MS' end='$WIN_END_MS') — falling back to the full concatenated clip"
+  cp "$CONCAT" "$FINAL"
+fi
+
+if [ ! -s "$FINAL" ]; then
+  say "final clip missing ($FINAL) — failing loudly"
+  exit 3
+fi
+CLIP_DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$FINAL" 2>/dev/null || echo "")
+say "final clip: $FINAL duration=${CLIP_DUR}s"
+if [ -z "$CLIP_DUR" ]; then
+  say "ffprobe could not read the final clip — failing loudly"
+  exit 3
+fi
+# Duration <10s means the window trim caught almost nothing (or
+# the recording is a stub) — not a usable demo clip.
+CLIP_OK=$(awk -v d="$CLIP_DUR" 'BEGIN { print (d >= 10) ? 1 : 0 }')
+if [ "$CLIP_OK" != "1" ]; then
+  say "final clip too short (${CLIP_DUR}s < 10s) — failing loudly"
+  exit 3
+fi
+say "demo clip ready: $FINAL (${CLIP_DUR}s)"
+
+exit $RC

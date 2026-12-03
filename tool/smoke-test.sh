@@ -163,7 +163,12 @@ stop_recording() {
 }
 
 say "running instrumented smoke tests"
-gradle connectedPlayDebugAndroidTest --no-daemon 2>&1 | tee -a "$LOG"
+# WL-51: exclude the @DemoOnly foreground-service demo test — it
+# forces Pro on via a persisted pro_unlocked pref and backgrounds
+# the app, so running it here would leak Pro into ProUpsellTest
+# (which expects a free user). The demo runs only via
+# tool/fg-demo-test.sh / the fg-service-demo workflow.
+gradle connectedPlayDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.example.DemoOnly --no-daemon 2>&1 | tee -a "$LOG"
 RC=${PIPESTATUS[0]}
 say "connectedPlayDebugAndroidTest exit code: $RC"
 
@@ -192,7 +197,8 @@ if [ "$RC" != "0" ] && grep -q -E "Unknown API Level|No compatible devices|Canno
     sleep 5
   done
   if [ "$API" = "35" ]; then
-    gradle connectedPlayDebugAndroidTest --no-daemon 2>&1 | tee -a "$LOG"
+    # WL-51: same @DemoOnly exclusion as the initial run above.
+    gradle connectedPlayDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.example.DemoOnly --no-daemon 2>&1 | tee -a "$LOG"
     RC=${PIPESTATUS[0]}
     say "retry connectedPlayDebugAndroidTest exit code: $RC"
   else

@@ -20,4 +20,5 @@ debug.keystore
 *.keystore
 tool/smoke-evidence/
 tool/smoke-screenshots/
+tool/fg-demo/
 tool/apk-inspection/

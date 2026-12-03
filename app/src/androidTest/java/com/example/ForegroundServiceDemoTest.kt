@@ -1,0 +1,307 @@
+package com.example
+
+import android.app.NotificationManager
+import android.content.Context
+import android.net.Uri
+import android.os.Environment
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.android.ComposeNotIdleException
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.IdlingResourceTimeoutException
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import com.example.model.QueueItemStatus
+import com.example.util.SampleVideoProvider
+import com.example.viewmodel.ConverterViewModel
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * Marker for demo-only instrumented tests (WL-51).
+ *
+ * The foreground-service demo test forces Pro on via a persisted
+ * `pro_unlocked` pref and backgrounds the app, so it must never run
+ * inside the full smoke: it would leak `pro_unlocked=true` into
+ * ProUpsellTest, which expects a free user. The smoke script
+ * excludes this annotation
+ * (`-Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.example.DemoOnly`).
+ * RUNTIME retention so the runner can see it.
+ */
+@Target(AnnotationTarget.CLASS)
+@Retention(AnnotationRetention.RUNTIME)
+annotation class DemoOnly
+
+/**
+ * Records the demo video for the Play Console foreground-service
+ * declaration (WL-51): FOREGROUND_SERVICE_DATA_SYNC, "Media
+ * transcoding". Run ONLY via tool/fg-demo-test.sh / the
+ * fg-service-demo workflow — never inside the full smoke (see
+ * [DemoOnly]).
+ *
+ * Flow (screen-recorded by the script):
+ *   1. Seed `pro_unlocked=true` in the "convert264" prefs BEFORE
+ *      launch (createEmptyComposeRule + ActivityScenario — the
+ *      auto-launch rule would start the activity too early).
+ *   2. Launch, wait ~20s for billing to settle, assert Pro is
+ *      still on (the Play-flavor billing provider reports
+ *      UNAVAILABLE on the AOSP emulator and must NOT overwrite
+ *      the cached flag).
+ *   3. Add the sample clip, trim to 5s, MKV / VP9 / Opus.
+ *   4. Play -> converting card -> assert the ConversionService
+ *      notification is actually active (channel
+ *      "convert264_conversions").
+ *   5. Home (UiDevice) -> pull the notification shade so the
+ *      video shows the "Converting…" notification.
+ *   6. Poll the ViewModel queue (direct polling only — the
+ *      activity is paused, no Compose APIs) until Done.
+ *   7. Assert a real non-empty _vp9.mkv output in Movies/ReVid.
+ *
+ * FGDEMO markers (epoch millis) delimit the clip window the
+ * script trims the recording to: window_start_ms /
+ * window_end_ms, plus phase markers (converting, backgrounded,
+ * notification shown, done).
+ */
+@DemoOnly
+class ForegroundServiceDemoTest {
+
+    @get:Rule
+    val composeRule = createEmptyComposeRule()
+
+    private var activity: ComponentActivity? = null
+
+    private val vm: ConverterViewModel
+        get() = ViewModelProvider(activity!!)[ConverterViewModel::class.java]
+
+    private fun fgdemo(phase: String) {
+        println("FGDEMO $phase ms=${System.currentTimeMillis()}")
+    }
+
+    private fun waitForText(text: String, timeoutMs: Long = 60_000) {
+        waitUntilWithIdleRetry(timeoutMs) {
+            composeRule.onAllNodesWithText(text)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun waitForTag(tag: String, timeoutMs: Long = 60_000) {
+        waitUntilWithIdleRetry(timeoutMs) {
+            composeRule.onAllNodesWithTag(tag)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    /**
+     * waitUntil with retries around Compose idle timeouts — same
+     * shape as ReVidSmokeTest: under encode load the emulator's
+     * compositor goes unresponsive and fetchSemanticsNodes throws
+     * ComposeNotIdleException instead of returning "not found yet".
+     */
+    private fun waitUntilWithIdleRetry(timeoutMs: Long, condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        var lastError: Throwable? = null
+        while (true) {
+            val remaining = deadline - System.currentTimeMillis()
+            if (remaining <= 0) {
+                if (lastError != null) throw lastError
+                fail("Timed out waiting for condition after ${timeoutMs}ms")
+            }
+            try {
+                composeRule.waitUntil(remaining) { condition() }
+                return
+            } catch (e: ComposeNotIdleException) {
+                lastError = e
+                Thread.sleep(2_000)
+            } catch (e: IdlingResourceTimeoutException) {
+                lastError = e
+                Thread.sleep(2_000)
+            }
+        }
+    }
+
+    /** The on-device sample clip (generated + cached by SampleVideoProvider). */
+    private fun sampleUri(): Uri {
+        val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+        val uri = runBlocking {
+            SampleVideoProvider.getOrCreateSampleVideo(targetContext)
+        }
+        assertTrue("Sample video could not be generated", uri != null)
+        return uri!!
+    }
+
+    /** Picks one option from a settings dropdown (tag -> menu text). */
+    private fun selectDropdownOption(dropdownTag: String, optionText: String) {
+        composeRule.onNodeWithTag(dropdownTag).performClick()
+        waitForText(optionText, 30_000)
+        composeRule.onNodeWithText(optionText).performClick()
+        waitForText(optionText, 30_000)
+        println("FGDEMO settings: $dropdownTag -> $optionText")
+    }
+
+    private fun outputDir(): File = File(
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES),
+        "ReVid",
+    )
+
+    private fun newestOutputFiles(): List<File> = outputDir().listFiles()
+        ?.filter { it.length() > 0 && OUTPUT_NAME_REGEX.containsMatchIn(it.name) }
+        ?.sortedByDescending { it.lastModified() }
+        ?: emptyList()
+
+    companion object {
+        private val OUTPUT_NAME_REGEX = Regex("""_vp9(_\d+)?\.mkv$""")
+        private const val CHANNEL_ID = "convert264_conversions"
+    }
+
+    @Test
+    fun foregroundServiceDemoRecordsBackgroundConversion() {
+        val windowStartMs = System.currentTimeMillis()
+        println("FGDEMO window_start_ms=$windowStartMs")
+
+        // (a) Seed Pro BEFORE launch: the ViewModel reads
+        // "pro_unlocked" from the "convert264" prefs at init, so
+        // the flag must already be there when the activity starts.
+        // commit() is synchronous — the write is on disk before
+        // launch returns.
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val targetContext = instrumentation.targetContext
+        targetContext.getSharedPreferences("convert264", Context.MODE_PRIVATE)
+            .edit().putBoolean("pro_unlocked", true).commit()
+        println("FGDEMO pro seeded: pro_unlocked=true")
+
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        scenario.onActivity { activity = it }
+
+        try {
+            // (b) Wait for the launch screen, then ~20s for
+            // billing to settle. On the AOSP emulator (no Play
+            // Store) the Play-flavor provider reports UNAVAILABLE
+            // and must keep the cached flag — if isPro is false
+            // here, billing overwrote it.
+            waitForText("Try sample clip", 120_000)
+            captureScreenshot(composeRule, "fg-01-launch")
+            Thread.sleep(20_000)
+            assertTrue(
+                "Pro flag lost after launch: billing overwrote the cached Pro flag " +
+                    "(expected pro_unlocked=true to survive refreshPro on the " +
+                    "no-Play-Store emulator, but vm.isPro is false)",
+                vm.isPro.value,
+            )
+            println("FGDEMO pro confirmed after billing settle: isPro=true")
+
+            // (c) Sample clip -> trim to 5s (the generated sample
+            // can report ~37s on a slow emulator — never encode
+            // the full length) -> MKV / VP9 / Opus. VP9 software
+            // encode is slow — that is what gives a comfortable
+            // backgrounded window for the video.
+            val uri = sampleUri()
+            composeRule.runOnUiThread { vm.addVideos(listOf(uri)) }
+            waitUntilWithIdleRetry(120_000) { vm.queue.value.size == 1 }
+            composeRule.runOnUiThread {
+                for (item in vm.queue.value) {
+                    if (item.video.durationMs > 5_000L) {
+                        vm.setTrimEndMs(item.id, 5_000L)
+                    }
+                }
+            }
+            Thread.sleep(1_000)
+            selectDropdownOption("dropdown_container", "Matroska (MKV)")
+            selectDropdownOption("dropdown_video_codec", "VP9")
+            selectDropdownOption("dropdown_audio_codec", "Opus")
+            captureScreenshot(composeRule, "fg-02-settings")
+
+            // (d) Play -> converting card -> the ConversionService
+            // notification must actually be active.
+            composeRule.onNodeWithTag("play_queue_button").performClick()
+            waitForTag("conversion_status_card", 60_000)
+            fgdemo("converting")
+            println("FGDEMO converting card shown after Play")
+            captureScreenshot(composeRule, "fg-03-converting")
+            val notificationManager =
+                targetContext.getSystemService(NotificationManager::class.java)
+            var notificationActive = false
+            val notifDeadline = System.currentTimeMillis() + 30_000
+            while (System.currentTimeMillis() < notifDeadline) {
+                notificationActive = notificationManager?.activeNotifications
+                    ?.any { it.notification.channelId == CHANNEL_ID } == true
+                if (notificationActive) break
+                Thread.sleep(1_000)
+            }
+            assertTrue(
+                "Foreground-service notification is not active after Play " +
+                    "(no active notification on channel $CHANNEL_ID — " +
+                    "ConversionService did not start for the Pro conversion)",
+                notificationActive,
+            )
+            fgdemo("notification shown")
+            println("FGDEMO foreground-service notification active on $CHANNEL_ID")
+
+            // (e) Background the app, then pull the notification
+            // shade so the video shows the "Converting…"
+            // notification. From here on, ONLY direct vm polling
+            // (Thread.sleep loop) — the activity is paused, so no
+            // Compose APIs.
+            val device = UiDevice.getInstance(instrumentation)
+            device.pressHome()
+            fgdemo("backgrounded")
+            println("FGDEMO pressed Home, app backgrounded")
+            val shadeOpened = device.openNotification()
+            println("FGDEMO notification shade opened=$shadeOpened")
+            // Hold the shade open a few seconds so the recording
+            // captures the "Converting…" notification.
+            Thread.sleep(5_000)
+
+            // (f) Poll until Done while backgrounded.
+            val doneDeadline = System.currentTimeMillis() + 300_000
+            var done = false
+            while (System.currentTimeMillis() < doneDeadline) {
+                val item = vm.queue.value.firstOrNull()
+                if (item?.status is QueueItemStatus.Done) {
+                    done = true
+                    break
+                }
+                if (item?.status is QueueItemStatus.Error) {
+                    fail("Conversion failed while backgrounded: ${item.status}")
+                }
+                Thread.sleep(2_000)
+            }
+            assertTrue(
+                "Conversion did not finish within 300s while backgrounded " +
+                    "(final status: ${vm.queue.value.firstOrNull()?.status})",
+                done,
+            )
+            fgdemo("done")
+            println("FGDEMO conversion Done while backgrounded")
+
+            // (g) Real non-empty output on disk.
+            val outs = newestOutputFiles()
+            println("FGDEMO output dir: ${outputDir().listFiles()?.map { "${it.name} (${it.length()} bytes)" }}")
+            assertTrue(
+                "No _vp9.mkv output in Movies/ReVid after backgrounded conversion",
+                outs.isNotEmpty(),
+            )
+            val out = outs.first()
+            println("FGDEMO OUTPUT file=${out.name} bytes=${out.length()}")
+            assertTrue("Output ${out.name} is empty", out.length() > 0)
+            assertTrue(
+                "Expected the sample clip output to be Done",
+                vm.queue.value.first().status is QueueItemStatus.Done,
+            )
+        } finally {
+            scenario.close()
+        }
+
+        val windowEndMs = System.currentTimeMillis()
+        println("FGDEMO window_end_ms=$windowEndMs")
+    }
+}
