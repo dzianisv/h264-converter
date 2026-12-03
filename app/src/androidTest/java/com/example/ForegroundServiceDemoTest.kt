@@ -159,7 +159,10 @@ class ForegroundServiceDemoTest {
                 return
             }
             val wait = device.findObject(By.text("Wait"))
-            if (wait != null && wait.click()) {
+            if (wait != null) {
+                // UiObject.click() returns Unit (and throws if the
+                // node is gone) — it is not a Boolean condition.
+                wait.click()
                 println("FGDEMO System UI ANR dialog dismissed via Wait")
             } else {
                 println("FGDEMO System UI ANR dialog present but Wait not clickable")
