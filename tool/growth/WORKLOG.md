@@ -519,7 +519,9 @@ no chat report (silent per the silence rule).
   ~/workspace/custom-skills/video-verify/SKILL.md (frame
   inspection before posting is now mandatory — a green run does
   not prove the video is watchable).
-- [ ] WL-52 Re-shoot the foreground-service demo video via the
+## Done
+
+- [x] WL-52 Re-shoot the foreground-service demo video via the
   Files-app share flow (Dec 3, 2026): founder watched the WL-51
   clip and asked for a re-shoot showing the share path instead of
   the in-app sample button. What the video must show: in the Files
@@ -606,10 +608,39 @@ no chat report (silent per the silence rule).
   session from the prior run was interrupted by a runtime
   restart with no confirmed result — the watch has no side
   effects and the run itself is still in_progress, so nothing
-  to retry.
-
-
-## Done
+  to retry.  CLOSED Dec 3, 16:46 WITA — run 47075028650 on main
+  @429b3e5 (singleTask head): the test BODY passed fully —
+  the share landed in the RUNNING instance via onNewIntent
+  (singleTask proven: "shared item arrived" in the
+  scenario's ViewModel, no second instance), MKV/VP9/Opus
+  set, Play, notification shown, backgrounded, shade opened,
+  all 6 copies Done, 6 real _vp9.mkv outputs (209,472 B
+  each). The run is marked FAILURE only on
+  scenario.close() in the finally block — NPE "Current
+  state was null unexpectedly. Last stage = STARTED"
+  (ActivityScenario racing the lifecycle after Home/shade)
+  — harness cleanup AFTER the whole body passed, not the
+  app, not the flow. Clip fg-service-demo.mp4 (250.80s,
+  720x1280, 512 frames) frame-verified per video-verify:
+  ANR present 0/30/35s, gone by 40s → trimmed at 41s →
+  fg-service-share-demo-trimmed.mp4 (186.49s, 720x1280,
+  541,008 B), re-verified: 0s clean dark launch, dark Files
+  + sample_clip.mp4, share sheet with "ReVid / Convert to
+  ..." target, queue, converting 27%, shade with "ReVid /
+  Converting sample_clip.mp4" while backgrounded, clean
+  ending after Done. DELIVERABLE: trimmed clip attached to
+  Den Dec 3 + hosting question re-asked. App identical
+  between @429b3e5 and @30b9df8 (git diff: test file +
+  WORKLOG only) — the clip stands for the current head.
+  Run 47076095420 (@30b9df8, both fixes) CANCELLED by
+  owner Dec 3 before starting (queued ~20m; its clip
+  would duplicate the delivered one). Guard fix (this
+  PR): scenario.close() wrapped in try/catch — cleanup
+  only, never the verdict. Smoke 47078614822 (re-proof of
+  the PR #52 manifest change on @30b9df8) still in flight
+  at close time — verdict owed, supervisor owns it.
+  Artifacts: ~/workspace/revid-029/fg-demo-6/fg-service-demo/
+  (raw + trimmed clip + frame reads).
 - [x] WL-49 Console store listing full description still said "Convert264" after the ReVid rename (Dec 3, 2026): found by the Dec 3 daily loop's live Play Console read — the Dec 2 rename changed the listing title + screenshots but the full description body in Console still read "Convert264 converts …" / "share one to Convert264" (994 chars). Repo tool/play-store/listing.md was already clean (zero Convert264 refs) — Console-only drift. Fix: repasted the exact repo full description into the Console listing (984 chars) via the signed-in browser session, saved as draft, read back: reads "ReVid", zero "Convert264" hits. Owner: Muse.
   DONE Dec 3 (browser task, Console-only change; no PR — repo listing.md needed no edit). WORKLOG now 72 rows, 62 done, 10 open.
 - [x] WL-48 Listing still says the v0.2.8 AAB is live on the internal track

@@ -977,7 +977,19 @@ class ForegroundServiceShareDemoTest {
             // and without window_end_ms the script cannot trim the
             // clip to the observed window for diagnosis.
             println("FGDEMO window_end_ms=${System.currentTimeMillis()}")
-            scenario.close()
+            try {
+                scenario.close()
+            } catch (e: Exception) {
+                // Cleanup only, never the verdict: ActivityScenario
+                // .close() races the lifecycle state after Home /
+                // the shade — run 47075028650 threw
+                // NullPointerException ("Current state was null
+                // unexpectedly. Last stage = STARTED") here AFTER
+                // the whole test body had passed (all functional
+                // assertions green, 6 outputs). The scenario is
+                // done; its close failing must not fail the run.
+                println("FGDEMO scenario.close failed (best effort, ignoring): $e")
+            }
         }
     }
 }
