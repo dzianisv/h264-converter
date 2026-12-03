@@ -134,7 +134,23 @@ if adb shell ls /system/bin/screenrecord >/dev/null 2>&1; then
   (
     n=1
     while true; do
-      adb shell screenrecord --time-limit 170 "/data/local/tmp/fg-demo-video-$n.mp4" >> "$OUT/screenrecord.log" 2>&1 || break
+      echo "[fg-demo] screenrecord chunk $n starting (default size)" >> "$OUT/screenrecord.log"
+      adb shell screenrecord --time-limit 170 "/data/local/tmp/fg-demo-video-$n.mp4" >> "$OUT/screenrecord.log" 2>&1
+      rc=$?
+      echo "[fg-demo] screenrecord chunk $n exited rc=$rc" >> "$OUT/screenrecord.log"
+      if [ "$rc" != "0" ]; then
+        # A chunk that exits at once (codec configure failure —
+        # run 47027060536: AVC configure err=-38 at 1080x2400 and
+        # at the 720x1280 retry) must NOT end the recording: the old
+        # `|| break` left exactly one 0-byte file and no further
+        # chunks. One retry at 640x360, then move on to the next
+        # chunk number so a broken encoder cannot stall the loop.
+        sleep 5
+        echo "[fg-demo] screenrecord chunk $n retry at 640x360" >> "$OUT/screenrecord.log"
+        adb shell screenrecord --size 640x360 --time-limit 170 "/data/local/tmp/fg-demo-video-$n.mp4" >> "$OUT/screenrecord.log" 2>&1
+        echo "[fg-demo] screenrecord chunk $n retry exited rc=$?" >> "$OUT/screenrecord.log"
+        sleep 5
+      fi
       n=$((n + 1))
     done
   ) &
@@ -146,9 +162,12 @@ fi
 stop_recording() {
   if [ -n "$RECORD_PID" ]; then
     kill "$RECORD_PID" 2>/dev/null || true
-    # A chunk may still be recording; give it a moment, then stop it.
+    # SIGINT, not SIGTERM: screenrecord finalizes the mp4 on SIGINT
+    # and writes the moov atom — a SIGTERM kill leaves a moov-less
+    # file (runs 47024211065: 42KB, 47027060536: 0 bytes — both
+    # "moov atom not found" under ffprobe).
     sleep 3
-    adb shell pkill screenrecord 2>/dev/null || true
+    adb shell pkill -INT screenrecord 2>/dev/null || true
     sleep 2
   fi
 }
@@ -203,12 +222,20 @@ ls -l "$OUT"/fg-demo-video-*.mp4 2>/dev/null | tee -a "$LOG" || say "no video ch
 adb pull /sdcard/Pictures/ReVid-shots "$OUT/screenshots" 2>&1 | tee -a "$LOG" || say "no in-test screenshots pulled"
 
 # --- Pull the JUnit XML for the demo class (the FGDEMO markers live in its system-out) ---
+# Search the whole app/build tree: the outputs/androidTest-results
+# path the first version used holds nothing on AGP 9.3.1 (run
+# 47027060536 pulled zero XML), so a narrow find silently loses
+# every FGDEMO marker.
 mkdir -p "$OUT/test-results"
-find app/build/outputs/androidTest-results -name "*ForegroundServiceDemoTest*.xml" 2>/dev/null | while read -r f; do
+find app/build -name "*ForegroundServiceDemoTest*.xml" 2>/dev/null | while read -r f; do
   cp "$f" "$OUT/test-results/" 2>&1 | tee -a "$LOG" || true
 done
 ls -l "$OUT/test-results/" 2>/dev/null | tee -a "$LOG" || say "no JUnit XML found for the demo class"
-grep -h -o "FGDEMO[^<]*" "$OUT/test-results/"*.xml 2>/dev/null | tee -a "$LOG" || say "no FGDEMO lines in the JUnit XML"
+if ls "$OUT/test-results/"*.xml >/dev/null 2>&1; then
+  grep -h -o "FGDEMO[^<]*" "$OUT/test-results/"*.xml 2>/dev/null | tee -a "$LOG" || say "no FGDEMO lines in the JUnit XML"
+else
+  say "no JUnit XML found for the demo class under app/build — FGDEMO markers lost"
+fi
 
 # --- Build the final clip: concat chunks, trim to the FGDEMO window ---
 FINAL="$OUT/fg-service-demo.mp4"
@@ -227,8 +254,19 @@ for chunk in "$OUT"/fg-demo-video-*.mp4; do
   # Bare filenames: ffmpeg resolves concat-list entries relative to
   # the list file's own directory ($OUT), so a $OUT-prefixed path
   # would double to $OUT/$OUT/... and fail to open (run 47024211065).
+  # Skip 0-byte chunks: a chunk whose screenrecord never started
+  # (codec configure failure) or was killed before finalizing
+  # carries no moov atom and makes the whole concat fail.
+  if [ ! -s "$chunk" ]; then
+    say "skipping empty chunk: $chunk"
+    continue
+  fi
   echo "file '$(basename "$chunk")'" >> "$OUT/concat-list.txt"
 done
+if [ ! -s "$OUT/concat-list.txt" ]; then
+  say "no non-empty video chunks to concat — the demo clip is missing; failing loudly"
+  exit 3
+fi
 ffmpeg -y -v error -f concat -safe 0 -i "$OUT/concat-list.txt" -c copy "$CONCAT" 2>&1 | tee -a "$LOG"
 if [ ! -s "$CONCAT" ]; then
   say "concat failed — no full recording; failing loudly"
