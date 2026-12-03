@@ -1,5 +1,6 @@
 package com.example
 
+import android.app.ActivityManager
 import android.app.NotificationManager
 import android.content.Context
 import android.net.Uri
@@ -7,7 +8,6 @@ import android.os.Environment
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.android.ComposeNotIdleException
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.IdlingResourceTimeoutException
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import com.example.model.QueueItemStatus
 import com.example.util.SampleVideoProvider
@@ -64,15 +65,21 @@ annotation class DemoOnly
  *      single copy gives no observable backgrounded window — six
  *      sequential copies give ~20-35s of it, which is what the
  *      video must show.
- *   4. Play -> converting card -> poll the ConversionService
- *      notification IMMEDIATELY (before any screenshot — a
- *      capture can take seconds on a loaded emulator and the
- *      notification lives only while the conversion runs).
- *      Assert isPro once more right before Play, with its own
- *      message, so a billing flip is distinguishable from a
- *      service failure; log the active notification channels +
- *      queue status every poll second so the next run's JUnit
- *      XML says exactly what happened.
+ *   4. Play -> poll the ConversionService notification IMMEDIATELY
+ *      (before any screenshot AND before waiting for the converting
+ *      card — under load the Compose idle-wait for the card can burn
+ *      most of the conversion window, and the notification lives only
+ *      while the conversion runs; run 47031339231 polled after the
+ *      card wait and saw nothing for 30s). Each poll second logs
+ *      active notification channels, queue status, isPro, AND whether
+ *      ConversionService is in the running-services list, so the next
+ *      run's evidence distinguishes "service never started" from
+ *      "service ran but its notification never appeared". Assert
+ *      isPro once more right before Play, with its own message, so a
+ *      billing flip is distinguishable from a service failure.
+ *      Dismiss a "System UI isn't responding" ANR dialog best-effort
+ *      at launch (run 47031339231: the dialog sat over the screen for
+ *      the whole run and would make the demo clip unusable).
  *   5. Home (UiDevice) -> pull the notification shade so the
  *      video shows the "Converting…" notification.
  *   6. Poll the ViewModel queue (direct polling only — the
@@ -107,13 +114,6 @@ class ForegroundServiceDemoTest {
         }
     }
 
-    private fun waitForTag(tag: String, timeoutMs: Long = 60_000) {
-        waitUntilWithIdleRetry(timeoutMs) {
-            composeRule.onAllNodesWithTag(tag)
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-    }
-
     /**
      * waitUntil with retries around Compose idle timeouts — same
      * shape as ReVidSmokeTest: under encode load the emulator's
@@ -139,6 +139,37 @@ class ForegroundServiceDemoTest {
                 lastError = e
                 Thread.sleep(2_000)
             }
+        }
+    }
+
+    /**
+     * Dismisses the "System UI isn't responding" ANR dialog
+     * best-effort (run 47031339231: the dialog sat over the screen
+     * from before launch through the whole run — it would make the
+     * demo clip unusable and it blocks the notification-shade pull).
+     * Only clicks "Wait" when the ANR dialog text itself is present,
+     * so no app button is ever touched. Never fails the test.
+     */
+    private fun dismissSystemUiAnr(instrumentation: android.app.Instrumentation) {
+        try {
+            val device = UiDevice.getInstance(instrumentation)
+            val anr = device.findObject(By.text("System UI isn't responding"))
+            if (anr == null) {
+                println("FGDEMO no System UI ANR dialog present")
+                return
+            }
+            val wait = device.findObject(By.text("Wait"))
+            if (wait != null) {
+                // UiObject.click() returns Unit (and throws if the
+                // node is gone) — it is not a Boolean condition.
+                wait.click()
+                println("FGDEMO System UI ANR dialog dismissed via Wait")
+            } else {
+                println("FGDEMO System UI ANR dialog present but Wait not clickable")
+            }
+            Thread.sleep(2_000)
+        } catch (e: Exception) {
+            println("FGDEMO ANR dismiss failed (best effort, continuing): $e")
         }
     }
 
@@ -209,6 +240,7 @@ class ForegroundServiceDemoTest {
             // and must keep the cached flag — if isPro is false
             // here, billing overwrote it.
             waitForText("Try sample clip", 120_000)
+            dismissSystemUiAnr(instrumentation)
             captureScreenshot(composeRule, "fg-01-launch")
             Thread.sleep(20_000)
             assertTrue(
@@ -242,17 +274,23 @@ class ForegroundServiceDemoTest {
             selectDropdownOption("dropdown_audio_codec", "Opus")
             captureScreenshot(composeRule, "fg-02-settings")
 
-            // (d) Play -> converting card -> the ConversionService
-            // notification must actually be active. Assert Pro once
-            // more right before Play: a billing refresh landing
+            // (d) Play -> poll the ConversionService notification
+            // IMMEDIATELY. No waitForTag first: under load the Compose
+            // idle-wait for the converting card can burn most of the
+            // conversion window (run 47031339231 polled only after the
+            // card wait and saw nothing for 30s while the first item
+            // was already Done). Each poll second records the active
+            // notification channels, the queue status, isPro, AND
+            // whether ConversionService is in the running-services
+            // list — the three outcomes below are distinguishable in
+            // the evidence, instead of one "notification not active"
+            // line that cannot tell "service never started" from
+            // "service ran, notification never visible". Assert Pro
+            // once more right before Play: a billing refresh landing
             // between step (b) and here would flip isPro to false
             // and startQueue would silently skip the service — that
             // failure must read as a billing flip, not a service
-            // failure. Poll the notification BEFORE any screenshot:
-            // a capture can take seconds on a loaded emulator and
-            // the notification lives only while the conversion runs
-            // (run 47027060536 polled after the fg-03 capture and
-            // saw nothing for 30s).
+            // failure.
             assertTrue(
                 "Pro flag lost between billing settle and Play: " +
                     "billing refresh overwrote the cached Pro flag " +
@@ -262,36 +300,74 @@ class ForegroundServiceDemoTest {
             )
             println("FGDEMO pro confirmed at Play: isPro=true")
             composeRule.onNodeWithTag("play_queue_button").performClick()
-            waitForTag("conversion_status_card", 60_000)
             fgdemo("converting")
-            println("FGDEMO converting card shown after Play")
             val notificationManager =
                 targetContext.getSystemService(NotificationManager::class.java)
+            val activityManager =
+                targetContext.getSystemService(ActivityManager::class.java)
             var notificationActive = false
-            val notifDeadline = System.currentTimeMillis() + 30_000
+            var serviceEverRunning = false
+            var pollSecondsWhileConverting = 0
+            var sawConverting = false
+            val notifDeadline = System.currentTimeMillis() + 60_000
             while (System.currentTimeMillis() < notifDeadline) {
                 val activeChannels = notificationManager?.activeNotifications
                     ?.map { it.notification.channelId } ?: emptyList()
-                val firstStatus = vm.queue.value.firstOrNull()?.status
+                val statuses = vm.queue.value.map { it.status }
+                val convertingCount = statuses.count { it is QueueItemStatus.Converting }
+                val serviceRunning = activityManager
+                    ?.getRunningServices(Int.MAX_VALUE)
+                    ?.any { it.service.className == "com.example.service.ConversionService" }
+                    ?: false
+                if (serviceRunning) serviceEverRunning = true
+                if (convertingCount > 0) {
+                    sawConverting = true
+                    pollSecondsWhileConverting++
+                }
                 println(
                     "FGDEMO poll activeChannels=$activeChannels " +
-                        "firstStatus=$firstStatus isPro=${vm.isPro.value}",
+                        "converting=$convertingCount firstStatus=${statuses.firstOrNull()} " +
+                        "isPro=${vm.isPro.value} serviceRunning=$serviceRunning",
                 )
                 notificationActive = activeChannels.contains(CHANNEL_ID)
                 if (notificationActive) break
                 Thread.sleep(1_000)
             }
-            // If the conversion already finished, the service stopped
-            // and removed the notification before this poll could see
-            // it — that is a too-short demo window, not a missing
-            // service, and the message must say so.
+            // Three distinct failures, not one opaque line:
+            // (1) the service never started while the queue was
+            // converting — start not delivered; (2) the service ran
+            // but its notification never appeared — observation /
+            // rendering failure, not a missing service; (3) the
+            // conversion finished before the poll could observe it —
+            // window too short (needs a longer encode, not a re-run).
             val firstStatusAtEnd = vm.queue.value.firstOrNull()?.status
+            if (!notificationActive && !serviceEverRunning && sawConverting) {
+                fail(
+                    "Foreground-service notification is not active after Play " +
+                        "AND ConversionService never appeared in the running-services " +
+                        "list while the queue was converting ($pollSecondsWhileConverting " +
+                        "poll seconds with items Converting; first item status at poll " +
+                        "end: $firstStatusAtEnd, isPro=${vm.isPro.value}) — the service " +
+                        "start was never delivered for the Pro conversion",
+                )
+            }
+            if (!notificationActive && serviceEverRunning) {
+                fail(
+                    "Foreground-service notification is not active after Play " +
+                        "although ConversionService WAS running ($pollSecondsWhileConverting " +
+                        "poll seconds with items Converting; first item status at poll " +
+                        "end: $firstStatusAtEnd, isPro=${vm.isPro.value}) — the service " +
+                        "ran but its notification never appeared in activeNotifications " +
+                        "(observation/rendering failure, not a missing service)",
+                )
+            }
             assertTrue(
                 "Foreground-service notification is not active after Play " +
                     "(no active notification on channel $CHANNEL_ID — " +
-                    "ConversionService did not start for the Pro conversion; " +
+                    "the conversion finished before the poll could observe it; " +
                     "first item status at poll end: $firstStatusAtEnd, " +
-                    "isPro=${vm.isPro.value})",
+                    "isPro=${vm.isPro.value}, poll seconds while converting: " +
+                    "$pollSecondsWhileConverting)",
                 notificationActive,
             )
             fgdemo("notification shown")
