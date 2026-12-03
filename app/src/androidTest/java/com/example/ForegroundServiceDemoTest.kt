@@ -57,14 +57,27 @@ annotation class DemoOnly
  *      still on (the Play-flavor billing provider reports
  *      UNAVAILABLE on the AOSP emulator and must NOT overwrite
  *      the cached flag).
- *   3. Add the sample clip, trim to 5s, MKV / VP9 / Opus.
- *   4. Play -> converting card -> assert the ConversionService
- *      notification is actually active (channel
- *      "convert264_conversions").
+ *   3. Add the sample clip SIX times, trim to 5s, MKV / VP9 /
+ *      Opus. One 3s clip encodes in ~3-6s on the CI emulator
+ *      (run 47027060536: the single-copy conversion finished
+ *      before the notification poll ever saw the service), so a
+ *      single copy gives no observable backgrounded window — six
+ *      sequential copies give ~20-35s of it, which is what the
+ *      video must show.
+ *   4. Play -> converting card -> poll the ConversionService
+ *      notification IMMEDIATELY (before any screenshot — a
+ *      capture can take seconds on a loaded emulator and the
+ *      notification lives only while the conversion runs).
+ *      Assert isPro once more right before Play, with its own
+ *      message, so a billing flip is distinguishable from a
+ *      service failure; log the active notification channels +
+ *      queue status every poll second so the next run's JUnit
+ *      XML says exactly what happened.
  *   5. Home (UiDevice) -> pull the notification shade so the
  *      video shows the "Converting…" notification.
  *   6. Poll the ViewModel queue (direct polling only — the
- *      activity is paused, no Compose APIs) until Done.
+ *      activity is paused, no Compose APIs) until ALL copies
+ *      are Done.
  *   7. Assert a real non-empty _vp9.mkv output in Movies/ReVid.
  *
  * FGDEMO markers (epoch millis) delimit the clip window the
@@ -161,6 +174,13 @@ class ForegroundServiceDemoTest {
     companion object {
         private val OUTPUT_NAME_REGEX = Regex("""_vp9(_\d+)?\.mkv$""")
         private const val CHANNEL_ID = "convert264_conversions"
+        /**
+         * Copies of the 3s sample clip queued for the demo. One copy
+         * encodes in ~3-6s on the CI emulator, so a single copy gives
+         * no observable backgrounded window (run 47027060536 failed
+         * exactly there); six sequential copies give ~20-35s.
+         */
+        private const val DEMO_QUEUE_COPIES = 6
     }
 
     @Test
@@ -199,14 +219,16 @@ class ForegroundServiceDemoTest {
             )
             println("FGDEMO pro confirmed after billing settle: isPro=true")
 
-            // (c) Sample clip -> trim to 5s (the generated sample
-            // can report ~37s on a slow emulator — never encode
-            // the full length) -> MKV / VP9 / Opus. VP9 software
-            // encode is slow — that is what gives a comfortable
-            // backgrounded window for the video.
+            // (c) Sample clip (6 copies — see DEMO_QUEUE_COPIES) ->
+            // trim to 5s (the generated sample can report ~37s on a
+            // slow emulator — never encode the full length) -> MKV /
+            // VP9 / Opus. VP9 software encode is slow — that is what
+            // gives a comfortable backgrounded window for the video.
             val uri = sampleUri()
-            composeRule.runOnUiThread { vm.addVideos(listOf(uri)) }
-            waitUntilWithIdleRetry(120_000) { vm.queue.value.size == 1 }
+            composeRule.runOnUiThread {
+                repeat(DEMO_QUEUE_COPIES) { vm.addVideos(listOf(uri)) }
+            }
+            waitUntilWithIdleRetry(120_000) { vm.queue.value.size == DEMO_QUEUE_COPIES }
             composeRule.runOnUiThread {
                 for (item in vm.queue.value) {
                     if (item.video.durationMs > 5_000L) {
@@ -221,30 +243,60 @@ class ForegroundServiceDemoTest {
             captureScreenshot(composeRule, "fg-02-settings")
 
             // (d) Play -> converting card -> the ConversionService
-            // notification must actually be active.
+            // notification must actually be active. Assert Pro once
+            // more right before Play: a billing refresh landing
+            // between step (b) and here would flip isPro to false
+            // and startQueue would silently skip the service — that
+            // failure must read as a billing flip, not a service
+            // failure. Poll the notification BEFORE any screenshot:
+            // a capture can take seconds on a loaded emulator and
+            // the notification lives only while the conversion runs
+            // (run 47027060536 polled after the fg-03 capture and
+            // saw nothing for 30s).
+            assertTrue(
+                "Pro flag lost between billing settle and Play: " +
+                    "billing refresh overwrote the cached Pro flag " +
+                    "(vm.isPro false at Play time, so startQueue " +
+                    "never started ConversionService)",
+                vm.isPro.value,
+            )
+            println("FGDEMO pro confirmed at Play: isPro=true")
             composeRule.onNodeWithTag("play_queue_button").performClick()
             waitForTag("conversion_status_card", 60_000)
             fgdemo("converting")
             println("FGDEMO converting card shown after Play")
-            captureScreenshot(composeRule, "fg-03-converting")
             val notificationManager =
                 targetContext.getSystemService(NotificationManager::class.java)
             var notificationActive = false
             val notifDeadline = System.currentTimeMillis() + 30_000
             while (System.currentTimeMillis() < notifDeadline) {
-                notificationActive = notificationManager?.activeNotifications
-                    ?.any { it.notification.channelId == CHANNEL_ID } == true
+                val activeChannels = notificationManager?.activeNotifications
+                    ?.map { it.notification.channelId } ?: emptyList()
+                val firstStatus = vm.queue.value.firstOrNull()?.status
+                println(
+                    "FGDEMO poll activeChannels=$activeChannels " +
+                        "firstStatus=$firstStatus isPro=${vm.isPro.value}",
+                )
+                notificationActive = activeChannels.contains(CHANNEL_ID)
                 if (notificationActive) break
                 Thread.sleep(1_000)
             }
+            // If the conversion already finished, the service stopped
+            // and removed the notification before this poll could see
+            // it — that is a too-short demo window, not a missing
+            // service, and the message must say so.
+            val firstStatusAtEnd = vm.queue.value.firstOrNull()?.status
             assertTrue(
                 "Foreground-service notification is not active after Play " +
                     "(no active notification on channel $CHANNEL_ID — " +
-                    "ConversionService did not start for the Pro conversion)",
+                    "ConversionService did not start for the Pro conversion; " +
+                    "first item status at poll end: $firstStatusAtEnd, " +
+                    "isPro=${vm.isPro.value})",
                 notificationActive,
             )
             fgdemo("notification shown")
             println("FGDEMO foreground-service notification active on $CHANNEL_ID")
+            captureScreenshot(composeRule, "fg-03-converting")
 
             // (e) Background the app, then pull the notification
             // shade so the video shows the "Converting…"
@@ -261,23 +313,26 @@ class ForegroundServiceDemoTest {
             // captures the "Converting…" notification.
             Thread.sleep(5_000)
 
-            // (f) Poll until Done while backgrounded.
+            // (f) Poll until ALL copies are Done while backgrounded.
             val doneDeadline = System.currentTimeMillis() + 300_000
             var done = false
             while (System.currentTimeMillis() < doneDeadline) {
-                val item = vm.queue.value.firstOrNull()
-                if (item?.status is QueueItemStatus.Done) {
+                val items = vm.queue.value
+                val errored = items.firstOrNull { it.status is QueueItemStatus.Error }
+                if (errored != null) {
+                    fail("Conversion failed while backgrounded: ${errored.status}")
+                }
+                if (items.size == DEMO_QUEUE_COPIES &&
+                    items.all { it.status is QueueItemStatus.Done }
+                ) {
                     done = true
                     break
-                }
-                if (item?.status is QueueItemStatus.Error) {
-                    fail("Conversion failed while backgrounded: ${item.status}")
                 }
                 Thread.sleep(2_000)
             }
             assertTrue(
                 "Conversion did not finish within 300s while backgrounded " +
-                    "(final status: ${vm.queue.value.firstOrNull()?.status})",
+                    "(final statuses: ${vm.queue.value.map { it.status }})",
                 done,
             )
             fgdemo("done")
@@ -294,8 +349,8 @@ class ForegroundServiceDemoTest {
             println("FGDEMO OUTPUT file=${out.name} bytes=${out.length()}")
             assertTrue("Output ${out.name} is empty", out.length() > 0)
             assertTrue(
-                "Expected the sample clip output to be Done",
-                vm.queue.value.first().status is QueueItemStatus.Done,
+                "Expected all $DEMO_QUEUE_COPIES sample-clip copies to be Done",
+                vm.queue.value.all { it.status is QueueItemStatus.Done },
             )
         } finally {
             scenario.close()
