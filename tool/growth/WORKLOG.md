@@ -519,6 +519,31 @@ no chat report (silent per the silence rule).
   ~/workspace/custom-skills/video-verify/SKILL.md (frame
   inspection before posting is now mandatory — a green run does
   not prove the video is watchable).
+- [ ] WL-52 Re-shoot the foreground-service demo video via the
+  Files-app share flow (Dec 3, 2026): founder watched the WL-51
+  clip and asked for a re-shoot showing the share path instead of
+  the in-app sample button. What the video must show: in the Files
+  app (dark theme), long-press a video file → Share → "Convert to
+  H.264" → Play/Go → background the app → the conversion continues
+  with the foreground-service notification visible in the shade.
+  Route: new @DemoOnly test ForegroundServiceShareDemoTest
+  (tool/fg-demo-test.sh + fg-service-demo workflow now run it;
+  the WL-51 test stays in the repo, superseded) — dark mode via
+  `cmd uimode night yes` before launch (verified from a frame, not
+  the command's exit code), sample clip staged in Downloads via
+  MediaStore (SampleVideoProvider keeps it in app-private cacheDir,
+  invisible to Files; raw writes to /sdcard/Download fail on API
+  35 scoped storage), Files driven with UiAutomator (Downloads →
+  long-press → Share → scroll the share sheet to "Convert to
+  H.264"), then the WL-51 proven pieces (Pro seed,
+  POST_NOTIFICATIONS grant, immediate notification poll with the
+  three distinct failure messages, FGDEMO window markers, ANR
+  dismiss). The new clip REPLACES fg-service-demo-trimmed.mp4 —
+  hosting of the old clip is cancelled, do not host it; hosting
+  waits for this new clip. A direct intent launch is NOT a
+  fallback: if Files or the share sheet proves undrivable, the
+  test fails with the exact step named and the run stops — the
+  Files UI path is the point. Owner: Muse. Blocks WL-50(a).
 
 
 ## Done
