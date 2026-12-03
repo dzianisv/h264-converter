@@ -154,7 +154,7 @@ stop_recording() {
 }
 
 say "running foreground-service demo test only"
-gradle connectedPlayDebugAndroidTest --tests "com.example.ForegroundServiceDemoTest" --no-daemon 2>&1 | tee -a "$LOG"
+gradle connectedPlayDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.ForegroundServiceDemoTest --no-daemon 2>&1 | tee -a "$LOG"
 RC=${PIPESTATUS[0]}
 say "connectedPlayDebugAndroidTest exit code: $RC"
 
@@ -181,7 +181,7 @@ if [ "$RC" != "0" ] && grep -q -E "Unknown API Level|No compatible devices|Canno
     sleep 5
   done
   if [ "$API" = "35" ]; then
-    gradle connectedPlayDebugAndroidTest --tests "com.example.ForegroundServiceDemoTest" --no-daemon 2>&1 | tee -a "$LOG"
+    gradle connectedPlayDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.ForegroundServiceDemoTest --no-daemon 2>&1 | tee -a "$LOG"
     RC=${PIPESTATUS[0]}
     say "retry connectedPlayDebugAndroidTest exit code: $RC"
   else
@@ -224,7 +224,10 @@ if ! ls "$OUT"/fg-demo-video-*.mp4 >/dev/null 2>&1; then
 fi
 : > "$OUT/concat-list.txt"
 for chunk in "$OUT"/fg-demo-video-*.mp4; do
-  echo "file '$chunk'" >> "$OUT/concat-list.txt"
+  # Bare filenames: ffmpeg resolves concat-list entries relative to
+  # the list file's own directory ($OUT), so a $OUT-prefixed path
+  # would double to $OUT/$OUT/... and fail to open (run 47024211065).
+  echo "file '$(basename "$chunk")'" >> "$OUT/concat-list.txt"
 done
 ffmpeg -y -v error -f concat -safe 0 -i "$OUT/concat-list.txt" -c copy "$CONCAT" 2>&1 | tee -a "$LOG"
 if [ ! -s "$CONCAT" ]; then
