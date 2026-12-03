@@ -641,6 +641,28 @@ no chat report (silent per the silence rule).
   at close time — verdict owed, supervisor owns it.
   Artifacts: ~/workspace/revid-029/fg-demo-6/fg-service-demo/
   (raw + trimmed clip + frame reads).
+  ADDENDUM Dec 3 (hourly supervisor, 16:40 run): independent
+  frame read of the trimmed clip (20 frames, every 10s) found
+  one blemish the close record does not note — a "Messaging /
+  Pin Messaging" long-press popup stuck over the share sheet
+  for ~30s (trimmed-clip 60–90s) while the test scrolled for
+  the ReVid target; the sheet looks frozen there. Improved cut
+  made per video-verify (no re-shoot): fg-service-share-demo-
+  final.mp4 (112.66s, 720x1280, 358,828 B) — segments 25–52s +
+  98–186s of the trimmed clip, dropping the head flash and
+  the popup stretch — re-verified frame by frame (16 frames:
+  Files → select → sheet → queue → MKV/VP9/Opus → converting
+  31% → shade "ReVid / Converting sample_clip.mp4" → clean
+  ending after Done; no ANR, no popup, no frozen frame).
+  NOT sent — the delivered clip stands and the hosting ask
+  is already out; the final cut is on disk if Den wants it.
+  Run 47080111286 (this run's re-dispatch on @8572dec)
+  CANCELLED by this run before starting: dispatched before
+  reading the close record above — the owner-cancelled
+  47076095420 is not to be re-dispatched and WL-52 stays
+  closed. Run 47079873895 also cancelled (queued on the
+  pre-guard head 995941f). PR #54 merged 995941f. Smoke
+  47078614822 still in flight — verdict owed next run.
 - [x] WL-49 Console store listing full description still said "Convert264" after the ReVid rename (Dec 3, 2026): found by the Dec 3 daily loop's live Play Console read — the Dec 2 rename changed the listing title + screenshots but the full description body in Console still read "Convert264 converts …" / "share one to Convert264" (994 chars). Repo tool/play-store/listing.md was already clean (zero Convert264 refs) — Console-only drift. Fix: repasted the exact repo full description into the Console listing (984 chars) via the signed-in browser session, saved as draft, read back: reads "ReVid", zero "Convert264" hits. Owner: Muse.
   DONE Dec 3 (browser task, Console-only change; no PR — repo listing.md needed no edit). WORKLOG now 72 rows, 62 done, 10 open.
 - [x] WL-48 Listing still says the v0.2.8 AAB is live on the internal track
