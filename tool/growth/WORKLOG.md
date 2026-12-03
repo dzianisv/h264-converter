@@ -359,6 +359,54 @@ no chat report (silent per the silence rule).
   in flight — clip + frame verification owed; the next run reads
   the poll lines from the JUnit XML or logcat, not from the
   assertion alone.
+  VERDICT Dec 3 (hourly supervisor): run 47038118116 FAILED in
+  22m32s — test FAILED at the notification assert with the new
+  distinct message, which DECIDES the service-vs-observation
+  question: "Foreground-service notification is not active after
+  Play although ConversionService WAS running (32 poll seconds
+  with items Converting; first item status at poll end: Done,
+  sample_clip_vp9.mkv, 147,927 B, isPro=true) — the service ran
+  but its notification never appeared in activeNotifications".
+  Evidence from the downloaded artifact (JUnit XML + logcat.txt
+  + fg-demo.log, not the step log alone): all 32 poll seconds
+  serviceRunning=true, activeChannels=[] (conversion progressing
+  0→13→46→64%, Done at 05:10:10); poll continued to 60s,
+  serviceRunning=false after the system stopped it. System
+  lines: "Background started FGS: Allowed ...
+  startForegroundCount:0" (05:09:57), "Foreground service start
+  for UID: 10148 does not have any types" (05:09:58), "Stop FGS
+  timeout: ServiceRecord{...ConversionService...}" (05:10:34),
+  "FGS stop call for: 10148 has no types!". No
+  enqueueNotification for the app, no FATAL/AndroidRuntime crash,
+  no "did not call startForeground" ANR. The test polls via
+  targetContext NotificationManager (correct context — the
+  wrong-package hypothesis is dead). Manifest hypothesis
+  DISPROVED this run: androguard dump of the shipped v0.2.9 APK
+  (app-release.apk, 51,300,024 B) shows the service with
+  foregroundServiceType=0x00000001 (dataSync), exported=false,
+  and FOREGROUND_SERVICE + FOREGROUND_SERVICE_DATA_SYNC declared
+  (POST_NOTIFICATIONS not declared — FGS notifications are
+  exempt). The remaining unknown is runtime only: onStartCommand
+  never ran, or startForeground never executed/registered — the
+  service carries no logging, so neither is provable from this
+  run's log. The 504s clip is the untrimmed fallback again: the
+  JUnit XML has 0 system-out elements (FGDEMO markers live only
+  in logcat), so the XML-only trim parse found nothing.
+  PROGRESS Dec 3 (hourly supervisor): PR #43 merged f79d61e
+  (PR CI 47045761809 SUCCESS 2m32s, head 6bcfe87, CLEAN) —
+  ConversionService logging (onStartCommand entry, channel
+  state, startForeground outcome + the app's own
+  activeNotifications self-check, try/catch logging) so the
+  next run is decidable; test prints window_end_ms in finally;
+  script parses FGDEMO markers from logcat first (XML fallback)
+  and logs the built debug APK's merged-manifest
+  foregroundServiceType. Log-only app change, no behavior
+  change. Re-dispatched: fg-service-demo run 47046136816 on
+  main @f79d61e, in flight — clip + frame verification owed;
+  the next run reads the ConversionService log lines from
+  logcat, not the assertion alone. Verification smoke
+  47046183559 dispatched on the same head (re-proof: the PR
+  touches app/src/main, log-only) — verdict owed.
 
 
 ## Done
