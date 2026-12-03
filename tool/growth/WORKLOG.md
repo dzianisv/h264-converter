@@ -295,6 +295,19 @@ no chat report (silent per the silence rule).
 - [ ] WL-51 Demo video for the foreground-service declaration (Dec 3, 2026): Play Console requires a video URL demonstrating the app using FOREGROUND_SERVICE_DATA_SYNC for media transcoding (background conversion) before the declaration can be saved — no video link was supplied and none exists in the repo (checked Dec 3: the .mp4 files under tool/smoke-evidence/ are conversion test clips, e.g. 640x360 15s output.mp4, not screen recordings of the app). What the video must show: start a conversion, leave the app (background it), conversion continues with the foreground-service notification. Routes: (a) CI screen-record — emulator smoke job + `adb shell screenrecord`, then host the clip at a public URL (YouTube unlisted / Drive link — hosting under his account needs his go-ahead); (b) he records ~30s on his phone from the internal-track build and shares the link. Owner: Muse (record) / founder (host go-ahead or record it himself). Blocks WL-50(a) and therefore the review submission.
   PROGRESS Dec 3 (hourly supervisor): PR #35 merged ac2446a (head 8d7d567; Stage 4 PASS, PR CI 47023146014 SUCCESS) — demo test + dispatch-only workflow now on main; fg-service-demo run 47024211065 dispatched on main @ac2446a, in flight — clip + frame verification owed. The merge unblocked the dispatch (GitHub 404 on the PR branch, as diagnosed).
   VERDICT Dec 3 (hourly supervisor): run 47024211065 FAILED in 18m5s — 0 tests ran. Root cause from the step log: `gradle connectedPlayDebugAndroidTest --tests ...` → "Unknown command-line option '--tests'" (AGP connected tasks don't accept it). Second bug in the same run: ffmpeg concat failed on the doubled path `tool/fg-demo/tool/fg-demo/fg-demo-video-1.mp4` — concat-list entries resolve relative to the list file's dir. The pulled 42KB clip is idle-emulator only, no demo content. Fix: PR #37 merged 0f7f05c (both gradle invocations → `-Pandroid.testInstrumentationRunnerArguments.class=...`, same mechanism smoke-test.sh uses for notAnnotation; concat list → bare filenames). Re-dispatched: fg-service-demo run 47027060536 on main @0f7f05c, in flight — clip + frame verification owed.
+  VERDICT Dec 3 (hourly supervisor): run 47027060536 FAILED — smoke
+  47024755772 on the same head GREEN (re-proves shipped code,
+  app/src/main/ diff since 227acfd empty). Demo failure, two causes
+  from the fg-service-demo artifact (fg-demo.log): (1) test
+  ForegroundServiceDemoTest.foregroundServiceDemoRecordsBackgroundConversion
+  FAILED — AssertionError: foreground-service notification not active
+  after Play (no active notification on channel
+  convert264_conversions — ConversionService did not start for the
+  Pro conversion); (2) screenrecord produced a 0-byte chunk — encoder
+  failed to configure video/avc at 1080x2400 and at 720x1280
+  (err=-38), concat failed, no clip. Branch fix/wl51-demo-window
+  (ab9ba89, demo-window/screenrecord/JUnit fixes) exists ahead of
+  main, unmerged — next run to verify it and re-dispatch.
 
 
 ## Done
