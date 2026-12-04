@@ -22,6 +22,39 @@ Dec 4 daily loop owns the overdue follow-up, no re-ask here. WL-53
 merge recorded on its row (PR #59, a5e5b8f). No chat report (nothing
 changed).
 
+## Daily loop — Dec 4, 2026 (08:48 WITA)
+
+- Review settled: PR #59 merged a5e5b8f (WL-53 v2, Dec 3 23:31 WITA), CI
+  green since; 0 open issues, 0 open PRs, latest release v0.2.9, head
+  a5e5b8f == origin/main at run start. Growth sweep ran concurrently
+  (08:50, commit 16fd332, triage clean) — no collision; its WORKLOG
+  commit was pulled before this run's edit.
+- Executed the top unproven criterion (Play listing live): WL-50(a)
+  hosting pick DECIDED self-host on GitHub Pages (Dec 3 question
+  unanswered ~16h; self-host was an offered option, no owner account
+  needed, reversible) — PR #60 merged b204a41, clip live at
+  https://dzianisv.github.io/h264-converter/fg-service-demo.mp4
+  (HTTP 200, video/mp4, md5-identical to the frame-verified fast cut);
+  Console foreground-service declaration saved via the signed-in
+  browser session (Media transcoding + the URL, "Change saved", read
+  back after reload; App content "You're all caught up", 12 actioned
+  declarations). Play accepted a GitHub Pages mp4 URL.
+- Still open: WL-50(b) production release + send for review — first
+  publish, his explicit confirm (asked Dec 3, unanswered; the one thing
+  that needs him). WL-40 token half overdue since Dec 2 — no re-ask
+  this run (already in the Dec 3 report); re-ask deferred to the Dec 7
+  weekly reflection if still open. All other open rows founder-gated or
+  deferred; nothing else actionable sat unstarted.
+- Jobs audit: all four roles live + enabled (cron.list this run).
+  Collector re-run: 3 GREEN / 5 NOT GREEN, identical to the 08:40
+  supervisor run; smoke NOT GREEN only on the mechanical drift-1
+  (test-only commit 92dd8e6, app/src/main/ diff since smoke head empty).
+- Reflection: what worked — the pending hosting pick was decided and
+  executed end to end in one run (PR + Pages + Console save) instead of
+  parking on the unanswered question. What did not — nothing broke.
+  What changes — nothing; the decide-don't-park rule already covers it.
+  Chat report sent (material change + production-confirm ask).
+
 ## Daily session reflection — Dec 3, 2026 (20:48 WITA)
 
 Verdict: NOT STOPPED — healthy, productive day; no fix, no skill change,
@@ -348,6 +381,28 @@ no chat report (silent per the silence rule).
   deferral, re-check at Play-live.
 
 - [ ] WL-50 "Send app for review" still disabled — review blockers in Play Console (Dec 3, 2026): live Console read Dec 3 08:51–08:55 (signed in as Vibe Technologies, LLC) disproved the Nov 30 "all 12 complete" record — App content showed 2 "Need attention" (Advertising ID, Foreground service permissions) and "Create and publish a release" was 0 of 5 (countries/regions + production release outstanding). Cleared this run via the signed-in browser session (draft-only, nothing submitted): (1) Advertising ID declaration answered "No" — verified from code: no ads, no AdvertisingIdClient, no INTERNET permission; (2) Countries/regions — all 178 targeted (incl. Rest of World; Play lists 178 entries vs the 174-country IAP footprint); (3) listing description repasted (WL-49). Still blocking, verified 09:02: (a) Foreground service permissions declaration — selecting "Media transcoding" (correct purpose for background conversion; manifest declares FOREGROUND_SERVICE_DATA_SYNC, ConversionService uses type dataSync) requires a video link demonstrating the app using it — see WL-51; (b) create a production release from the v0.2.9 AAB + send for review — the first Play publish, gated on his explicit confirm. Owner: Muse (video + release) / founder (confirm + video link if he records it). Next: WL-51 video, then the production-release confirm ask.
+  PROGRESS Dec 4 (daily loop): hosting pick DECIDED as self-host on GitHub
+  Pages — the Dec 3 pick question (YouTube unlisted vs self-host) went
+  unanswered ~16h; self-host was one of the options offered, needs no
+  owner account or upload, and is reversible. PR #60 merged b204a41:
+  docs/fg-service-demo.mp4 (the WL-53 frame-verified 5.00s fast cut,
+  720x1280, 135,020 B) live at
+  https://dzianisv.github.io/h264-converter/fg-service-demo.mp4 —
+  verified this run: HTTP 200, video/mp4, md5 identical to the
+  frame-verified clip. Console declaration paste in flight via the
+  signed-in browser session (task browser-task:2fea3c83-9837-502d-b602-1900eedbe605):
+  select "Media transcoding", paste the URL, save — draft-only, no
+  production release, no review submission. Verdict owed.
+  VERDICT Dec 4 (daily loop, browser task 08:55–09:01 WITA): declaration
+  SAVED and read back — "Media transcoding" selected, video link
+  https://dzianisv.github.io/h264-converter/fg-service-demo.mp4 stored,
+  "Change saved", reload shows no unsaved changes and no warnings; App
+  content overview: "Need attention" tab now "You're all caught up",
+  "Actioned" tab lists 12 declarations incl. "Foreground service
+  permissions — Last edited Dec 4, 2026". Play accepted the GitHub Pages
+  mp4 URL (not only YouTube). (a) DONE. Remaining on this row: (b) create
+  a production release from the v0.2.9 AAB + send for review — first Play
+  publish, gated on his explicit confirm.
 - [x] WL-51 Demo video for the foreground-service declaration (Dec 3, 2026): Play Console requires a video URL demonstrating the app using FOREGROUND_SERVICE_DATA_SYNC for media transcoding (background conversion) before the declaration can be saved — no video link was supplied and none exists in the repo (checked Dec 3: the .mp4 files under tool/smoke-evidence/ are conversion test clips, e.g. 640x360 15s output.mp4, not screen recordings of the app). What the video must show: start a conversion, leave the app (background it), conversion continues with the foreground-service notification. Routes: (a) CI screen-record — emulator smoke job + `adb shell screenrecord`, then host the clip at a public URL (YouTube unlisted / Drive link — hosting under his account needs his go-ahead); (b) he records ~30s on his phone from the internal-track build and shares the link. Owner: Muse (record) / founder (host go-ahead or record it himself). Blocks WL-50(a) and therefore the review submission.
   PROGRESS Dec 3 (hourly supervisor): PR #35 merged ac2446a (head 8d7d567; Stage 4 PASS, PR CI 47023146014 SUCCESS) — demo test + dispatch-only workflow now on main; fg-service-demo run 47024211065 dispatched on main @ac2446a, in flight — clip + frame verification owed. The merge unblocked the dispatch (GitHub 404 on the PR branch, as diagnosed).
   VERDICT Dec 3 (hourly supervisor): run 47024211065 FAILED in 18m5s — 0 tests ran. Root cause from the step log: `gradle connectedPlayDebugAndroidTest --tests ...` → "Unknown command-line option '--tests'" (AGP connected tasks don't accept it). Second bug in the same run: ffmpeg concat failed on the doubled path `tool/fg-demo/tool/fg-demo/fg-demo-video-1.mp4` — concat-list entries resolve relative to the list file's dir. The pulled 42KB clip is idle-emulator only, no demo content. Fix: PR #37 merged 0f7f05c (both gradle invocations → `-Pandroid.testInstrumentationRunnerArguments.class=...`, same mechanism smoke-test.sh uses for notAnnotation; concat list → bare filenames). Re-dispatched: fg-service-demo run 47027060536 on main @0f7f05c, in flight — clip + frame verification owed.
