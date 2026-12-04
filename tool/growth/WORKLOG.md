@@ -3,6 +3,25 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Daily growth sweep — Dec 4, 2026 (08:48 WITA)
+
+Triage clean: 0 open issues, 0 open PRs, last 8 CI runs green (latest
+47151575683, PR #59 merge, Dec 3 16:31 UTC); no runs since. v0.2.9
+smoke 47078614822 SUCCESS still proves the shipped code — 0
+app/src/main/ diff since the smoke head 30b9df8 (confirmed by the
+08:40 supervisor run). Latest release v0.2.9 (Dec 2). Landing live:
+HTTP 200, Download serves v0.2.9, llms.txt 200 (verified this run).
+Growth work: none free — all 9 open rows founder-gated or deferred
+(WL-01/09/10/15/30/36/40/42/50). Competitor re-check not repeated:
+Dec 3 recorded the update-date conflict as unresolved and no new
+dated source has appeared since. WL-50(a) hosting pick + (b)
+production-release confirm still await Den — no new founder message
+since the hosting question (~16:49 Dec 3); the fast cut (WL-53 v2,
+5.00s) is the clip to host. WL-40 token half overdue since Dec 2 —
+Dec 4 daily loop owns the overdue follow-up, no re-ask here. WL-53
+merge recorded on its row (PR #59, a5e5b8f). No chat report (nothing
+changed).
+
 ## Daily session reflection — Dec 3, 2026 (20:48 WITA)
 
 Verdict: NOT STOPPED — healthy, productive day; no fix, no skill change,
@@ -589,6 +608,9 @@ no chat report (silent per the silence rule).
   frames); the clean frame only exists in the raw clip.
   Artifact: ~/workspace/revid-029/fg-demo-6/fg-service-demo/
   fg-service-share-demo-fast.mp4 (+ fast/ segments + beat frames).
+  MERGED Dec 3, 23:31 WITA — PR #59 merged a5e5b8f (merge CI
+  47151575683 SUCCESS, Pages 47151564306 SUCCESS); head ==
+  origin/main, tree clean. WORKLOG now 74 rows, 65 done, 9 open.
 - [x] WL-52 Re-shoot the foreground-service demo video via the
   Files-app share flow (Dec 3, 2026): founder watched the WL-51
   clip and asked for a re-shoot showing the share path instead of
