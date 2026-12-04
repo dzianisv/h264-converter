@@ -57,6 +57,13 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
   declaration needs a demo video link (WL-51) + a production release
   must be created and sent for review (first publish, his confirm)
   — WL-50. "Send app for review" verified still disabled Dec 3 09:02.
+  UPDATE Dec 4, 2026 (live Console read, signed-in browser session 08:55–09:01
+  WITA): the foreground-service declaration is SAVED — "Media transcoding" +
+  video link https://dzianisv.github.io/h264-converter/fg-service-demo.mp4 (the
+  5s fast cut, self-hosted on GitHub Pages, PR #60; Play accepted a Pages mp4
+  URL). App content "Need attention" now reads "You're all caught up", 12
+  actioned declarations. Still blocking review: a production release must be
+  created and sent for review (first publish, his explicit confirm) — WL-50(b).
   Previous: v0.2.8 (tag; Release published Nov 30, 2026 20:33 UTC,
   APK + AAB, both stable-keystore signed — SHA256
   34:2B:27:A8:…:D1:BA:F7; AAB live on the internal testing track since
