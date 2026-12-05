@@ -3,6 +3,25 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Daily growth sweep — Dec 5, 2026 (08:48 WITA)
+
+Triage clean: 0 open issues, 0 open PRs, last 15 CI runs green (latest
+47347762866, Dec 4 session reflection, Dec 4 13:50 UTC); no runs since.
+v0.2.9 smoke 47078614822 SUCCESS still proves the shipped code — 0
+app/src/main/ diff since the smoke head 30b9df8 (verified this run).
+Latest release v0.2.9 (Dec 2). Landing live: HTTP 200, demo clip 200,
+llms.txt 200 (verified this run). Head 5c6e9db == origin/main, tree clean.
+Growth work: competitor re-check (AppBrain, crawl Dec 5 01:49 UTC) —
+fwit 15K → 16K installs, 5.1K → 5.3K in the last 30 days (~170 →
+~180/day), updated Nov 30, 2026 (v2.9.10, Android 16 crash fix), still
+no ratings; leader flat at 4.52★ / 209,747 ratings (+57 since Dec 2),
+30-day pace eased ~100K → 94K (~3.5K → ~3.1K/day), still on the Jan 5,
+2026 build. Recorded in competitors.md (this run). All 9 open rows
+remain founder-gated or deferred (WL-01/09/10/15/30/36/40/42/50);
+WL-50(b) production-release confirm still awaits Den (asked Dec 4
+09:08; Dec 5 daily loop owns the follow-up). No chat report (routine
+competitor tick, nothing material changed).
+
 ## Daily session reflection — Dec 4, 2026 (20:48 WITA)
 
 Verdict: NOT STOPPED — healthy, productive day; no fix, no skill change,

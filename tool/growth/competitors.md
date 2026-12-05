@@ -25,12 +25,11 @@ all read Nov 13, 2026. No numbers invented.
   package `com.inverseai.video_converter` (AppBrain data Nov 7, 2026:
   18M installs, 4.5★, 209,288 ratings, last updated Jan 5, 2026) —
   the larger of the two, and the real category leader by ratings.
-- RE-CHECKED Dec 2, 2026 (AppBrain, crawl ~Nov 30): 4.53★, 209,690
-  ratings (androidrank shows 216,006 as of Oct 31 — source discrepancy,
-  AppBrain taken as primary), 18M installs, ~100K in the last 30 days
-  (~3.5K/day), last updated Jan 5, 2026 — unchanged since January.
-  Essentially flat vs Nov 15 (209,288 → 209,690 ratings): the leader is
-  coasting on a 10-month-old build while still adding ~3.5K installs/day.
+- RE-CHECKED Dec 5, 2026 (AppBrain, crawl Dec 5 01:49 UTC): 4.52★,
+  209,747 ratings (was 209,690 Dec 2, +57), 18M installs, 94K in the
+  last 30 days (~3.1K/day — down slightly from ~100K / ~3.5K/day Dec 2),
+  last updated Jan 5, 2026 — still on the 11-month-old build. The
+  leader is flat and coasting; its 30-day pace is easing, not growing.
 - Sibling `com.video_converter.video_compressor` ("Compress Video Size
   Compressor"): AppBrain now shows 4.47★, 178,150 ratings, 8.2M installs,
   last updated Dec 21, 2025 — the update date conflicts with the Nov 15
@@ -219,6 +218,14 @@ all read Nov 13, 2026. No numbers invented.
   rival is already in it and growing. ReVid's opening is still the
   same (free core, no ads, reliable outputs, real queue), but the
   first-mover window is closing; watch this one on the next pass.
+- RE-CHECKED Dec 5, 2026 (AppBrain, crawl Dec 5 01:49 UTC): 16K installs
+  (was 15K Dec 2), 5.3K in the last 30 days (~180/day, was ~170/day),
+  still no ratings; last updated Nov 30, 2026, v2.9.10 — "Fixed a crash
+  that could occur while the app updated the screen on Android 16"
+  (was Nov 18). Actively maintained and still growing steadily; the
+  h264↔h265 crash reports from Dec 2 still stand (no new reviews
+  surfaced). Source code is public (Codeberg), no analytics/tracking,
+  no internet permission — the closest direct rival to ReVid's pitch.
 
 ## Repeated complaints across competitors (the demand)
 
@@ -285,3 +292,10 @@ per app, from the live Play listings) — the ranking below held:
   Play's crawled page exposes no update date; AppBrain changelog
   (Dec 21, 2025, v18.4.1) is the dated evidence, Oct 11, 2026
   unverified. Next pass: re-check fwit growth + leader ratings.
+- RE-CHECKED Dec 5, 2026 (daily growth sweep, AppBrain crawl Dec 5
+  01:49 UTC): fwit 15K → 16K installs, 5.1K → 5.3K in the last 30 days
+  (~170 → ~180/day), updated Nov 30, 2026 (v2.9.10, Android 16 crash
+  fix) — still growing, actively maintained; leader 209,690 → 209,747
+  ratings, 30-day pace eased ~100K → 94K (~3.5K → ~3.1K/day), still on
+  the Jan 5, 2026 build. Next pass: fwit growth + whether its first
+  ratings land.
