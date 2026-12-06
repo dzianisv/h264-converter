@@ -3,6 +3,32 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Daily loop — Dec 6, 2026 (08:48 WITA)
+
+- Review settled: no repo state change since Dec 5 20:48 — head 40a33b2 == origin/main, 0 open issues, 0 open PRs, last 5 CI green (latest 47527266750, Dec 5 session reflection), latest release v0.2.9. Hourly supervisor settled every hour overnight (9 entries Dec 6 00:40–08:40, all no-op verifies); the idempotent append holds (runs log 406 lines). Growth sweep runs concurrently at 08:48 — no collision; its commit pulled before this run's edit.
+- Collector re-run this run: verdicts identical to Dec 4/5 (3 GREEN / 5 NOT GREEN; smoke NOT GREEN only on the test-only drift commit 92dd8e6, app/src/main/ diff since smoke head 30b9df8 empty — 0 lines, verified this run); collector_stale: NO; last_blocker_dispatch: N/A — all unproven criteria founder-gated, no dispatch owed. Landing HTTP 200 (anchor v0.2.9).
+- Chat read this run: no founder reply since the Dec 4 09:08 delivery — WL-50(b) production release + send for review still awaits his explicit confirm (~48h unanswered); no re-ask (already asked; weekly reflection Dec 7 owns the WL-40 re-ask). All 9 open rows founder-gated or deferred; no Muse-owned actionable work free; no dispatch, no new row, no chat report (routine no-op run).
+- Jobs audit: all six roles live + enabled (cron.list this run).
+- Reflection: what worked — the overnight supervisor settles held clean with the idempotent append (single settle entries, header current). What did not — nothing broke. What changes — nothing.
+
+## Daily growth sweep — Dec 6, 2026 (08:48 WITA)
+
+Triage clean: 0 open issues, 0 open PRs, last 15 CI runs green (latest
+47527266750, Dec 5 session reflection, Dec 5 13:51 UTC); no runs since.
+v0.2.9 smoke 47078614822 SUCCESS still proves the shipped code — 0
+app/src/main/ diff since the smoke head 30b9df8 (verified this run).
+Latest release v0.2.9 (Dec 2). Landing live: HTTP 200, demo clip 200,
+llms.txt 200, serves v0.2.9 (verified this run). Head 40a33b2 ==
+origin/main, tree clean. Growth work: competitor re-check (AppBrain,
+crawl Dec 6 01:50 UTC) — fwit flat (16K, 5.3K/30d, still no ratings,
+still v2.9.10 Nov 30); leader 209,747 → 209,774 ratings (+27),
+30-day pace 94K → 96K (~3.1K → ~3.2K/day), still on the Jan 5, 2026
+build. Recorded in competitors.md (this run). All 9 open rows remain
+founder-gated or deferred (WL-01/09/10/15/30/36/40/42/50); WL-50(b)
+production-release confirm still awaits Den (asked Dec 4 09:08, ~49h
+unanswered, no re-ask — Dec 7 weekly reflection owns the follow-up).
+No chat report (routine competitor tick, nothing material changed).
+
 ## Daily session reflection — Dec 5, 2026 (20:48 WITA)
 
 Verdict: NOT STOPPED — healthy, quiet day; no fix, no skill change,
