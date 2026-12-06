@@ -30,6 +30,11 @@ all read Nov 13, 2026. No numbers invented.
   last 30 days (~3.1K/day — down slightly from ~100K / ~3.5K/day Dec 2),
   last updated Jan 5, 2026 — still on the 11-month-old build. The
   leader is flat and coasting; its 30-day pace is easing, not growing.
+- RE-CHECKED Dec 6, 2026 (AppBrain, crawl Dec 6 01:50 UTC): 4.52★,
+  209,774 ratings (was 209,747 Dec 5, +27), 18M installs, 96K in the
+  last 30 days (~3.2K/day — up slightly from 94K / ~3.1K Dec 5),
+  last updated Jan 5, 2026 — still on the 11-month-old build. Flat
+  and coasting; the one-day rating tick is noise, not a trend change.
 - Sibling `com.video_converter.video_compressor` ("Compress Video Size
   Compressor"): AppBrain now shows 4.47★, 178,150 ratings, 8.2M installs,
   last updated Dec 21, 2025 — the update date conflicts with the Nov 15
@@ -226,6 +231,11 @@ all read Nov 13, 2026. No numbers invented.
   h264↔h265 crash reports from Dec 2 still stand (no new reviews
   surfaced). Source code is public (Codeberg), no analytics/tracking,
   no internet permission — the closest direct rival to ReVid's pitch.
+- RE-CHECKED Dec 6, 2026 (AppBrain, crawl Dec 6 01:50 UTC): unchanged
+  since Dec 5 — 16K installs, 5.3K in the last 30 days (~180/day),
+  still no ratings, last updated Nov 30, 2026 v2.9.10. No new version,
+  no first ratings yet; the h264↔h265 crash reports from Dec 2 still
+  stand (no new reviews surfaced).
 
 ## Repeated complaints across competitors (the demand)
 
@@ -299,3 +309,8 @@ per app, from the live Play listings) — the ranking below held:
   ratings, 30-day pace eased ~100K → 94K (~3.5K → ~3.1K/day), still on
   the Jan 5, 2026 build. Next pass: fwit growth + whether its first
   ratings land.
+- RE-CHECKED Dec 6, 2026 (daily growth sweep, AppBrain crawl Dec 6
+  01:50 UTC): fwit flat (16K, 5.3K/30d, still no ratings, still
+  v2.9.10 Nov 30); leader 209,747 → 209,774 ratings (+27), 30-day pace
+  94K → 96K (~3.1K → ~3.2K/day), still on the Jan 5, 2026 build.
+  Next pass: fwit growth + whether its first ratings land.
