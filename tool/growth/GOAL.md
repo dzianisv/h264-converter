@@ -383,3 +383,74 @@ failure (WL-18), closed as not-reproducible; the full-error UI
    Dec 2.
 3. Founder — mint the Bitwarden machine-account token so the Sentry
    check runs (WL-40 token half). Due Dec 2.
+
+### Week 4 reflection — Dec 7, 2026 (covers Nov 30–Dec 6)
+
+Stage 0 — pre-launch, not on Play publicly. One blocker: the
+production release has not been created and sent for review
+(WL-50(b), first publish) — confirm asked Dec 4 09:08, still
+unanswered Dec 7. Everything before that step is cleared.
+
+**1. Scoreboard — this week vs last week.**
+
+| Metric | This week | Last week |
+| --- | --- | --- |
+| Downloads | unknown (not on Play publicly; internal track only) | unknown |
+| Play rating / reviews | unknown (not on Play publicly) | unknown |
+| Open GitHub issues | 0 (verified Dec 7: `gh issue list` empty) | 0 |
+| Open PRs | 0 (verified Dec 7) | 0 |
+| Sentry repeats | n/a (not installed, WL-01) | n/a |
+| Support queue age | none (no channel yet) | none |
+| Releases shipped | 2 (v0.2.8 Nov 30, v0.2.9 Dec 2) | 0 |
+| Useful articles live | 10 (unchanged) | 10 |
+| CI (last 5 runs) | green (latest 47657241627, Dec 6) | green |
+| Open Work Log rows | 9, all founder-gated or deferred | — |
+
+**2. What worked.**
+
+- Play Console cleared Nov 30 (WL-02 + WL-03): org account verified,
+  app created, stable upload keystore, v0.2.8 AAB live on the internal
+  track, Pro `convert264_pro` ACTIVE at $9.99, license tester set —
+  2 of the 3 Dec 2 actions landed, plus the keystore.
+- Name decided Dec 2 (WL-13): ReVid. v0.2.9 shipped the same day
+  (smoke 46827867279 GREEN 11/11), AAB live on the internal track,
+  listing + Pro renamed in Console.
+- Review blockers cleared Dec 3–4 (WL-49/50(a)/51/52/53): live Console
+  read disproved the stale "all 12 complete" record; Advertising ID
+  declaration, 178 countries/regions, ReVid description, and the
+  foreground-service declaration (demo clip self-hosted on GitHub
+  Pages, HTTP 200 verified Dec 7) all saved — App content reads
+  "You're all caught up", 12 actioned declarations.
+- CI green all week; landing HTTP 200 serving v0.2.9 (verified Dec 7);
+  0 open issues / 0 open PRs all week.
+- Two loop defects fixed at the source: duplicate supervisor settle
+  appends (Dec 4, idempotent append) and the +1h settle mislabel
+  (Dec 6, label wording patched in the job body + product file).
+
+**3. What did not.**
+
+- WL-50(b) production release + send for review still awaits the
+  founder's explicit confirm (asked Dec 4 09:08, ~3 days unanswered)
+  — the app is still Stage 0 and every Play number is still unknown.
+- WL-40 Bitwarden token missed its Dec 2 date — the Sentry-token
+  check stays unverifiable; re-asked in the actions below.
+- WL-36 sandbox Pro buy not done — needs his device, internal-track
+  install.
+- WL-01 Sentry DSN still open since Nov 19 — no crash reporting.
+- Directory submissions: 0 completed (WL-30) — proceed/stop question
+  unanswered since Nov 16 (21 days).
+- Article lane exhausted at 10; no new articles this week.
+
+**4. Support.** No channel, no reviews, no complaints yet (Stage 0).
+Top complaint: none. Closest user feedback remains the Pixel 9a
+failure (WL-18), closed as not-reproducible; the full-error UI
+(WL-17) already shipped so the next failure arrives readable.
+
+**5. Next three actions.**
+
+1. Founder — confirm creating the production release from the v0.2.9
+   AAB and sending it for review (WL-50(b)). Due Dec 9.
+2. Founder — sandbox Pro buy from the internal-track install on his
+   device (WL-36). Due Dec 10.
+3. Founder — mint the Bitwarden machine-account token so the Sentry
+   check runs (WL-40 token half). Due Dec 10.

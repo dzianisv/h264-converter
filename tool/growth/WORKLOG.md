@@ -3,6 +3,19 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Weekly reflection — Dec 7, 2026: next three actions
+
+1. Founder — confirm creating the production release from the v0.2.9
+   AAB and sending it for review (WL-50(b)). Due Dec 9.
+2. Founder — sandbox Pro buy from the internal-track install on his
+   device (WL-36). Due Dec 10.
+3. Founder — mint the Bitwarden machine-account token so the Sentry
+   check runs (WL-40 token half). Due Dec 10.
+   (Reflection in GOAL.md, Week 4, covers Nov 30–Dec 6. WL-02 and
+   WL-13 cleared this week; WL-40 missed Dec 2 and is re-stated.
+   WL-30 proceed/stop still unanswered since Nov 16 — noted, not
+   one of the three.)
+
 ## Daily session reflection — Dec 6, 2026 (20:48 WITA)
 
 Verdict: NOT STOPPED — healthy, quiet day; one defect found and fixed
