@@ -24,6 +24,26 @@ Close with a dated reason.
 - Jobs audit: all six roles live + enabled (cron.list this run: daily loop, hourly supervisor, daily growth sweep, weekly reflection, product-unblock, daily session reflection).
 - Reflection: what worked — settles and collector held clean overnight. What did not — nothing broke. What changes — nothing.
 
+## Daily growth sweep — Dec 8, 2026 (08:48 WITA)
+
+Triage clean: 0 open issues, 0 open PRs, last 15 CI runs green or
+cancelled-and-superseded (latest 47834841687, Dec 7 session
+reflection, Dec 7 13:49 UTC); no runs since. v0.2.9 smoke
+47078614822 SUCCESS still proves the shipped code — 0 app/src/main/
+diff since the smoke head 30b9df8 (verified this run). Latest
+release v0.2.9 (Dec 2). Landing live: HTTP 200, demo clip 200,
+llms.txt 200, serves v0.2.9 (verified this run). Head ac17cb3 ==
+origin/main, tree clean at run start. Growth work: competitor
+re-check (AppBrain, crawl Dec 8 01:49 UTC) — fwit flat (16K,
+5.3K/30d, still no ratings, still v2.9.10 Nov 30); leader
+209,774 → 209,808 ratings (+34), 30-day pace 96K → 97K
+(~3.2K/day), still on the Jan 5, 2026 build. Recorded in
+competitors.md (this run). All 9 open rows remain founder-gated or
+deferred (WL-01/09/10/15/30/36/40/42/50); WL-50(b)
+production-release confirm still awaits Den (asked Dec 4 09:08,
+due Dec 9 per Dec 7 weekly reflection, no re-ask). No chat report
+(routine competitor tick, nothing material changed).
+
 ## Daily loop — Dec 7, 2026 (08:48 WITA)
 
 - Review settled: no repo state change since Dec 6 20:48 — head 03452a0 == origin/main, tree clean, 0 open issues, 0 open PRs, last 5 CI green (latest 47657241627, Dec 6 session reflection), latest release v0.2.9. Landing HTTP 200, anchor v0.2.9 (verified this run).
