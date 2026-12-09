@@ -24,6 +24,25 @@ Close with a dated reason.
 - Jobs audit: all four required roles live + enabled (cron.status this run: daily loop, hourly supervisor — last run 08:41 succeeded, daily growth sweep, weekly reflection — next Dec 14).
 - Reflection: what worked — settles and collector held clean overnight. What did not — nothing broke; the production-release confirm reaches its due date unanswered. What changes — nothing.
 
+## Daily growth sweep — Dec 9, 2026 (08:48 WITA)
+
+Triage clean: 0 open issues, 0 open PRs, last 15 CI runs green or
+cancelled-and-superseded (latest 48074555888, Dec 8 session
+reflection, Dec 8 13:50 UTC); no runs since. v0.2.9 smoke
+47078614822 SUCCESS still proves the shipped code — 0 app/src/main/
+diff since the smoke head 30b9df8 (verified this run). Latest
+release v0.2.9 (Dec 2). Landing live: HTTP 200, demo clip 200,
+llms.txt 200, serves v0.2.9 (verified this run). Head d791d1e ==
+origin/main, tree clean at run start. Growth work: competitor
+re-check (AppBrain, crawl Dec 9 01:49 UTC) — both flat: fwit 16K,
+5.3K/30d (~180/day), still no ratings, still v2.9.10 Nov 30;
+leader flat at 209,808 ratings, 30-day pace 97K (~3.2K/day),
+still on the Jan 5, 2026 build. Recorded in competitors.md (this
+run). All 9 open rows remain founder-gated or deferred
+(WL-01/09/10/15/30/36/40/42/50); WL-50(b) production-release
+confirm is due today, Dec 9, per the Dec 7 weekly reflection —
+no repo evidence it has landed (latest release still v0.2.9).
+
 ## Daily session reflection — Dec 8, 2026 (20:48 WITA)
 
 Verdict: NOT STOPPED — healthy, quiet day with one repaired
