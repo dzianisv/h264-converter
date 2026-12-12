@@ -3,6 +3,47 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Daily session reflection — Dec 12, 2026 (20:48 WITA)
+
+Verdict: STOPPED Dec 9–12, then resumed — root cause was account
+token exhaustion, not a skill or repo defect; no skill change; this
+entry is the catch-up record. Founder items below are past due.
+
+- The stop, from scheduler run history (read this run): daily loop
+  and daily growth sweep skipped Dec 10, 11 and 12 (08:48) with
+  "account is out of tokens for this period"; this reflection
+  skipped Dec 9, 10 and 11 (20:48) for the same reason; hourly
+  supervisor skipped from Dec 10 02:40 through Dec 12 08:40.
+  Last real work before the gap: Dec 9 daily loop + growth sweep
+  (commits 901da71, 968f0a8). Weekly reflection not due in the gap
+  (last Dec 7 succeeded, next Dec 14).
+- Resumed Dec 12: supervisor real runs from 12:40 through 20:40
+  (settles in the runs log every hour, checkpoint current 20:40),
+  product-unblock ran 13:17, and this reflection is running — the
+  allowance is back. The daily loop / growth sweep have not yet
+  had a post-gap run; their next scheduled run is Dec 13 08:48 and
+  is a catch-up run under the dispatcher skill's run-gap rule.
+- Root cause: token allowance exhausted account-wide; the skips
+  are recorded by the scheduler but nothing surfaced them while
+  they happened. Skill: not wrong — the dispatcher already carries
+  the catch-up rule (Dec 2) and the Dec 9 focus/token-budget rule;
+  the supervisor's Dec 12 12:40 run named the ~3-day gap and the
+  past-due founder items, which is that rule working. No edit.
+- Live readback this run: 0 open issues, 0 open PRs, last 5 CI
+  success except one cancelled Pages build superseded same minute
+  (latest 48208055431, Dec 9); latest release v0.2.9 (Dec 2);
+  head 968f0a8 == origin/main, tree clean; landing HTTP 200.
+  Nothing broke in the repo during the gap; CI was never red.
+- All 9 open rows still founder-gated or deferred
+  (WL-01/09/10/15/30/36/40/42/50); no Muse-owned work was due
+  and unstarted — what was lost is three days of verification and
+  follow-up, not a build.
+- Past due, needs Den (already asked, supervisor re-flagged
+  Dec 12): WL-50(b) confirm creating the production release from
+  the v0.2.9 AAB and sending ReVid for review (due Dec 9);
+  WL-36 sandbox Pro buy on his device (due Dec 10); WL-40
+  Bitwarden machine-account token (due Dec 10).
+
 ## Weekly reflection — Dec 7, 2026: next three actions
 
 1. Founder — confirm creating the production release from the v0.2.9
