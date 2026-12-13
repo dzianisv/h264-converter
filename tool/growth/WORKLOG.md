@@ -3,6 +3,30 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Daily growth sweep — Dec 13, 2026 (09:48 WITA)
+
+Catch-up run after the Dec 10–12 token gap (named in the Dec 12
+session reflection below). Triage clean: 0 open issues, 0 open PRs,
+CI green (latest 48981902755 + 48981901312, Dec 12 reflection
+commit; no failures in the gap). v0.2.9 smoke 47078614822 SUCCESS
+still proves the shipped code — 0 app/src/main/ diff since the
+smoke head 30b9df8 (verified this run). Latest release v0.2.9
+(Dec 2). Landing live: HTTP 200, demo clip 200, llms.txt 200,
+Download serves v0.2.9 (verified this run). Head b1aed75 ==
+origin/main, tree clean at run start. Growth work: competitor
+re-check (AppBrain, crawl Dec 13 01:49 UTC) — fwit 16K → 17K
+installs, 30-day pace eased 5.3K → 4.9K (~160/day), still no
+ratings, shipped v2.10.0 Dec 10 (audio-only M4A, crash fixes,
+FFmpeg 9.1); leader 209,808 → 209,854 ratings (+46 in 4 days),
+pace 97K → 96K (~3.2K/day), still on the Jan 5, 2026 build.
+Recorded in competitors.md (this run). All 9 open rows remain
+founder-gated or deferred (WL-01/09/10/15/30/36/40/42/50);
+WL-50(b) production-release confirm (due Dec 9), WL-36 sandbox
+buy and WL-40 token (due Dec 10) are past due — already re-flagged
+Dec 12 by the supervisor and session reflection, no duplicate ask
+from this run. Criterion check: no release criterion moved this
+run (publish still waits on WL-50(b)); nothing cut as drift.
+
 ## Daily session reflection — Dec 12, 2026 (20:48 WITA)
 
 Verdict: STOPPED Dec 9–12, then resumed — root cause was account

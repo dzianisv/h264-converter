@@ -329,3 +329,12 @@ per app, from the live Play listings) — the ranking below held:
   ratings, still v2.9.10 Nov 30; leader flat at 209,808 ratings,
   30-day pace 97K (~3.2K/day), still on the Jan 5, 2026 build.
   Next pass: fwit growth + whether its first ratings land.
+- RE-CHECKED Dec 13, 2026 (daily growth sweep, catch-up after the
+  Dec 10–12 token gap; AppBrain crawl Dec 13 01:49 UTC): fwit
+  16K → 17K installs, 30-day pace eased 5.3K → 4.9K (~180 →
+  ~160/day), still no ratings; shipped v2.10.0 on Dec 10 (audio-only
+  M4A export, H.265/MediaTek + long-export crash fixes, FFmpeg 9.1)
+  — still actively maintained, still the closest direct rival.
+  Leader 209,808 → 209,854 ratings (+46 in 4 days), 30-day pace
+  97K → 96K (~3.2K/day), still on the Jan 5, 2026 build — flat and
+  coasting. Next pass: fwit growth + whether its first ratings land.
