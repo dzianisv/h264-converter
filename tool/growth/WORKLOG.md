@@ -27,6 +27,39 @@ Dec 12 by the supervisor and session reflection, no duplicate ask
 from this run. Criterion check: no release criterion moved this
 run (publish still waits on WL-50(b)); nothing cut as drift.
 
+## Daily loop — Dec 13, 2026 (08:48 WITA)
+
+- Catch-up run: first daily loop since Dec 9 — Dec 10/11/12 runs
+  were skipped on account token exhaustion (recorded in the Dec 12
+  session reflection below; supervisor resumed Dec 12, checkpoint
+  current Dec 13 08:40). Nothing broke in the repo during the gap.
+- Review settled: head b1aed75 == origin/main, tree clean, 0 open
+  issues, 0 open PRs, last 5 CI green (latest 48981902755, Dec 12
+  session reflection), latest release v0.2.9. Landing HTTP 200,
+  anchor v0.2.9, demo clip HTTP 200 video/mp4 (verified this run).
+- Collector re-run this run: verdicts identical to Dec 4–9 (3 GREEN
+  / 5 NOT GREEN; smoke NOT GREEN only on the test-only drift commit
+  92dd8e6, app/src/main/ diff since smoke head 30b9df8 empty —
+  0 lines, verified this run); collector_stale: NO;
+  last_blocker_dispatch: N/A — all unproven criteria founder-gated,
+  no dispatch owed.
+- All 9 open rows founder-gated or deferred
+  (WL-01/09/10/15/30/36/40/42/50); no Muse-owned actionable work
+  free; no dispatch, no new row. Past due and already re-flagged
+  Dec 12: WL-50(b) production-release confirm (due Dec 9), WL-36
+  sandbox buy and WL-40 token (due Dec 10) — Dec 14 weekly
+  reflection owns the next re-statement, no duplicate ask here.
+- Jobs audit: all four required roles live + enabled (cron.status
+  this run: daily loop + daily growth sweep running now, hourly
+  supervisor last succeeded 08:41 WITA, weekly reflection next
+  Dec 14).
+- Reflection: what worked — the Dec 12 reflection named the gap and
+  its cause, and the supervisor/checkpoint resumed clean. What did
+  not — three days of verification lost to token exhaustion, and
+  the three founder items passed their dates inside the gap. What
+  changes — nothing in the skill; the catch-up rule already covers
+  it. Criterion moved: none. Drift cut: none.
+
 ## Daily session reflection — Dec 12, 2026 (20:48 WITA)
 
 Verdict: STOPPED Dec 9–12, then resumed — root cause was account
