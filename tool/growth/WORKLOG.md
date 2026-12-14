@@ -37,6 +37,19 @@ Close with a dated reason.
   beyond the merge outcome (material change; delivered via the run
   result). Criterion moved: zero-open-issues moves when #61 closes on
   tag-smoke green; the #62 merge landed this run. Drift cut: none.
+- UPDATE 09:54 WITA (same run, #63 lead handoff reconciled): PR #64
+  MERGED as 47bde00971b0ac758294f3ea357afc6a60170872 (02:53:14Z;
+  +36/-2, the two workflow files only, verified on origin/main);
+  #63 CLOSED 02:54:34Z (closing comment 7686007680). Fix evidence
+  verified by readback: branch smoke 49201231604, "Install Android
+  SDK components + ffprobe" 02:51:22-02:52:01Z = 39s, success (was
+  ~39-60 min); emulator test step started 02:52:39Z, still in
+  progress at this check — full suite result pending. Main CI:
+  49200546399 (WORKLOG commit c5f9b7e, contains the #62 merge)
+  SUCCESS; 49201467696 (merge #64) in_progress. Open issues now
+  #61 only. NEXT (10:40 run): version bump to v0.2.10 (versionCode
+  21) + tag + release run + tag smoke; close #61 on tag-smoke
+  green. No new settle for this addendum — the 09:40 settle stands.
 
 ## Daily growth sweep — Dec 14, 2026 (09:48 WITA)
 
