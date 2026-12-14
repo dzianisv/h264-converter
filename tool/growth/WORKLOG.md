@@ -882,6 +882,20 @@ no chat report (silent per the silence rule).
   mp4 URL (not only YouTube). (a) DONE. Remaining on this row: (b) create
   a production release from the v0.2.9 AAB + send for review — first Play
   publish, gated on his explicit confirm.
+  CONFIRMED Dec 13, 2026 (Convert264 chat, ~17:30 MST / Dec 14 07:30
+  WITA): Den said "Confirm production release". Browser task
+  browser-task:9eba8628-f014-5891-9b92-43b9f3acfd79 started creating it
+  — promote the existing internal-track v0.2.9 (versionCode 20) release
+  to Production (no re-upload), name "ReVid 0.2.9", 100% rollout, send
+  for review — but Play Console sign-in is blocked: the saved login
+  d1ba3ef7c6fb6710@gmail.com (personal, no developer account) auto-filled
+  and the login agent could not replace it; no saved login exists for
+  vibeteaichnologies@gmail.com (developer-account owner). No password
+  submitted, no release created. He was asked in the chat to take over
+  the browser (tab left open on the Google sign-in page), clear the
+  email, and sign in as vibeteaichnologies@gmail.com; resume the
+  release creation once he confirms sign-in. WL-50(b) no longer awaits
+  confirm — it awaits his sign-in.
 - [x] WL-51 Demo video for the foreground-service declaration (Dec 3, 2026): Play Console requires a video URL demonstrating the app using FOREGROUND_SERVICE_DATA_SYNC for media transcoding (background conversion) before the declaration can be saved — no video link was supplied and none exists in the repo (checked Dec 3: the .mp4 files under tool/smoke-evidence/ are conversion test clips, e.g. 640x360 15s output.mp4, not screen recordings of the app). What the video must show: start a conversion, leave the app (background it), conversion continues with the foreground-service notification. Routes: (a) CI screen-record — emulator smoke job + `adb shell screenrecord`, then host the clip at a public URL (YouTube unlisted / Drive link — hosting under his account needs his go-ahead); (b) he records ~30s on his phone from the internal-track build and shares the link. Owner: Muse (record) / founder (host go-ahead or record it himself). Blocks WL-50(a) and therefore the review submission.
   PROGRESS Dec 3 (hourly supervisor): PR #35 merged ac2446a (head 8d7d567; Stage 4 PASS, PR CI 47023146014 SUCCESS) — demo test + dispatch-only workflow now on main; fg-service-demo run 47024211065 dispatched on main @ac2446a, in flight — clip + frame verification owed. The merge unblocked the dispatch (GitHub 404 on the PR branch, as diagnosed).
   VERDICT Dec 3 (hourly supervisor): run 47024211065 FAILED in 18m5s — 0 tests ran. Root cause from the step log: `gradle connectedPlayDebugAndroidTest --tests ...` → "Unknown command-line option '--tests'" (AGP connected tasks don't accept it). Second bug in the same run: ffmpeg concat failed on the doubled path `tool/fg-demo/tool/fg-demo/fg-demo-video-1.mp4` — concat-list entries resolve relative to the list file's dir. The pulled 42KB clip is idle-emulator only, no demo content. Fix: PR #37 merged 0f7f05c (both gradle invocations → `-Pandroid.testInstrumentationRunnerArguments.class=...`, same mechanism smoke-test.sh uses for notAnnotation; concat list → bare filenames). Re-dispatched: fg-service-demo run 47027060536 on main @0f7f05c, in flight — clip + frame verification owed.
