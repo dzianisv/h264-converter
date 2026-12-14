@@ -128,10 +128,14 @@ fun DetailScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            // Preview: the real frame at the trim position (capped
-            // height — the screen must not scroll, and a portrait
-            // video's aspect ratio would otherwise make the frame
-            // ~675dp tall).
+            // Preview: the real frame at the trim position. The
+            // frame is sized to the video's true aspect ratio
+            // within both caps (available width and 140dp height)
+            // and centered — a portrait clip shows as a tall
+            // narrow frame, never cropped to landscape (#61).
+            // The height cap is what keeps the screen from
+            // scrolling: a portrait video's aspect ratio would
+            // otherwise make the frame ~675dp tall.
             TrimVideoPreview(
                 sourceUri = video.uri,
                 videoWidth = video.width,

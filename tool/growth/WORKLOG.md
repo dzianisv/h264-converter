@@ -2804,3 +2804,28 @@ no chat report (silent per the silence rule).
   Warnings (non-blocking): no deobfuscation file, no native debug
   symbols. Next: WL-36 (Pro product + sandbox purchase), Google
   review, then closed → production. WL-44 (smoke rig) stays open.
+
+## Dec 13, 2026 — Trim preview keeps the video's true aspect ratio (#61, PR pending CI)
+
+  Portrait 9:16 video's trim preview rendered as a wide 16:9 crop:
+  TrimVideoPreview capped the height at 140dp but kept the box
+  full-width, and the paused still used ContentScale.Crop while the
+  playing TextureView used fillMaxSize. Fix: the frame is now sized
+  to the video's true aspect ratio within BOTH caps — frameWidth =
+  min(maxWidth, maxPreviewHeight * aspectRatio), frameHeight =
+  frameWidth / aspectRatio — centered in the full-width container;
+  the still uses ContentScale.Fit and the playing surface fills a
+  box that is already true-aspect, so neither layer crops or
+  stretches. The 140dp cap (and the one-screen detail fit) is
+  unchanged: 9:16 renders ~79dp x 140dp, 16:9 ~249dp x 140dp.
+  Frame Box carries testTag "trim_preview_frame" so tests can
+  measure it. KDoc in TrimVideoPreview.kt and the preview comment
+  in DetailScreen.kt updated (the "frame crops to fill" claim is
+  gone). SampleVideoProvider gained a 360x640 portrait variant
+  (sample_clip_portrait.mp4, same generator); the smoke test
+  asserts the landscape sample's preview is ~16:9 and the portrait
+  sample's is ~9:16 (±0.05), with the still displayed and the
+  Convert button visible without scrolling. Local Gradle not run
+  (unreliable on this VM); verification is the emulator smoke run
+  in CI. No version bump, no Play Console work — that follows
+  after merge.
