@@ -45,6 +45,17 @@ smoke decision pending; sign-in ask already delivered). Criterion
 check: no release criterion moved this run (publish still waits on
 WL-50(b) sign-in; zero-open-issues moves when the smoke goes green
 and #62 merges); nothing cut as drift.
+- UPDATE 02:37 UTC (same run): the re-dispatched smoke 49193513773
+  is STALLED in the same step as the cancelled run — "Install Android
+  SDK components + ffprobe" in_progress since 01:43:09 UTC (~54 min,
+  past the 39 min Den waited before cancelling the first run); the
+  emulator test step has not started. The earlier `gh run watch`
+  died on a transient API stream error, not a verdict — status above
+  is a direct read. No re-dispatch and no cancel from this run: Den's
+  01:44 UTC decision (merge now / fix the slow smoke first / re-run
+  as-is) is still unanswered, and the stall now strengthens the
+  "fix the slow smoke workflow first" option. The lead/supervisor
+  owns the next call.
 
 ## Daily loop — Dec 14, 2026 (09:48 WITA)
 
