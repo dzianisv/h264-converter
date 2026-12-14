@@ -25,7 +25,24 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
-          if [ "$(uname)" = "Darwin" ]; then brew install ffmpeg; else sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; fi
+          # Homebrew no longer ships ffmpeg bottles for Intel macOS, so
+          # `brew install ffmpeg` builds from source (~40-60 min, #63).
+          # Use evermeet.cx static Intel builds instead (verified
+          # 2026-12-14: ffmpeg-9.1.zip / ffprobe-9.1.zip, Mach-O 64-bit
+          # x86_64, ~26 MB each). Fails loudly if the download or the
+          # binaries are broken — no silent fallback to brew.
+          if [ "$(uname)" = "Darwin" ]; then
+            FFDIR="$HOME/ffmpeg-static"
+            mkdir -p "$FFDIR"
+            curl -fsSL -o /tmp/ffmpeg.zip https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip
+            curl -fsSL -o /tmp/ffprobe.zip https://evermeet.cx/ffmpeg/ffprobe-9.1.zip
+            unzip -o -q /tmp/ffmpeg.zip -d "$FFDIR"
+            unzip -o -q /tmp/ffprobe.zip -d "$FFDIR"
+            chmod +x "$FFDIR/ffmpeg" "$FFDIR/ffprobe"
+            echo "$FFDIR" >> "$GITHUB_PATH"
+            "$FFDIR/ffmpeg" -version
+            "$FFDIR/ffprobe" -version
+          else sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; fi
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.3.1
