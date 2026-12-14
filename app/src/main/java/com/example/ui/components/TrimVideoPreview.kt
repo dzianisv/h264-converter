@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -97,7 +98,14 @@ fun TrimVideoPreview(
      * Caps the preview frame height (detail screen: the whole
      * screen must fit without scrolling, and a portrait video's
      * aspect ratio would otherwise make the frame ~675dp tall).
-     * The frame crops to fill — it is a preview, not a player.
+     * The frame is sized to the video's TRUE aspect ratio within
+     * BOTH caps — available width and this height cap — and
+     * centered in the full-width container: frameWidth =
+     * min(maxWidth, maxPreviewHeight * aspectRatio),
+     * frameHeight = frameWidth / aspectRatio. Nothing is cropped
+     * or stretched to fill: a 9:16 clip gets a tall narrow frame,
+     * a 16:9 clip a wide short one, and both layers (still and
+     * playing surface) render inside that true-aspect box.
      *
      * The cap is computed as an explicit height (BoxWithConstraints),
      * NOT aspectRatio + heightIn: aspectRatio sets minHeight to
@@ -193,18 +201,30 @@ fun TrimVideoPreview(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
-            val frameHeight = if (maxPreviewHeight != Dp.Unspecified) {
-                minOf(maxWidth / aspectRatio, maxPreviewHeight)
+            // True-aspect frame within BOTH caps: as wide as the
+            // height cap allows, never wider than the available
+            // width; height follows from width, so the frame is
+            // never cropped or stretched. 9:16 at the 140dp cap
+            // is ~79dp x 140dp portrait; 16:9 is ~249dp x 140dp
+            // landscape. The box is centered in the container.
+            val frameWidth = if (maxPreviewHeight != Dp.Unspecified) {
+                minOf(maxWidth, maxPreviewHeight * aspectRatio)
             } else {
-                maxWidth / aspectRatio
+                maxWidth
             }
+            val frameHeight = frameWidth / aspectRatio
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(frameHeight),
+                    .width(frameWidth)
+                    .height(frameHeight)
+                    .testTag("trim_preview_frame"),
                 contentAlignment = Alignment.Center
             ) {
                 if (playing) {
+                    // fillMaxSize is safe here: the box is
+                    // already the video's true aspect ratio, so
+                    // the surface is not stretched to a wrong
+                    // aspect — it fills a correct-aspect box.
                     AndroidView(
                         factory = { ctx ->
                             TextureView(ctx).apply {
@@ -226,7 +246,7 @@ fun TrimVideoPreview(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .testTag("trim_preview_still"),
-                            contentScale = ContentScale.Crop
+                            contentScale = ContentScale.Fit
                         )
                     } else {
                         Icon(

@@ -20,15 +20,30 @@ object SampleVideoProvider {
      * Generates a small 3-second 640x360 H.264 test video in the cache directory
      * so users on emulators can test ReVid immediately even if no local files exist.
      */
-    suspend fun getOrCreateSampleVideo(context: Context): Uri? = withContext(Dispatchers.IO) {
-        val sampleFile = File(context.cacheDir, "sample_clip.mp4")
+    suspend fun getOrCreateSampleVideo(context: Context): Uri? =
+        getOrCreateSampleVideo(context, "sample_clip.mp4", 640, 360)
+
+    /**
+     * Portrait variant of the sample clip: 3-second 360x640 H.264,
+     * same generator as the landscape sample, different file name.
+     * Used by the smoke test to prove the trim preview keeps a
+     * 9:16 frame at 9:16 instead of cropping it to landscape (#61).
+     */
+    suspend fun getOrCreatePortraitSampleVideo(context: Context): Uri? =
+        getOrCreateSampleVideo(context, "sample_clip_portrait.mp4", 360, 640)
+
+    private suspend fun getOrCreateSampleVideo(
+        context: Context,
+        fileName: String,
+        width: Int,
+        height: Int,
+    ): Uri? = withContext(Dispatchers.IO) {
+        val sampleFile = File(context.cacheDir, fileName)
         if (sampleFile.exists() && sampleFile.length() > 5000L) {
             return@withContext getFileUri(context, sampleFile)
         }
 
         try {
-            val width = 640
-            val height = 360
             val bitRate = 1_000_000
             val frameRate = 30
             val durationSeconds = 3

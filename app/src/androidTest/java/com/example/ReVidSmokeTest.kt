@@ -50,6 +50,8 @@ import org.junit.Test
  *      (dropdown-open screenshot) -> summary "MKV · VP9 · Opus".
  *   5. Tap an entry -> detail screen opens, Convert button is
  *      displayed without scrolling (the screen fits on one page).
+ *      The landscape sample's preview frame is ~16:9 and the
+ *      still is displayed (#61).
  *   6. Play -> converting card -> Stop returns the file to Queued.
  *   6b. Play again immediately -> Stop again (WL-12: the
  *      cancelled session's completion callback fires async and
@@ -58,6 +60,9 @@ import org.junit.Test
  *   7. Clear queue empties it; re-add both files.
  *   8. Play -> Pause (row shows "Paused") -> Play resumes ->
  *      both files Done, real _vp9.mkv files on disk.
+ *   9. Portrait sample clip joins the queue -> its detail
+ *      screen's preview frame is ~9:16 with the still shown
+ *      and the Convert button displayed without scrolling (#61).
  *
  * Screenshots are captured in-test at every step
  * (see ScreenshotHelper.kt) and pulled by tool/smoke-test.sh into
@@ -170,6 +175,25 @@ class ReVidSmokeTest {
     /** Waits until the queue holds exactly [count] items. */
     private fun waitForQueueSize(count: Int, timeoutMs: Long = 120_000) {
         waitUntilWithIdleRetry(timeoutMs) { vm.queue.value.size == count }
+    }
+
+    /**
+     * Asserts the trim preview frame box ("trim_preview_frame")
+     * has the given width/height ratio (±0.05) — the #61 fix:
+     * the frame is sized to the video's true aspect ratio
+     * within both caps, never cropped to landscape. Bounds are
+     * in pixels, so the ratio is scale-invariant.
+     */
+    private fun assertPreviewAspect(expectedRatio: Float, label: String) {
+        val bounds = composeRule.onNodeWithTag("trim_preview_frame")
+            .fetchSemanticsNode().boundsInRoot
+        val ratio = bounds.width / bounds.height
+        println("SMOKE preview aspect $label: bounds=$bounds ratio=$ratio expected=$expectedRatio")
+        assertTrue(
+            "Preview frame aspect for $label is $ratio, expected $expectedRatio ±0.05 " +
+                "(bounds=$bounds)",
+            kotlin.math.abs(ratio - expectedRatio) <= 0.05f,
+        )
     }
 
     /** The on-device sample clip (generated + cached by SampleVideoProvider). */
@@ -338,6 +362,12 @@ class ReVidSmokeTest {
         println("SMOKE detail bounds button=$buttonBounds root=$rootBounds")
         composeRule.onNodeWithTag("detail_convert_button").assertIsDisplayed()
         println("SMOKE detail screen opened, Convert button displayed without scrolling")
+        // 5b. Landscape preview keeps 16:9 (#61): the frame box
+        // is the video's true aspect ratio and the still is shown.
+        waitForTag("trim_preview_still", 60_000)
+        assertPreviewAspect(16f / 9f, "landscape sample")
+        composeRule.onNodeWithTag("trim_preview_still").assertIsDisplayed()
+        println("SMOKE landscape preview: 16:9 frame, still shown")
         composeRule.onNodeWithTag("detail_back_button").performClick()
         waitForTag("queue_list", 30_000)
         println("SMOKE back on queue")
@@ -504,6 +534,30 @@ class ReVidSmokeTest {
             "MediaStore has 0-byte phantom entries: $emptyRows",
             emptyRows.isEmpty(),
         )
+
+        // 9. Portrait preview keeps 9:16 (#61): add the portrait
+        // sample clip, open its detail screen, and check the frame
+        // box is portrait, the full still is shown, and the
+        // Convert button is still displayed without scrolling.
+        // Runs last so the extra queue entry cannot disturb the
+        // queue-size expectations in the steps above.
+        val portraitUri = runBlocking {
+            SampleVideoProvider.getOrCreatePortraitSampleVideo(
+                InstrumentationRegistry.getInstrumentation().targetContext,
+            )
+        }
+        assertTrue("Portrait sample video could not be generated", portraitUri != null)
+        composeRule.runOnUiThread { vm.addVideos(listOf(portraitUri!!)) }
+        waitForQueueSize(3)
+        composeRule.onNodeWithText("sample_clip_portrait.mp4").performClick()
+        waitForTag("detail_convert_button", 60_000)
+        waitForTag("trim_preview_still", 60_000)
+        Thread.sleep(2_000)
+        captureScreenshot(composeRule, "07-detail-portrait")
+        assertPreviewAspect(9f / 16f, "portrait sample")
+        composeRule.onNodeWithTag("trim_preview_still").assertIsDisplayed()
+        composeRule.onNodeWithTag("detail_convert_button").assertIsDisplayed()
+        println("SMOKE portrait detail: 9:16 frame, still shown, Convert button displayed")
     }
 
     private fun outputDir(): File = File(
