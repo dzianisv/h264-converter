@@ -3,6 +3,22 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Weekly reflection — Dec 14, 2026: next three actions
+
+1. Founder — sign in to Play Console as vibeteaichnologies@gmail.com
+   (browser tab left open on the Google sign-in page) so the
+   confirmed production release can be created and sent for review
+   (WL-50(b)). Due Dec 14.
+2. Muse — land PR #62 after the emulator smoke run goes green, close
+   #61, ship v0.2.10 (versionCode 21) as the new production
+   candidate. Due Dec 14.
+3. Founder — sandbox Pro buy from the internal-track install on his
+   device (WL-36). Due Dec 15.
+   (Reflection in GOAL.md, Week 5, covers Dec 7–13. WL-50(b) confirm
+   landed Dec 13; it now awaits his sign-in, not the confirm. WL-40
+   Bitwarden token, due Dec 10, still open — carried, not one of the
+   three. WL-30 proceed/stop still unanswered since Nov 16.)
+
 ## Daily session reflection — Dec 13, 2026 (20:48 WITA)
 
 Verdict: NOT STOPPED — healthy catch-up day after the Dec 9–12

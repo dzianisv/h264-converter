@@ -87,7 +87,7 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
 | --- | --- | --- |
 | Downloads | unknown | 100 |
 | Play rating | unknown | 4.5+ |
-| Open GitHub issues | 0 | 0 |
+| Open GitHub issues | 1 (#61, trim preview bug; fix PR #62 in CI) | 0 |
 | Sentry repeats | n/a (not installed) | 0 |
 | Store listing conversion | unknown | measure at 100 installs |
 | Activation (first real conversion) | unknown | measure at 100 installs |
@@ -454,3 +454,91 @@ failure (WL-18), closed as not-reproducible; the full-error UI
    device (WL-36). Due Dec 10.
 3. Founder — mint the Bitwarden machine-account token so the Sentry
    check runs (WL-40 token half). Due Dec 10.
+
+### Week 5 reflection — Dec 14, 2026 (covers Dec 7–13)
+
+Stage 0 — pre-launch, not on Play publicly. One blocker: Play Console
+sign-in — no saved login exists for vibeteaichnologies@gmail.com
+(the developer-account owner), so the founder must sign in himself
+(browser tab left open on the Google sign-in page, asked Dec 13).
+The production release itself was CONFIRMED Dec 13 ("Confirm
+production release") — WL-50(b) no longer awaits confirm, it awaits
+his sign-in.
+
+**1. Scoreboard — this week vs last week.**
+
+| Metric | This week | Last week |
+| --- | --- | --- |
+| Downloads | unknown (not on Play publicly; internal track only) | unknown |
+| Play rating / reviews | unknown (not on Play publicly) | unknown |
+| Open GitHub issues | 1 (#61, trim preview bug, Dec 14 00:58 UTC) | 0 |
+| Open PRs | 1 (#62, fix for #61, smoke in flight) | 0 |
+| Sentry repeats | n/a (not installed, WL-01) | n/a |
+| Support queue age | none (no channel yet) | none |
+| Releases shipped | 0 (v0.2.9 still current, Dec 2) | 2 (v0.2.8, v0.2.9) |
+| Useful articles live | 10 (unchanged) | 10 |
+| CI (last 5 runs) | success except 1 cancelled Pages build (superseded same minute) and the #62 smoke still in progress (verified Dec 14 01:48 UTC) | green |
+| Open Work Log rows | 9, all founder-gated or deferred | 9 |
+
+**2. What worked.**
+
+- Production-release confirm landed Dec 13 (WL-50(b), Dec 7 action 1,
+  due Dec 9 — 4 days late, cleared): "Confirm production release",
+  browser task started promoting the v0.2.9 internal-track release
+  to Production, 100% rollout.
+- First real user report arrived Dec 13 (#61) and a fix PR (#62)
+  opened the same night: preview sized to true aspect ratio, smoke
+  test extended with a portrait sample clip; Android PR check green,
+  emulator smoke in flight.
+- Catch-up after the Dec 9–12 token gap worked: Dec 13 daily loop +
+  growth sweep succeeded, supervisor resumed hourly; nothing broke
+  in the gap, CI never red.
+- Competitor re-check Dec 13 (AppBrain): fwit 16K → 17K installs,
+  shipped v2.10.0 Dec 10 (audio-only M4A, crash fixes, FFmpeg 9.1);
+  leader 209,808 → 209,854 ratings (+46 in 4 days).
+- Landing HTTP 200 serving v0.2.9, demo clip 200, llms.txt 200
+  (verified Dec 13 and again Dec 14).
+
+**3. What did not.**
+
+- WL-50(b) is now blocked on Play Console sign-in, not on the
+  confirm: the saved login d1ba3ef7c6fb6710@gmail.com (personal, no
+  developer account) auto-filled and the login agent could not
+  replace it; no saved login exists for
+  vibeteaichnologies@gmail.com. No password submitted, no release
+  created — the app is still Stage 0.
+- WL-36 sandbox Pro buy (due Dec 10) and WL-40 Bitwarden token
+  (due Dec 10) still open — past due, second week running.
+- Dec 9–12 token gap: daily loop / growth sweep skipped Dec 10–12,
+  three days of verification lost (recorded Dec 12, resumed Dec 13).
+- New bug #61: the first user-facing bug — trim preview crops a 9:16
+  portrait video to 16:9; fix in flight, not yet verified (smoke in
+  progress at reflection time).
+- No release this week; the production candidate is now v0.2.10
+  (versionCode 21) per #61, not v0.2.9.
+- Directory submissions: 0 completed (WL-30) — proceed/stop question
+  unanswered since Nov 16 (28 days).
+- Article lane exhausted at 10; no new articles this week.
+
+**4. Support.** No channel, no reviews yet (Stage 0). Top complaint:
+the first user report, issue #61 (Dec 13): "Please update the app
+in preview mode. It shows 9:16 as 16:9 videos." What changed because
+of it: PR #62 sizes the preview frame to the video's true aspect
+ratio within both caps (width + 140dp height), switches the paused
+still to ContentScale.Fit, and extends the smoke test with a
+360x640 portrait sample asserting ~9:16 — acceptance pending the
+emulator smoke run.
+
+**5. Next three actions.**
+
+1. Founder — sign in to Play Console as vibeteaichnologies@gmail.com
+   (browser tab left open on the Google sign-in page) so the
+   confirmed production release can be created and sent for review
+   (WL-50(b)). Due Dec 14.
+2. Muse — land PR #62 after the emulator smoke run goes green, close
+   #61, ship v0.2.10 (versionCode 21) as the new production
+   candidate. Due Dec 14.
+3. Founder — sandbox Pro buy from the internal-track install on his
+   device (WL-36). Due Dec 15.
+   (WL-40 Bitwarden token, due Dec 10, still open — carried, not one
+   of the three; WL-30 proceed/stop still unanswered since Nov 16.)
