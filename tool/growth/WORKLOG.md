@@ -3,6 +3,49 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Daily growth sweep — Dec 14, 2026 (09:48 WITA)
+
+Triage (independent re-verification of the daily loop's same-slot
+09:48 read): 1 open issue (#61), 1 open PR (#62), no others. Bug
+verified against main code this run: TrimVideoPreview.kt:196-199
+caps frameHeight at 140dp in a full-width box, line 229 still uses
+ContentScale.Crop — the issue's root cause maps exactly. Fix
+verified against the branch diff: true-aspect frameWidth/frameHeight
+within both caps, centered, ContentScale.Fit, TextureView fills a
+true-aspect box; no applicationId / version / Pro / signing change.
+Stage 4 verdict PASS (comment 7684143590, head d2fb2b7); PR build
+49188783067 success; body "Related to #61", no close keyword.
+Smoke: first verification run 49189096955 was CANCELLED BY DEN at
+01:42:45 UTC — step readback this run: it sat 39m in "Install
+Android SDK components + ffprobe" (01:03:36–01:42:45), never reached
+the emulator test. The chat asked him at 01:44 UTC how to proceed
+(merge now / fix the slow smoke first / re-run as-is) and he has not
+answered yet. Re-dispatch 49193513773 (01:42:51 UTC, 08:40
+supervisor) went out BEFORE his answer — if he picks "merge now" or
+"fix the smoke first", that running smoke is redundant; the
+lead/supervisor owns the call, not this sweep. Still in_progress at
+this run's check — merge waits for green; no merge while a check is
+in flight. No duplicate WORKLOG row: the branch carries the #61 entry
+(lands on merge).
+Landing live: HTTP 200, demo clip 200 video/mp4, llms.txt 200,
+serves v0.2.9 (verified this run). Latest release v0.2.9 (Dec 2).
+Head 07b2987 at run start; daily loop's cfeae62 landed during this
+run (same slot, shared checkout); head cfeae62 == origin/main after
+fetch, tree clean.
+Growth work: competitor re-check (AppBrain, crawled Dec 14 01:52
+UTC) — both flat: fwit 17K, 4.9K/30d (~160/day), still no ratings,
+still v2.10.0 Dec 10; leader 209,854 → 209,883 ratings (+29),
+30-day pace 96K → 95K (~3.2K/day), still on the Jan 5, 2026 build.
+Recorded in competitors.md (this run). All 9 open rows remain
+founder-gated or deferred (WL-01/09/10/15/30/36/40/42/50) except
+#61/#62, which are in verification; WL-50(b) sign-in and WL-36/WL-40
+past due — already re-stated in today's weekly reflection, no
+duplicate ask. No chat report (fix verification in flight; Den's
+smoke decision pending; sign-in ask already delivered). Criterion
+check: no release criterion moved this run (publish still waits on
+WL-50(b) sign-in; zero-open-issues moves when the smoke goes green
+and #62 merges); nothing cut as drift.
+
 ## Daily loop — Dec 14, 2026 (09:48 WITA)
 
 - Review settled: head d0f1db2 == origin/main (weekly reflection Week 5

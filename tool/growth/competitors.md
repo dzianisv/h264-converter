@@ -338,3 +338,8 @@ per app, from the live Play listings) — the ranking below held:
   Leader 209,808 → 209,854 ratings (+46 in 4 days), 30-day pace
   97K → 96K (~3.2K/day), still on the Jan 5, 2026 build — flat and
   coasting. Next pass: fwit growth + whether its first ratings land.
+- RE-CHECKED Dec 14, 2026 (daily growth sweep, AppBrain crawl Dec 14
+  01:52 UTC): both flat — fwit 17K, 4.9K/30d (~160/day), still no
+  ratings, still v2.10.0 Dec 10; leader 209,854 → 209,883 ratings
+  (+29), 30-day pace 96K → 95K (~3.2K/day), still on the Jan 5, 2026
+  build. Next pass: fwit growth + whether its first ratings land.
