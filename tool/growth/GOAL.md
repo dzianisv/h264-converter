@@ -36,15 +36,15 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
   issue #12 fixed and closed Nov 17, shipped as v0.2.7).
 - Sentry: not installed. Unblock: Sentry DSN (needs a Sentry project).
 - Store state: not created. Unblock: Play Console account ($25).
-- Landing page: live Nov 14 — https://dzianisv.github.io/h264-converter/ (GitHub Pages, docs/ on main; HTTP 200, Download serves v0.2.9, 51 MB — WL-47).
+- Landing page: live Nov 14 — https://dzianisv.github.io/h264-converter/ (GitHub Pages, docs/ on main; HTTP 200, Download serves v0.2.10, 51 MB — WL-47).
 - Useful articles: 10 live (WL-08 + WL-19–WL-25 + WL-27 + WL-29), all 7 quick wins
   covered + top core fight "convert video to mp4" covered + secondary
   "trim video android" / "video trimmer" covered
   (verified Nov 15 — latest article trim-video.html HTTP 200).
-- Latest build: v0.2.9 (tag; Release published Dec 2, 2026 06:55 UTC,
-  APK 51,300,024 B + AAB 32,398,440 B, stable-keystore signed — SHA256
-  34:2B:27:A8:…:D1:BA:F7; smoke test GREEN on run 46827867279 Dec 2, 11/11 —
-  WL-13 rename to ReVid; v0.2.9 AAB live on the internal track since
+- Latest build: v0.2.10 (tag; Release published Dec 14, 2026 03:44 UTC,
+  APK 51,300,056 B + AAB 32,399,528 B, stable-keystore signed — SHA256
+  34:2B:27:A8:…:D1:BA:F7; tag smoke GREEN on run 49207442110 Dec 14, 11/11 —
+  #61 trim-preview aspect fix + #63 smoke ffprobe fix; v0.2.9 AAB live on the internal track since
   Dec 2 2:50 PM (versionCode 20, Available to internal testers, Not
   reviewed); listing title + Pro renamed in Console).
   CORRECTION Dec 3, 2026 (live Console read, signed in as Vibe
