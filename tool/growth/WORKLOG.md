@@ -3,6 +3,41 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Hourly supervisor — Dec 14, 2026 (09:40 WITA)
+
+- VERDICT — PR #62 MERGED as fd432c41d3cc5ed3b7c9447dfc5b1e148d562d30
+  (2026-12-14T02:43:11Z, merge commit; fix head d2fb2b7 is an ancestor,
+  verified). Supervisor verdict, not a wait: PR build 49188783067
+  SUCCESS + Stage 4 PASS (comment 7684143590, head d2fb2b7) + Den's
+  01:54 UTC "Use common sense. Do not distract me. You are product
+  owner" + his #63 "Background follow-up, not a blocker for the
+  #61/#62 merge" (01:55 UTC). The merge does not wait on the broken
+  smoke path: #61 stays open (verification-gated; comment 7685823792)
+  and closes only when the v0.2.10 tag smoke goes green. Nothing
+  reaches users without that tag smoke + the WL-50(b) sign-in.
+- Smoke 49193513773 CANCELLED (verified: conclusion cancelled) after
+  ~60 min in "Install Android SDK components + ffprobe" — same
+  brew-from-source stall Den cancelled the first run for at 39 min.
+  Den diagnosed the cause himself in #63 (opened 01:55 UTC): Homebrew
+  no longer ships bottles for Intel macOS, so `brew install ffmpeg`
+  builds from source. Fix lead dispatched this run (eng-workflow,
+  #63): static ffprobe binary (or skip brew), both
+  emulator-smoke.yml and fg-service-demo.yml carry the line; proof is
+  a branch smoke reaching the emulator test with the SDK-install step
+  under ~5 min; tag v0.2.10 only after the #63 fix merges, so the tag
+  smoke uses the fixed workflow.
+- New open issue #63 (Den). Open issues now #61 + #63; 0 open PRs.
+  Main CI on the merge commit 49200326710 in_progress at settle —
+  next run verifies it. Landing live (HTTP 200, serves v0.2.9;
+  verified 08:40 run, no change since). Latest release still v0.2.9.
+- WL-50(b): production release confirmed Dec 13, still blocked on
+  his Play Console sign-in (no saved login for
+  vibeteaichnologies@gmail.com; ask already in chat, no re-ask).
+  WL-36/WL-40 past due Dec 10, carried. No chat report from this run
+  beyond the merge outcome (material change; delivered via the run
+  result). Criterion moved: zero-open-issues moves when #61 closes on
+  tag-smoke green; the #62 merge landed this run. Drift cut: none.
+
 ## Daily growth sweep — Dec 14, 2026 (09:48 WITA)
 
 Triage (independent re-verification of the daily loop's same-slot
