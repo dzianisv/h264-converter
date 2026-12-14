@@ -3,6 +3,47 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Hourly supervisor — Dec 14, 2026 (10:40 WITA)
+
+- VERDICT — v0.2.10 SHIPPED. PR #65 (version bump, versionCode 21) MERGED
+  as cc0eea0181c78d98680aa2eba47cf0af14b4d528 (PR build 49206993373
+  success); tag v0.2.10 pushed; release run 49207442089 SUCCESS (3m45s),
+  GitHub Release "ReVid v0.2.10" published (APK 51,300,056 B + AAB
+  32,399,528 B); tag smoke 49207442110 SUCCESS (26m32s, 11/11 tests,
+  0 failures — JUnit XML in the smoke-evidence artifact); SDK-install
+  step 48s on the tag run — the #63 static-ffprobe fix holds. APK
+  signing verified by DER scan of the shipped artifacts: cert
+  C=US, ST=WA, L=Seattle, O=Vibe Technologies LLC, OU=Convert264,
+  CN=Convert264, SHA256 34:2B:27:A8:…:D1:BA:F7 — identical to v0.2.9,
+  stable upload keystore. (First hand-rolled APK-Signing-Block parse
+  misaligned and reported a false MISMATCH; the DER scan is the
+  verification of record — do not re-run the block parser.)
+- Issue #61 CLOSED 04:11:49Z (comment 7687306997) on the tag-smoke
+  green — the verification gate it carried is met. Open issues now 0,
+  0 open PRs.
+- Landing updated to v0.2.10: PR #66 (WL-47 pattern — docs/index.html
+  Download + docs/llms.txt + GOAL.md latest-build lines) MERGED as
+  35fa42f; main CI 49210755347 SUCCESS, pages 49210753878 SUCCESS;
+  landing verified live serving v0.2.10 (Download button + llms.txt,
+  HTTP 200).
+- External-skill validation (dispatched subagent, upstream
+  dzianisv/product-framework HEAD 66aa3ec8): Installed 4/4 PASS,
+  Current 4/4 PASS (all SKILL.md + references byte-identical); Used
+  3/4 PASS (ASO Nov 22 + Dec 1, screenshots Nov 22, mobile-app-release
+  Dec 1); product-hunt-launch Used DEFERRED Stage-0 (not live on Play;
+  re-check trigger Play-live, already recorded in WL-42). No drift, no
+  re-vendoring.
+- WL-50(b): production release confirmed Dec 13, still blocked on his
+  Play Console sign-in (no saved login for
+  vibeteaichnologies@gmail.com; ask already in chat, no re-ask).
+  Production candidate is now v0.2.10 (AAB 32,399,528 B). WL-36/WL-40
+  past due Dec 10, carried. No chat report from this run beyond the
+  release outcome (material change; delivered via the run result).
+  Criterion moved: zero-open-issues GREEN (0 open); latest-release
+  smoke 11/11 GREEN on the shipped tag. Drift cut: none.
+- NEXT (11:40 run): routine verify; WL-50(b) sign-in still the only
+  founder-held item on the publish path.
+
 ## Hourly supervisor — Dec 14, 2026 (09:40 WITA)
 
 - VERDICT — PR #62 MERGED as fd432c41d3cc5ed3b7c9447dfc5b1e148d562d30
