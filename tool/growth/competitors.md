@@ -343,3 +343,17 @@ per app, from the live Play listings) — the ranking below held:
   ratings, still v2.10.0 Dec 10; leader 209,854 → 209,883 ratings
   (+29), 30-day pace 96K → 95K (~3.2K/day), still on the Jan 5, 2026
   build. Next pass: fwit growth + whether its first ratings land.
+- RE-CHECKED Dec 15, 2026 (daily growth sweep, AppBrain crawl Dec 15
+  01:49 UTC): fwit flat — 17K, 4.9K/30d (~160/day), still no ratings,
+  still v2.10.0 Dec 10; the Dec 2 h264↔h265 crash reports still stand
+  (no new reviews surfaced). LEADER CORRECTION: AppBrain's leader
+  snapshot is stale (last crawl ~Dec 2, still shows 209,690 ratings
+  and "last updated Jan 5, 2026") — Play-side sources show ~216K
+  ratings (216,657 on AndroidSC, 216,799 on a Dec 9 Play crawl) and
+  version 20.11.0, updated Oct 28 / Nov 26, 2026. The "leader flat
+  and coasting on the Jan 5 build" claim no longer holds — it has
+  shipped since, and its rating count is ~6K above the AppBrain
+  figure. Use Play-side numbers for the leader until AppBrain
+  re-crawls; re-verify from the live Play page on the next pass.
+  Next pass: fwit growth + whether its first ratings land; leader
+  re-check from Play directly.
