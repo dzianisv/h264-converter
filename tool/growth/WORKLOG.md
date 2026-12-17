@@ -3,6 +3,39 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Hourly supervisor — Dec 17, 2026 (23:40 WITA)
+
+- VERDICT — CATCH-UP no-op verify after a 53h token-outage gap. Last
+  real run Dec 15 18:40 WITA; every scheduled run Dec 15 19:40 →
+  Dec 17 22:40 WITA was skipped ("account is out of tokens for this
+  period", cron.runs) — no state change was missed: no commits since
+  the 18:40 settle (head still 50fc377 == origin/main, tree clean),
+  0 open issues, 0 open PRs, latest release v0.2.10, landing HTTP 200
+  anchor v0.2.10, demo clip HTTP 200 video/mp4, llms.txt HTTP 200
+  serving v0.2.10. Last 5 CI success (latest 49531856608, 18:40
+  WORKLOG commit).
+- Tag smoke 49207442110 SUCCESS (11/11) still proves the shipped
+  v0.2.10; no app/src/main/ change since the release merge cc0eea0
+  (diff 0 lines, verified this run).
+- Pages deployment for the 18:40 commit (run 49531855427, deployment
+  8566011523) stuck in "waiting" since Dec 15 11:42:34Z — cancel API
+  refused (HTTP 409, "Cannot cancel a workflow run that has not been
+  queued yet"); live site verified serving the same content, so
+  nothing is blocked. This run's WORKLOG commit triggers a fresh
+  pages build; next run verifies it supersedes the stuck one.
+- WL-50(b): production release confirmed Dec 13, still blocked on
+  his Play Console sign-in (no saved login for
+  vibeteaichnologies@gmail.com; ask already in chat, no re-ask).
+  WL-36 sandbox buy was due Dec 15, now past due (founder-held, his
+  device; already asked, no re-ask). WL-40 past due Dec 10, carried.
+  Chat read this run: no founder reply since the 10:40 Dec 14 v0.2.10
+  delivery; no live work running. No Muse-owned work free; no
+  dispatch; no chat report (routine no-op run). Criterion moved:
+  none. Drift cut: none.
+- NEXT (00:40 run): routine verify; check the fresh pages build
+  superseded the stuck 49531855427 deployment; WL-50(b) sign-in still
+  the only founder-held item on the publish path.
+
 ## Hourly supervisor — Dec 15, 2026 (18:40 WITA)
 
 - VERDICT — no-op verify. No repo state change since 16:40 except
