@@ -36,6 +36,55 @@ Close with a dated reason.
   superseded the stuck 49531855427 deployment; WL-50(b) sign-in still
   the only founder-held item on the publish path.
 
+## Daily session reflection — Dec 17, 2026 (21:48 WITA; ran ~3.5h late, ~01:19 WITA Dec 18, queued on tokens)
+
+Verdict: STOPPED — token-exhaustion gap, same root cause as Dec 9–12.
+Runs resumed this morning (this run + the Dec 17 09:40 MST supervisor
+slot both started ~10:19 MST Dec 17); no product work was lost.
+
+- Gap ≈30h (last real settle Dec 15 18:40 WITA, commit 50fc377, CI
+  49531856608 green → runs resuming Dec 18 01:19 WITA): daily loop +
+  growth sweep Dec 16 and Dec 17 skipped, session reflection Dec 15
+  and Dec 16 skipped, hourly supervisor silent from Dec 15 19:40
+  WITA. Every sampled occurrence reads "Skipped this scheduled run
+  because the account is out of tokens for this period" (cron.runs:
+  supervisor skips Dec 15 07:40 MST → Dec 17 03:40 MST; loop/sweep/
+  reflection skips on the same dates). Weekly reflection (Mondays)
+  was not due in the gap.
+- Root cause: account-wide weekly token exhaustion — scheduler-side,
+  not a skill, repo, or job-config defect. Nothing the agent could
+  resolve in-run; only the allowance reset restores runs. Already
+  diagnosed by the unblock sweep 09:27/10:17 MST Dec 17; this run
+  independently confirms from cron.runs + live readback. No skill
+  change.
+- Record mismatch (noted, not chased): cron record fc30bbff marks
+  the Dec 15 03:40 MST slot (18:40 WITA) "skipped on tokens" at
+  ~11:39 UTC, yet the settle commit 50fc377 was authored 11:41:55
+  UTC and its CI ran green 11:42 UTC. Last real settle is established
+  by the commit, not the record.
+- Live readback this run: head 50fc377 == origin/main, tree clean,
+  0 open issues, 0 open PRs, last CI success (49531856608), latest
+  release v0.2.10, landing HTTP 200 serving v0.2.10, llms.txt live.
+  Chat: no founder reply since the Dec 14 10:40 WITA v0.2.10
+  delivery; no stalled agent. Nothing broke in the gap — the board
+  was already in no-op verify (all open rows founder-gated); the
+  cost is ~30h of verification darkness.
+- Anomaly (open, not a fix): pages-build-deployment run 49531855427
+  for the 18:40 WITA commit has sat "waiting" (deploy job) since
+  Dec 15 11:42 UTC (~53h); build + report jobs success. `gh run
+  cancel` refused ("Cannot cancel a workflow run that is completed")
+  while the run still reads "waiting" — contradictory API state.
+  Content-irrelevant: the commit changed WORKLOG.md only (24
+  insertions), and the live site already serves v0.2.10. Next
+  supervisor run to re-check; no WL row (GitHub-side quirk, site
+  unaffected).
+- Carried, not a stop: WL-50(b) sign-in (asked, no re-ask); WL-36
+  sandbox buy — due Dec 15, passed during the gap, already asked,
+  no re-ask; WL-40 token past due Dec 10.
+- Criterion moved: none (publish still waits on WL-50(b) sign-in;
+  zero-open-issues GREEN). Drift cut: none. Chat report sent (stop
+  + resume, no new ask).
+
 ## Hourly supervisor — Dec 15, 2026 (18:40 WITA)
 
 - VERDICT — no-op verify. No repo state change since 16:40 except
