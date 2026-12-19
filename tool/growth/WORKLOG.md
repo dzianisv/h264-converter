@@ -3,6 +3,53 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Daily session reflection — Dec 19, 2026 (21:48 WITA)
+
+Verdict: NOT STOPPED — session resumed 12:40 WITA after the second
+token gap and held all day; no new stop. Settle-label defect fixed at
+the source and verified.
+
+- Gap closed: second token-outage gap Dec 18 00:40 → Dec 19 11:40 WITA
+  (~37h, "out of tokens", cron.runs sampled) — same root cause as
+  Dec 9–12 and Dec 15–17, account-wide allowance, not a skill, repo,
+  or job defect. Supervisor resumed 12:40 WITA with a catch-up
+  settle; every hourly slot 12:40–21:40 succeeded, no skips since.
+  Daily loop + growth sweep Dec 19 occurrences were skipped inside
+  the gap (last real run Dec 15 09:48 WITA); next due Dec 20 09:48
+  WITA — tail of the same gap, already recorded, nothing to fix
+  in-run.
+- Settle defect CLOSED: runs 6426705c (17:40), fd29ee94 (18:40),
+  de88b118 (19:40) reported success with no settle; root cause
+  established by the unblock sweep (label derived as scheduled UTC
+  +7h instead of +8h WITA, idempotent append skipped the line).
+  Fixed at the source: the supervisor job body now carries the
+  explicit Settle-label rule (+08, own slot hour, "a run that ends
+  without settling is not a success") — verified by cron.view
+  readback this run (body file modified Dec 19 12:23). Verified
+  live: runs-log shows exactly 1× each of 17:40–21:40 in both
+  copies; checkpoint header "- Updated: 2026-12-19 21:40 WITA"
+  matches the newest settle; 20:40 + 21:40 runs self-settled their
+  own slot hours (two consecutive). No skill change — defect was in
+  the job body, and the dispatcher skill already carries the Dec 19
+  settle self-readback enforcement.
+- Live readback this run: head 6a712aa == origin/main, tree clean,
+  0 open issues, 0 open PRs, last 5 CI success (latest 50494459639,
+  21:40 WORKLOG commit), latest release v0.2.10, landing HTTP 200,
+  demo clip 200 video/mp4, llms.txt live serving v0.2.10. Tag smoke
+  49207442110 SUCCESS (11/11) still proves the shipped code; no
+  app/src/main/ change since the release merge cc0eea0 (diff 0
+  lines).
+- Chat: no founder reply since the Dec 14 10:40 v0.2.10 delivery;
+  live_work idle, no stalled agent. The unblock sweep's "find why"
+  ask is now answered (root cause + body fix verified above).
+- Carried, not a stop: WL-50(b) sign-in (asked, no re-ask); WL-36
+  sandbox buy due Dec 15 passed during the gap (already asked, no
+  re-ask); WL-40 token past due Dec 10.
+- Criterion moved: none (publish still waits on WL-50(b) sign-in;
+  zero-open-issues GREEN). Drift cut: none. No chat report (resume
+  held; the settle fix is internal plumbing already flagged in-chat
+  by the sweep; no founder action).
+
 ## Hourly supervisor — Dec 19, 2026 (21:40 WITA)
 
 - VERDICT — no-op verify. No repo state change since 20:40 except
