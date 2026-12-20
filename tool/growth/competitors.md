@@ -357,3 +357,22 @@ per app, from the live Play listings) — the ranking below held:
   re-crawls; re-verify from the live Play page on the next pass.
   Next pass: fwit growth + whether its first ratings land; leader
   re-check from Play directly.
+- RE-CHECKED Dec 20, 2026 (daily growth sweep, AppBrain fwit page
+  crawled Dec 20 01:49 UTC; Play-side leader crawls Dec 9): fwit
+  17K → 18K installs, 30-day pace eased 4.9K → 4.7K (~160/day,
+  flat), still no ratings; shipped v2.10.3 on Dec 13 (AMR-audio fix,
+  H.265 export speed fix on Galaxy A15, error screen now shows the
+  actual error) — still actively maintained, still the closest direct
+  rival; the Dec 2 h264↔h265 crash reports still stand (no new
+  reviews surfaced). Its listing now pitches the same line as ReVid
+  ("no account, no uploads, no ads, no watermarks... 100% offline",
+  H.264/H.265/AV1 up to 4K) with 8 screenshots. LEADER (Play-side):
+  updated Dec 9, 2026, v20.11.0, ~216.9K ratings (216,848–216,902
+  across Play crawls; appstanding.in 216,699, updated Nov 26) —
+  AppBrain still stale at 209,690 / Jan 5, 2026 (last crawl 18 days
+  ago); keep using Play-side numbers. What's new: "Meet IVA AI" +
+  20+ features (Reverse, Speed Control, Fade, Slideshow), file-picker
+  fix, crash fixes. Newest complaint (Dec 12): a lifetime buyer now
+  sees ads and is asked to pay again — the paywall surprise-charge
+  theme again. Next pass: fwit growth + whether its first ratings
+  land; leader re-check from Play directly.

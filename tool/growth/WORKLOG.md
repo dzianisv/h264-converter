@@ -40,6 +40,34 @@ Close with a dated reason.
 - NEXT (Dec 21 run): routine verify; WL-50(b) sign-in still the only
   founder-held item on the publish path.
 
+## Daily growth sweep — Dec 20, 2026 (09:48 WITA)
+
+Triage clean: 0 open issues, 0 open PRs, last 10 CI runs success
+(latest 50566349335, 09:40 WORKLOG commit). v0.2.10 tag smoke
+49207442110 SUCCESS (11/11) re-verified this run — still proves the
+shipped code; no app/src/main/ change since the release merge
+cc0eea0. Latest release v0.2.10 (Dec 14 03:48 UTC). Landing HTTP 200
+serving v0.2.10, demo clip 200 video/mp4, llms.txt live serving
+v0.2.10 (verified this run). Head 78088f8 == origin/main, tree clean
+at run start.
+Growth work: competitor re-check (AppBrain fwit page crawled Dec 20
+01:49 UTC; Play-side leader crawls Dec 9) — fwit 17K → 18K installs,
+30-day pace eased 4.9K → 4.7K (~160/day), still no ratings; shipped
+v2.10.3 Dec 13 (AMR fix, H.265 speed fix, real error screen) — still
+actively maintained, still the closest direct rival; its listing now
+pitches the same no-ads/offline line as ReVid with 8 screenshots.
+Leader (Play-side): updated Dec 9, 2026, v20.11.0, ~216.9K ratings —
+AppBrain still stale (209,690 / Jan 5, 2026); newest complaint
+(Dec 12) is a lifetime buyer re-asked to pay — the paywall theme
+again. Recorded in competitors.md (this run). All open rows remain
+founder-gated or deferred (WL-01/09/10/15/30/36/40/42/50);
+WL-50(b) sign-in (asked, no re-ask), WL-36 sandbox buy (past due
+Dec 15) and WL-40 token (past due Dec 10) carried — no duplicate
+ask. No chat report (nothing changed that needs him; the competitor
+moves are research notes, not a decision). Criterion check: no
+release criterion moved this run (publish still waits on WL-50(b)
+sign-in); nothing cut as drift.
+
 ## Hourly supervisor — Dec 20, 2026 (09:40 WITA)
 
 - VERDICT — no-op verify. No repo state change since 08:40 except
