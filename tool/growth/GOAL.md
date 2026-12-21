@@ -87,7 +87,7 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
 | --- | --- | --- |
 | Downloads | unknown | 100 |
 | Play rating | unknown | 4.5+ |
-| Open GitHub issues | 0 (verified Dec 20, 09:48 WITA: `gh issue list` empty; #61 closed Dec 14 on tag-smoke green) | 0 |
+| Open GitHub issues | 0 (verified Dec 21, 09:48 WITA: `gh issue list` empty; #61 closed Dec 14 on tag-smoke green) | 0 |
 | Sentry repeats | n/a (not installed) | 0 |
 | Store listing conversion | unknown | measure at 100 installs |
 | Activation (first real conversion) | unknown | measure at 100 installs |
@@ -542,3 +542,82 @@ emulator smoke run.
    device (WL-36). Due Dec 15.
    (WL-40 Bitwarden token, due Dec 10, still open — carried, not one
    of the three; WL-30 proceed/stop still unanswered since Nov 16.)
+
+### Week 6 reflection — Dec 21, 2026 (covers Dec 14–20)
+
+Stage 0 — pre-launch, not on Play publicly. One blocker: Play Console
+sign-in — no saved login exists for vibeteaichnologies@gmail.com
+(the developer-account owner), so the founder must sign in himself;
+asked Dec 13, due Dec 14, now 7 days past due. The production
+release itself was CONFIRMED Dec 13 — WL-50(b) awaits his sign-in,
+not a confirm.
+
+**1. Scoreboard — this week vs last week.**
+
+| Metric | This week | Last week |
+| --- | --- | --- |
+| Downloads | unknown (not on Play publicly; internal track only) | unknown |
+| Play rating / reviews | unknown (not on Play publicly) | unknown |
+| Open GitHub issues | 0 (verified Dec 21, 09:48 WITA: `gh issue list` empty; #61 closed Dec 14) | 1 (#61) |
+| Open PRs | 0 (verified Dec 21, 09:48 WITA) | 1 (#62) |
+| Sentry repeats | n/a (not installed, WL-01) | n/a |
+| Support queue age | none (no channel yet) | none |
+| Releases shipped | 1 (v0.2.10, Dec 14) | 0 |
+| Useful articles live | 10 (unchanged) | 10 |
+| CI (last 5 runs) | green (latest 50709147230, Dec 21 09:40 WITA) | success except 1 cancelled Pages build |
+| Open Work Log rows | 9, all founder-gated or deferred | 9 |
+
+**2. What worked.**
+
+- v0.2.10 shipped Dec 14 (PR #62 merged, #61 closed): trim preview
+  sized to true aspect ratio, smoke extended with a 9:16 portrait
+  sample; tag smoke 49207442110 GREEN 11/11 — the first user-reported
+  bug fixed and verified the same week it arrived.
+- Supervisor loop self-healed: after the Dec 19 12:40 resume it
+  settled every hour through Dec 21 09:40 WITA with no repair settle
+  needed — the Dec 15/19 settle defect stays fixed.
+- Catch-up after the token gaps worked: Dec 20 daily loop + growth
+  sweep ran as catch-ups, verified 0 open issues/PRs, CI green, and
+  landing HTTP 200 serving v0.2.10; nothing broke while the loop was
+  dark Dec 16–19.
+- Competitor re-check Dec 20 (AppBrain crawl Dec 20 01:49 UTC): fwit
+  17K → 18K installs, shipped v2.10.3 Dec 13 — still the closest
+  direct rival and still actively maintained; its 30-day pace eased
+  4.9K → 4.7K (~160/day), still no ratings.
+
+**3. What did not.**
+
+- WL-50(b) still blocked on Play Console sign-in (asked Dec 13, due
+  Dec 14) — 7 days with no founder reply since the Dec 14 10:40
+  v0.2.10 delivery; the app is still Stage 0 and every Play number
+  is still unknown.
+- WL-36 sandbox Pro buy missed its Dec 15 date; WL-40 Bitwarden
+  token missed its Dec 10 date — both past due, second/third week
+  running.
+- Two token-outage gaps this week: Dec 15–17 (~53h) and Dec 18–19
+  (~37h) — daily loop / growth sweep skipped Dec 16–19, four days
+  of verification lost (resumed Dec 19–20, already reported).
+- No release since v0.2.10 (Dec 14) — nothing new to ship; board
+  idle on founder gates.
+- Directory submissions: 0 completed (WL-30) — proceed/stop question
+  unanswered since Nov 16 (35 days).
+- Article lane exhausted at 10; no new articles this week.
+
+**4. Support.** No channel, no reviews yet (Stage 0). Top complaint:
+none new. The Dec 13 report (#61, trim preview showing 9:16 as
+16:9) is closed: the fix shipped in v0.2.10 and the smoke test now
+asserts the portrait aspect ratio, so the same report cannot recur
+unnoticed.
+
+**5. Next three actions.**
+
+1. Founder — sign in to Play Console as vibeteaichnologies@gmail.com
+   (browser tab left open on the Google sign-in page) so the
+   confirmed production release can be created and sent for review
+   (WL-50(b)). Due Dec 22.
+2. Founder — sandbox Pro buy from the internal-track install on his
+   device (WL-36). Due Dec 22.
+3. Founder — mint the Bitwarden machine-account token so the Sentry
+   check runs (WL-40 token half). Due Dec 22.
+   (WL-30 proceed/stop still unanswered since Nov 16; WL-01 Sentry
+   DSN still open since Nov 19 — carried, not one of the three.)

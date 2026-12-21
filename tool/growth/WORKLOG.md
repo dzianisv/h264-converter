@@ -1,3 +1,23 @@
+## Weekly reflection — Dec 21, 2026 (Week 6, covers Dec 14–20)
+
+- Reflection written to GOAL.md (Week 6): Stage 0, one blocker —
+  Play Console sign-in (WL-50(b), asked Dec 13, due Dec 14, now 7
+  days past due). v0.2.10 shipped Dec 14 (#61 closed, tag smoke
+  49207442110 GREEN 11/11); 0 open issues / 0 open PRs verified this
+  run (Dec 21 09:48 WITA); CI green (latest 50709147230); landing
+  HTTP 200 serving v0.2.10. Token gaps Dec 15–17 (~53h) and Dec 18–19
+  (~37h) skipped the daily loop / sweep Dec 16–19; resumed Dec 19,
+  catch-up verified Dec 20. Competitor: fwit 17K → 18K installs,
+  v2.10.3 Dec 13.
+- Next three actions (from the reflection):
+  1. Founder — sign in to Play Console as vibeteaichnologies@gmail.com
+     so the confirmed production release can be created and sent for
+     review (WL-50(b)). Due Dec 22.
+  2. Founder — sandbox Pro buy from the internal-track install on his
+     device (WL-36). Due Dec 22.
+  3. Founder — mint the Bitwarden machine-account token so the Sentry
+     check runs (WL-40 token half). Due Dec 22.
+
 # ReVid — Work Log (the only task tracker)
 
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
