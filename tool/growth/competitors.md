@@ -376,3 +376,13 @@ per app, from the live Play listings) — the ranking below held:
   sees ads and is asked to pay again — the paywall surprise-charge
   theme again. Next pass: fwit growth + whether its first ratings
   land; leader re-check from Play directly.
+- RE-CHECKED Dec 21, 2026 (daily growth sweep, Play pages crawled
+  Dec 21 01:49 UTC): LEADER `com.inverseai.video_converter` 4.5122★,
+  216,934 ratings — vs Dec 9 Play-side 216,848–216,902, +32–86 in 12
+  days, essentially flat (~3–7/day); no version/updated date exposed
+  in the Play crawl text, so the Jan 5, 2026 build date still rests
+  on AppBrain's stale crawl (~Dec 2). fwit `com.fwit.videoconverter`:
+  Play page exposes no rating/install/update figures in its text —
+  no new fwit numbers from Play; AppBrain Dec 20 crawl (18K installs,
+  4.7K/30d, no ratings) still stands. Next pass: fwit AppBrain
+  re-crawl + first ratings; leader version check if Play exposes it.

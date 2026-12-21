@@ -23,6 +23,32 @@
 Status: `[ ]` open, `[x]` done (with date + reason). Never delete a row.
 Close with a dated reason.
 
+## Daily growth sweep — Dec 21, 2026 (09:48 WITA)
+
+Triage clean: 0 open issues, 0 open PRs, last 10 CI runs success
+(latest 50709147230, 09:40 WORKLOG commit). v0.2.10 tag smoke
+49207442110 SUCCESS (11/11) re-verified this run — still proves the
+shipped code; no app/src/main/ change since the release merge
+cc0eea0. Latest release v0.2.10 (Dec 14 03:48 UTC). Landing HTTP 200
+serving v0.2.10, demo clip 200 video/mp4 135,020 B, llms.txt 200
+(verified this run). Head 78910b6 == origin/main, tree clean at run
+start (Week 6 reflection landed 01:49 UTC, same slot).
+Growth work: competitor re-check from Play directly (pages crawled
+Dec 21 01:49 UTC) — leader `com.inverseai.video_converter` 4.5122★,
+216,934 ratings, +32–86 vs Dec 9 Play-side, essentially flat; no
+version/updated date exposed, Jan 5, 2026 build date still rests on
+AppBrain's stale crawl. fwit Play page exposes no rating/install
+figures — AppBrain Dec 20 crawl (18K installs, 4.7K/30d, no ratings)
+still stands. Recorded in competitors.md (this run). All open rows
+remain founder-gated or deferred (WL-01/09/10/15/30/36/40/42/50);
+WL-50(b) sign-in (asked Dec 13, due Dec 14, now 7 days past due —
+re-stated with a Dec 22 due date in the Week 6 reflection, no
+duplicate ask), WL-36 sandbox buy (past due Dec 15) and WL-40 token
+(past due Dec 10) carried. No chat report (nothing changed that
+needs him; the competitor moves are research notes, not a decision).
+Criterion check: no release criterion moved this run (publish still
+waits on WL-50(b) sign-in); nothing cut as drift.
+
 ## Hourly supervisor — Dec 21, 2026 (09:40 WITA)
 
 - VERDICT — no-op verify. No repo state change since 08:40 except
