@@ -87,7 +87,7 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
 | --- | --- | --- |
 | Downloads | unknown | 100 |
 | Play rating | unknown | 4.5+ |
-| Open GitHub issues | 0 (verified Dec 21, 09:48 WITA: `gh issue list` empty; #61 closed Dec 14 on tag-smoke green) | 0 |
+| Open GitHub issues | 0 (verified Dec 22, 09:48 WITA: `gh issue list` empty; #61 closed Dec 14 on tag-smoke green) | 0 |
 | Sentry repeats | n/a (not installed) | 0 |
 | Store listing conversion | unknown | measure at 100 installs |
 | Activation (first real conversion) | unknown | measure at 100 installs |
