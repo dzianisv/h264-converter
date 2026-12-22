@@ -23,9 +23,9 @@ waits on WL-50(b) sign-in); nothing cut as drift.
 - No-op verify. Supervisor self-settled every hour since the Dec 19
   12:40 resume (62 consecutive, latest 09:40 run 50947056910).
 - Receipts settled this run: 09:40 supervisor (commit 986c93e, runs
-  log + checkpoint header match — verified this run). The Dec 22
-  growth sweep runs in the same 09:48 slot; its receipt settles in
-  the Dec 23 loop.
+  log + checkpoint header match — verified this run) and the Dec 22
+  growth sweep (triage clean, 0/0, CI green — its entry landed in
+  this same pushed commit 42fda45).
 - Live readback this run: head 986c93e == origin/main, tree clean,
   0 open issues, 0 open PRs, last 5 CI success (latest 50947056910),
   latest release v0.2.10 (Dec 14). Landing HTTP 200 serving v0.2.10,
@@ -49,9 +49,8 @@ waits on WL-50(b) sign-in); nothing cut as drift.
   dispatch, no new row, no chat report (routine no-op run).
 - Criterion moved: none (publish still waits on WL-50(b) sign-in;
   zero-open-issues GREEN). Drift cut: none.
-- NEXT (Dec 23 run): routine verify; settle the Dec 22 growth sweep
-  receipt; WL-50(b) sign-in still the only founder-held item on the
-  publish path.
+- NEXT (Dec 23 run): routine verify; WL-50(b) sign-in still the only
+  founder-held item on the publish path.
 
 ## Hourly supervisor — Dec 22, 2026 (09:40 WITA)
 
