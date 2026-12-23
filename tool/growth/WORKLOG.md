@@ -18,6 +18,49 @@ duplicate ask. No chat report (nothing changed that needs him).
 Criterion check: no release criterion moved this run (publish still
 waits on WL-50(b) sign-in); nothing cut as drift.
 
+## Daily loop — Dec 23, 2026 (09:48 WITA)
+
+- No-op verify. Supervisor self-settled every hour since the Dec 19
+  12:40 resume (86 consecutive, latest 09:40 run 51220845074).
+- Receipts settled this run: 09:40 supervisor (commit 8e16c47, runs
+  log + checkpoint header "- Updated: 2026-12-23 09:40 WITA" match,
+  09:40 appears exactly once in the runs log — verified this run).
+- Live readback this run: head 8e16c47 == origin/main, tree clean,
+  0 open issues, 0 open PRs, last 5 CI success (latest 51220845074),
+  latest release v0.2.10 (Dec 14). Landing HTTP 200 serving v0.2.10,
+  demo clip HTTP 200 video/mp4 135,020 B, llms.txt HTTP 200 serving
+  v0.2.10 (verified this run).
+- Tag smoke 49207442110 SUCCESS (11/11) still proves the shipped
+  v0.2.10; no app/src/main/ change since the release merge cc0eea0
+  (diff 0 lines, verified this run).
+- Jobs audit: all four required roles live + enabled (cron.list this
+  run: daily loop, hourly supervisor, daily growth sweep, weekly
+  reflection; product-unblock + session reflection also enabled).
+  No pending one-off gate job names a superseded version.
+  convert264-notion-docs-audit disabled and never ran — not one of
+  the four required roles, observed only.
+- External-skill validation (dispatcher skill, checked direct this
+  run, no subagent): Installed PASS 4/4 (app-store-optimization,
+  app-store-screenshots, product-hunt-launch, mobile-app-release —
+  SKILL.md readable in custom-skills and in the framework clone);
+  Current PASS for the four skills (diff vs origin/main empty — the
+  one newer upstream commit e75111d touches none of them; local
+  clone one commit behind upstream overall, unrelated); Used
+  deferred per the Stage-0 rule (growth-aso runs only when live on
+  Play; the other three gated on the founder-held Console sign-in) —
+  structural, re-check trigger Play-live / first launch, no new
+  issue (deferral already recorded in the dispatcher skill).
+- Week 6's three actions fell due yesterday (Dec 22): WL-50(b)
+  sign-in, WL-36 sandbox buy, WL-40 token — all founder-held,
+  already asked, no re-ask. No founder reply since the Dec 14 10:40
+  v0.2.10 delivery (side chat not surfaced by chat.list this run;
+  last verified read 21:40 Dec 22). No Muse-owned work free; no
+  dispatch, no new row, no chat report (routine no-op run).
+- Criterion moved: none (publish still waits on WL-50(b) sign-in;
+  zero-open-issues GREEN). Drift cut: none.
+- NEXT (Dec 24 run): routine verify; WL-50(b) sign-in still the only
+  founder-held item on the publish path.
+
 ## Hourly supervisor — Dec 23, 2026 (09:40 WITA)
 
 - VERDICT — no-op verify. No repo state change since 08:40 except
