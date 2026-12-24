@@ -1,6 +1,10 @@
 package com.example
 
 import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -12,20 +16,22 @@ import com.example.model.ConversionSettings
 import com.example.model.QueueItem
 import com.example.model.QueueItemStatus
 import com.example.model.VideoInfo
-import com.example.ui.components.ErrorDetailsCard
+import com.example.ui.components.ErrorDetailsDialog
 import com.example.ui.components.QueueItemRow
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
 /**
- * Instrumented tests for the full-error UI (WL-17).
+ * Instrumented tests for the full-error UI (WL-17; v0.3.0: the
+ * error is a dialog).
  *
  * The v0.2.2 failure UI was one truncated red line in the queue
- * row and nothing on the detail screen. These tests pin the fix:
- * the summary line is visible, the full details are hidden until
- * the user asks, "Show details" reveals the complete log, and
- * Copy + Try again are present and work.
+ * row and nothing on the detail screen. These tests pin the
+ * fix: the summary line is visible on the row, the full details
+ * stay hidden until the user asks, "Show details" opens the
+ * error AlertDialog with the complete log, and Copy + Try again
+ * are present and work.
  */
 class ErrorDetailsTest {
 
@@ -57,15 +63,26 @@ class ErrorDetailsTest {
     )
 
     @Test
-    fun errorCardShowsFullDetailsAndActions() {
+    fun errorDialogShowsFullDetailsAndActions() {
         var retried = false
+        var dismissed = false
         composeRule.setContent {
-            ErrorDetailsCard(
-                summary = summary,
-                details = details,
-                onRetry = { retried = true },
-                testTagPrefix = "test_error",
-            )
+            var open by remember { mutableStateOf(true) }
+            if (open) {
+                ErrorDetailsDialog(
+                    summary = summary,
+                    details = details,
+                    onRetry = {
+                        retried = true
+                        open = false
+                    },
+                    onDismiss = {
+                        dismissed = true
+                        open = false
+                    },
+                    testTagPrefix = "test_error",
+                )
+            }
         }
         composeRule.onNodeWithText(summary).assertIsDisplayed()
         composeRule.onNodeWithText("moov atom not found", substring = true)
@@ -75,10 +92,37 @@ class ErrorDetailsTest {
         composeRule.onNodeWithTag("test_error_copy_button").assertIsDisplayed()
         composeRule.onNodeWithTag("test_error_retry_button").performClick()
         assertTrue(retried)
+        assertTrue(!dismissed)
     }
 
     @Test
-    fun failedRowExpandsToFullError() {
+    fun errorDialogDismissClosesWithoutRetry() {
+        var retried = false
+        var dismissed = false
+        composeRule.setContent {
+            var open by remember { mutableStateOf(true) }
+            if (open) {
+                ErrorDetailsDialog(
+                    summary = summary,
+                    details = details,
+                    onRetry = { retried = true },
+                    onDismiss = {
+                        dismissed = true
+                        open = false
+                    },
+                    testTagPrefix = "test_error",
+                )
+            }
+        }
+        composeRule.onNodeWithTag("test_error_dismiss_button").performClick()
+        assertTrue(dismissed)
+        assertTrue(!retried)
+        composeRule.onAllNodesWithText("moov atom not found", substring = true)
+            .assertCountEquals(0)
+    }
+
+    @Test
+    fun failedRowOpensErrorDialog() {
         var retried = false
         composeRule.setContent {
             QueueItemRow(
@@ -88,25 +132,24 @@ class ErrorDetailsTest {
                 onOpenResult = {},
                 onShareResult = {},
                 onRetry = { retried = true },
+                onCancel = {},
             )
         }
         // The summary line is visible; the full log is not — yet.
         composeRule.onNodeWithText("Failed: $summary").assertIsDisplayed()
         composeRule.onAllNodesWithText("moov atom not found", substring = true)
             .assertCountEquals(0)
-        // "Show details" reveals the complete error.
+        // "Show details" opens the error dialog with the full log.
         composeRule.onNodeWithTag("error_details_button_err1").performClick()
         composeRule.onNodeWithText("moov atom not found", substring = true)
             .assertIsDisplayed()
         composeRule.onNodeWithText("ffmpeg exited with code 1", substring = true)
             .assertIsDisplayed()
-        // Copy confirms, Try again fires.
+        // Copy confirms, Try again fires and closes the dialog.
         composeRule.onNodeWithTag("error_err1_copy_button").performClick()
         composeRule.onNodeWithText("Copied").assertIsDisplayed()
         composeRule.onNodeWithTag("error_err1_retry_button").performClick()
         assertTrue(retried)
-        // Hiding collapses it again.
-        composeRule.onNodeWithTag("error_details_button_err1").performClick()
         composeRule.onAllNodesWithText("moov atom not found", substring = true)
             .assertCountEquals(0)
     }

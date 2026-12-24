@@ -4,17 +4,19 @@ import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ClearAll
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
@@ -31,15 +33,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.model.ConversionSettings
 import com.example.model.QueueItemStatus
 import com.example.ui.components.ConversionHistoryCard
-import com.example.ui.components.ConversionSettingsCard
-import com.example.ui.components.ConversionStatusBar
 import com.example.ui.components.QueueItemRow
 import com.example.ui.components.VideoPickerCard
 import com.example.util.ProProduct
@@ -47,15 +53,18 @@ import com.example.util.ReviewPrompt
 import com.example.viewmodel.ConverterViewModel
 
 /**
- * First screen: the conversion queue.
+ * First screen: the conversion queue (v0.3.0, the v0.3/v0.4
+ * design).
  *
- * TopAppBar: title only, with Play / Pause / Stop / Clear in the
- * top-right. The conversion settings sit in the center (one
- * joined card of dropdowns). The queue fills the middle — each
- * entry shows its thumbnail + length + target, with its own
- * progress while converting. The plus button is on the LEFT:
- * a FloatingActionButton at the bottom-start. Recent conversions
- * (history) sit below the queue.
+ * TopAppBar: title + overflow (⋮) ONLY — Pause / Stop / Clear
+ * queue and the Pro/rate entries live in the overflow menu,
+ * shown only when relevant. The settings are ONE summary row
+ * ("OUTPUT — MP4 · H.264 · Medium · 5 Mbps" + Change, which
+ * opens the Settings screen). One primary "Convert" Button
+ * starts the queue. Conversion progress lives only on the
+ * converting queue row — there is no separate status card.
+ * Recent conversions (history) sit below the queue. The plus
+ * FloatingActionButton is at the bottom-start.
  *
  * Stock Material 3 only — default shapes, theme colors, type
  * scale. No chips anywhere.
@@ -65,6 +74,7 @@ import com.example.viewmodel.ConverterViewModel
 fun QueueScreen(
     viewModel: ConverterViewModel,
     onOpenDetail: (String) -> Unit,
+    onOpenSettings: () -> Unit,
     onPickVideo: () -> Unit,
     onPickFolder: () -> Unit,
     modifier: Modifier = Modifier
@@ -82,6 +92,7 @@ fun QueueScreen(
     val purchaseFailed by viewModel.purchaseFailed.collectAsStateWithLifecycle()
 
     var showProDialog by remember { mutableStateOf(false) }
+    var overflowOpen by remember { mutableStateOf(false) }
     // A completed purchase closes the upsell.
     LaunchedEffect(isPro) {
         if (isPro) showProDialog = false
@@ -92,7 +103,6 @@ fun QueueScreen(
             it.status is QueueItemStatus.Paused ||
             it.status is QueueItemStatus.Error
     }
-    val convertingItem = queue.firstOrNull { it.status is QueueItemStatus.Converting }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -101,43 +111,86 @@ fun QueueScreen(
                 title = { Text(text = "ReVid") },
                 actions = {
                     IconButton(
-                        enabled = canStart,
-                        onClick = { viewModel.startQueue() },
-                        modifier = Modifier.testTag("play_queue_button")
+                        onClick = { overflowOpen = true },
+                        modifier = Modifier.testTag("queue_overflow_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "Start converting queue"
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "More options"
                         )
                     }
-                    IconButton(
-                        enabled = isConverting,
-                        onClick = { viewModel.pauseQueue() },
-                        modifier = Modifier.testTag("pause_queue_button")
+                    DropdownMenu(
+                        expanded = overflowOpen,
+                        onDismissRequest = { overflowOpen = false }
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Pause,
-                            contentDescription = "Pause conversion"
+                        if (isConverting) {
+                            DropdownMenuItem(
+                                text = { Text("Pause queue") },
+                                onClick = {
+                                    overflowOpen = false
+                                    viewModel.pauseQueue()
+                                },
+                                modifier = Modifier.testTag("pause_queue_button")
+                            )
+                        }
+                        if (isConverting || isPaused) {
+                            DropdownMenuItem(
+                                text = { Text("Stop") },
+                                onClick = {
+                                    overflowOpen = false
+                                    viewModel.stopQueue()
+                                },
+                                modifier = Modifier.testTag("stop_queue_button")
+                            )
+                        }
+                        if (queue.isNotEmpty()) {
+                            DropdownMenuItem(
+                                text = { Text("Clear queue") },
+                                onClick = {
+                                    overflowOpen = false
+                                    viewModel.clearQueue()
+                                },
+                                modifier = Modifier.testTag("clear_queue_button")
+                            )
+                        }
+                        // Pro (v0.2.6, WL-14): whole-folder batch.
+                        // Free users tapping it see the upsell;
+                        // Pro users get the folder picker.
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = if (isPro) "Add a whole folder"
+                                    else "Add a whole folder (Pro)"
+                                )
+                            },
+                            onClick = {
+                                overflowOpen = false
+                                if (isPro) onPickFolder()
+                                else showProDialog = true
+                            },
+                            modifier = Modifier.testTag("add_folder_button")
                         )
-                    }
-                    IconButton(
-                        enabled = isConverting || isPaused,
-                        onClick = { viewModel.stopQueue() },
-                        modifier = Modifier.testTag("stop_queue_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Stop,
-                            contentDescription = "Stop conversion"
-                        )
-                    }
-                    IconButton(
-                        enabled = queue.isNotEmpty(),
-                        onClick = { viewModel.clearQueue() },
-                        modifier = Modifier.testTag("clear_queue_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ClearAll,
-                            contentDescription = "Clear queue"
+                        // Pro entry point (v0.2.6, WL-14): hidden
+                        // once Pro is unlocked.
+                        if (!isPro) {
+                            DropdownMenuItem(
+                                text = { Text("Get ReVid Pro") },
+                                onClick = {
+                                    overflowOpen = false
+                                    showProDialog = true
+                                },
+                                modifier = Modifier.testTag("get_pro_button")
+                            )
+                        }
+                        // Play Store feedback (v0.2.1): a plain
+                        // link to the listing.
+                        DropdownMenuItem(
+                            text = { Text("Rate ReVid") },
+                            onClick = {
+                                overflowOpen = false
+                                ReviewPrompt.openStoreListing(context)
+                            },
+                            modifier = Modifier.testTag("rate_app_button")
                         )
                     }
                 }
@@ -163,21 +216,24 @@ fun QueueScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Conversion settings, center of the screen.
-            ConversionSettingsCard(
+            // The settings, as ONE summary row: the full choices
+            // live on the Settings screen ("Change").
+            OutputSummaryRow(
                 settings = globalSettings,
-                onSettingsChange = { viewModel.setGlobalSettings(it) }
+                onChangeClick = onOpenSettings
             )
 
-            // The converting card: the current file's progress.
-            val converting = convertingItem
-            if (converting != null && converting.status is QueueItemStatus.Converting) {
-                val progress = (converting.status as QueueItemStatus.Converting).progress
-                ConversionStatusBar(
-                    progress = progress,
-                    onCancelClick = { viewModel.stopQueue() },
-                    title = "Converting ${converting.video.name} → ${converting.settings.targetSummary}"
-                )
+            // The one primary action: start the queue.
+            if (canStart) {
+                Button(
+                    onClick = { viewModel.startQueue() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("play_queue_button")
+                        .semantics { contentDescription = "Start converting queue" }
+                ) {
+                    Text("Convert")
+                }
             }
 
             // Queue + history, scrolling.
@@ -215,7 +271,8 @@ fun QueueScreen(
                             onRetry = { id ->
                                 viewModel.requeueItem(id)
                                 viewModel.startQueue(fromId = id)
-                            }
+                            },
+                            onCancel = { viewModel.stopQueue() }
                         )
                     }
                 }
@@ -241,50 +298,6 @@ fun QueueScreen(
                         onDeleteItem = { viewModel.deleteHistoryItem(it) },
                         onClearAll = { viewModel.clearAllHistory() }
                     )
-                }
-
-                // Pro (v0.2.6, WL-14): whole-folder batch. Free users
-                // tapping it see the upsell; Pro users get the
-                // folder picker.
-                item {
-                    TextButton(
-                        onClick = {
-                            if (isPro) onPickFolder()
-                            else showProDialog = true
-                        },
-                        modifier = Modifier.testTag("add_folder_button")
-                    ) {
-                        Text(
-                            text = if (isPro) "Add a whole folder"
-                            else "Add a whole folder (Pro)"
-                        )
-                    }
-                }
-
-                // Pro entry point (v0.2.6, WL-14): hidden once Pro
-                // is unlocked.
-                if (!isPro) {
-                    item {
-                        TextButton(
-                            onClick = { showProDialog = true },
-                            modifier = Modifier.testTag("get_pro_button")
-                        ) {
-                            Text(text = "Get ReVid Pro")
-                        }
-                    }
-                }
-
-                // Play Store feedback (v0.2.1): a plain link to the
-                // listing. The automatic prompt fires once, after the
-                // 3rd conversion; this is here for anyone who wants
-                // to rate sooner.
-                item {
-                    TextButton(
-                        onClick = { ReviewPrompt.openStoreListing(context) },
-                        modifier = Modifier.testTag("rate_app_button")
-                    ) {
-                        Text(text = "Rate ReVid on Google Play")
-                    }
                 }
             }
 
@@ -358,6 +371,46 @@ fun QueueScreen(
                 },
                 modifier = Modifier.testTag("pro_dialog")
             )
+        }
+    }
+}
+
+/**
+ * The one-row settings summary on Home: small-caps "OUTPUT"
+ * label, the settings in one line ("MP4 · H.264 · Medium ·
+ * 5 Mbps", monospace), and the "Change" TextButton that opens
+ * the Settings screen.
+ */
+@Composable
+private fun OutputSummaryRow(
+    settings: ConversionSettings,
+    onChangeClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "OUTPUT",
+                style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = settingsSummaryText(settings),
+                style = MaterialTheme.typography.bodyMedium,
+                fontFamily = FontFamily.Monospace,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("settings_summary_text")
+            )
+        }
+        TextButton(
+            onClick = onChangeClick,
+            modifier = Modifier.testTag("settings_change_button")
+        ) {
+            Text("Change")
         }
     }
 }

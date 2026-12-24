@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,15 +35,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.QueueItemStatus
-import com.example.ui.components.ConversionSettingsCard
-import com.example.ui.components.ErrorDetailsCard
+import com.example.ui.components.ErrorDetailsDialog
 import com.example.ui.components.ExactTimeEditDialog
 import com.example.ui.components.TrimVideoPreview
 import com.example.util.FormatUtils
@@ -52,9 +56,11 @@ import java.io.File
  * Second screen: one file's trim + conversion properties.
  * A real navigation destination, NOT a dialog — and it must fit
  * on ONE Pixel-size screen without scrolling, so everything is
- * compact: a capped preview, one-line durations, one slider,
- * one row of start/end times with inline step buttons, the
- * settings in a two-column grid, one action button.
+ * compact: a capped preview on a black "program monitor" area,
+ * Premiere timecode readouts (IN / OUT / DUR, monospace), one
+ * slider, one row of start/end times with inline step buttons,
+ * the per-file settings as a one-row summary + Change (the full
+ * choices live on the Settings screen), one action button.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,12 +68,14 @@ fun DetailScreen(
     itemId: String,
     viewModel: ConverterViewModel,
     onBack: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val queue by viewModel.queue.collectAsStateWithLifecycle()
     val item = queue.firstOrNull { it.id == itemId }
     var showExactTimeDialog by remember { mutableStateOf(false) }
+    var showErrorDialog by remember { mutableStateOf(false) }
 
     // The item can disappear (deleted from the queue) — go back
     // instead of showing a dead screen.
@@ -128,7 +136,8 @@ fun DetailScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            // Preview: the real frame at the trim position. The
+            // Preview: the real frame at the trim position, on
+            // a black program-monitor area (v0.3.0 design). The
             // frame is sized to the video's true aspect ratio
             // within both caps (available width and 140dp height)
             // and centered — a portrait clip shows as a tall
@@ -136,13 +145,52 @@ fun DetailScreen(
             // The height cap is what keeps the screen from
             // scrolling: a portrait video's aspect ratio would
             // otherwise make the frame ~675dp tall.
-            TrimVideoPreview(
-                sourceUri = video.uri,
-                videoWidth = video.width,
-                videoHeight = video.height,
-                trimRange = trimRange,
-                maxPreviewHeight = 140.dp
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Black)
+                    .padding(vertical = 8.dp)
+            ) {
+                TrimVideoPreview(
+                    sourceUri = video.uri,
+                    videoWidth = video.width,
+                    videoHeight = video.height,
+                    trimRange = trimRange,
+                    maxPreviewHeight = 140.dp,
+                    onMarkIn = { positionMs ->
+                        viewModel.setTrimStartMs(item.id, positionMs)
+                    },
+                    onMarkOut = { positionMs ->
+                        viewModel.setTrimEndMs(item.id, positionMs)
+                    }
+                )
+            }
+
+            // Premiere timecode readouts: IN / OUT / DUR at
+            // 30 fps, monospace (v0.3.0 design).
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "IN ${FormatUtils.formatTimecode(startMs)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.testTag("detail_timecode_in_text")
+                )
+                Text(
+                    text = "OUT ${FormatUtils.formatTimecode(endMs)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.testTag("detail_timecode_out_text")
+                )
+                Text(
+                    text = "DUR ${FormatUtils.formatTimecode(trimmedDurationMs)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.testTag("detail_timecode_dur_text")
+                )
+            }
 
             // Durations, one line.
             Text(
@@ -185,12 +233,35 @@ fun DetailScreen(
             }
 
             // Per-file settings (default = the main screen's
-            // choices; editing here marks the file customized).
-            ConversionSettingsCard(
-                settings = item.settings,
-                onSettingsChange = { viewModel.updateItemSettings(item.id, it) },
-                compact = true
-            )
+            // choices; editing marks the file customized) — one
+            // summary row + Change, same as Home; the full
+            // choices live on the Settings screen.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "OUTPUT",
+                        style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = settingsSummaryText(item.settings),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = FontFamily.Monospace,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("detail_settings_summary_text")
+                    )
+                }
+                TextButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier.testTag("detail_settings_change_button")
+                ) {
+                    Text("Change")
+                }
+            }
 
             // Action: convert this file, watch its progress, or
             // open/share the finished result.
@@ -210,6 +281,7 @@ fun DetailScreen(
                             Text(
                                 text = "Converting… ${status.progress.percent}%",
                                 style = MaterialTheme.typography.bodyMedium,
+                                fontFamily = FontFamily.Monospace,
                                 modifier = Modifier.testTag("detail_progress_text")
                             )
                         } else {
@@ -275,19 +347,41 @@ fun DetailScreen(
                 }
                 // WL-17: a failed item used to fall through to the
                 // generic "Convert" button with no error shown at
-                // all. The full error lives here now, same card as
-                // the queue row: summary, full details, copy, retry.
+                // all. The full error lives here now: summary line
+                // + "Show details", which opens the error dialog
+                // (v0.3.0: the error is a dialog, same as the
+                // queue row).
                 is QueueItemStatus.Error -> {
-                    ErrorDetailsCard(
-                        summary = status.summary,
-                        details = status.details,
-                        onRetry = {
-                            viewModel.requeueItem(item.id)
-                            viewModel.startQueue(fromId = item.id)
-                        },
-                        testTagPrefix = "detail_error",
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "Failed: ${status.summary}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("detail_error_summary")
+                        )
+                        TextButton(
+                            onClick = { showErrorDialog = true },
+                            modifier = Modifier.testTag("detail_error_details_button")
+                        ) {
+                            Text("Show details")
+                        }
+                    }
+                    if (showErrorDialog) {
+                        ErrorDetailsDialog(
+                            summary = status.summary,
+                            details = status.details,
+                            onRetry = {
+                                showErrorDialog = false
+                                viewModel.requeueItem(item.id)
+                                viewModel.startQueue(fromId = item.id)
+                            },
+                            onDismiss = { showErrorDialog = false },
+                            testTagPrefix = "detail_error"
+                        )
+                    }
                 }
                 else -> {
                     Button(
@@ -333,6 +427,7 @@ private fun CompactTrimTime(
         Text(
             text = FormatUtils.formatDurationWithMillis(timeMs),
             style = MaterialTheme.typography.titleMedium,
+            fontFamily = FontFamily.Monospace,
             modifier = Modifier
                 .clickable { onTapToEdit() }
                 .testTag("${testTagPrefix}_text")

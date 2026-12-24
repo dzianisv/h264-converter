@@ -34,6 +34,24 @@ object FormatUtils {
         }
     }
 
+    /**
+     * Premiere-style timecode HH:MM:SS:FF at [fps] frames per
+     * second (30 by default) — the trim readouts on the detail
+     * screen (v0.3.0). Frames are the sub-second remainder scaled
+     * to the frame rate, never a decimal fraction.
+     */
+    fun formatTimecode(ms: Long, fps: Int = 30): String {
+        if (ms <= 0L) return "00:00:00:00"
+        val totalSeconds = ms / 1000
+        val frames = ((ms % 1000) * fps / 1000).toInt()
+        val seconds = totalSeconds % 60
+        val minutes = (totalSeconds / 60) % 60
+        val hours = totalSeconds / 3600
+        return String.format(
+            Locale.US, "%02d:%02d:%02d:%02d", hours, minutes, seconds, frames
+        )
+    }
+
     fun formatFileSize(bytes: Long): String {
         if (bytes <= 0) return "0 B"
         val kb = bytes / 1024.0

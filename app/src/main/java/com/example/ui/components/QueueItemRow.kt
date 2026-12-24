@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.model.ConversionResult
@@ -46,6 +47,15 @@ import com.example.util.FormatUtils
  * own percent + determinate bar, Done gets Open + Share.
  * Tapping the row opens the detail screen (or opens the finished
  * video when Done).
+ *
+ * v0.3.0 (Premiere UI): this row is the ONLY place conversion
+ * progress lives — the separate status card is gone. The
+ * converting block carries the "conversion_status_card" tag the
+ * old card owned, plus elapsed time and a Cancel button.
+ * A failed row's "Show details" opens the error as an
+ * AlertDialog (ErrorDetailsDialog), not an inline expansion.
+ * Numeric readouts (duration · size, percent, times) are
+ * monospace, per the design's mono-number rule.
  */
 @Composable
 fun QueueItemRow(
@@ -55,11 +65,12 @@ fun QueueItemRow(
     onOpenResult: (ConversionResult) -> Unit,
     onShareResult: (ConversionResult) -> Unit,
     onRetry: (String) -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val video = item.video
     val status = item.status
-    // Expanded error details are per-row state, reset when the
+    // Error dialog visibility is per-row state, reset when the
     // item's status changes (WL-17: a failed row must show the
     // full error, not one truncated red line).
     var detailsOpen by remember(status) { mutableStateOf(false) }
@@ -101,6 +112,7 @@ fun QueueItemRow(
                     Text(
                         text = "${FormatUtils.formatDuration(video.durationMs)} · " +
                             FormatUtils.formatFileSize(video.sizeBytes),
+                        fontFamily = FontFamily.Monospace,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -153,7 +165,9 @@ fun QueueItemRow(
                                     "…"
                                 },
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary
+                                fontFamily = FontFamily.Monospace,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.testTag("conversion_percent_text")
                             )
                         }
                         else -> {
@@ -169,39 +183,82 @@ fun QueueItemRow(
             }
         )
         if (status is QueueItemStatus.Converting) {
-            if (status.progress.progressAvailable) {
-                LinearProgressIndicator(
-                    progress = { (status.progress.percent / 100f).coerceIn(0f, 1f) },
+            // The converting block IS the conversion status
+            // surface now (the separate status card was deleted
+            // in v0.3.0) — it keeps the old card's
+            // "conversion_status_card" tag.
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("conversion_status_card")
+            ) {
+                if (status.progress.progressAvailable) {
+                    LinearProgressIndicator(
+                        progress = { (status.progress.percent / 100f).coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .testTag("queue_item_progress_${item.id}")
+                    )
+                } else {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .testTag("queue_item_progress_indeterminate_${item.id}")
+                    )
+                }
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .testTag("queue_item_progress_${item.id}")
-                )
-            } else {
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .testTag("queue_item_progress_indeterminate_${item.id}")
-                )
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${FormatUtils.formatDuration(status.progress.currentTrimProgressMs)} / " +
+                            FormatUtils.formatDuration(status.progress.totalTrimDurationMs),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("conversion_time_progress_text")
+                    )
+                    Text(
+                        text = " · ${FormatUtils.formatDuration(status.progress.elapsedSeconds * 1000L)} elapsed",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("conversion_elapsed_time_text")
+                    )
+                    TextButton(
+                        onClick = onCancel,
+                        modifier = Modifier.testTag("cancel_conversion_button")
+                    ) {
+                        Text("Cancel")
+                    }
+                }
             }
         }
         if (status is QueueItemStatus.Error) {
             TextButton(
-                onClick = { detailsOpen = !detailsOpen },
+                onClick = { detailsOpen = true },
                 modifier = Modifier
                     .padding(horizontal = 8.dp)
                     .testTag("error_details_button_${item.id}")
             ) {
-                Text(if (detailsOpen) "Hide details" else "Show details")
+                Text("Show details")
             }
             if (detailsOpen) {
-                ErrorDetailsCard(
+                ErrorDetailsDialog(
                     summary = status.summary,
                     details = status.details,
-                    onRetry = { onRetry(item.id) },
-                    testTagPrefix = "error_${item.id}",
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    onRetry = {
+                        detailsOpen = false
+                        onRetry(item.id)
+                    },
+                    onDismiss = { detailsOpen = false },
+                    testTagPrefix = "error_${item.id}"
                 )
             }
         }

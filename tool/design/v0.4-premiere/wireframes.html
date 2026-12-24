@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReVid v0.4 — Premiere-style wireframes</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+  body { background:#ececec; color:#222; margin:24px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:#555; font-size:13px; margin-bottom:20px; max-width:980px; line-height:1.45; }
+  .row { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+  .frame-wrap { width:300px; }
+  .caption { font-size:13px; font-weight:bold; margin:0 0 6px; }
+  .note { font-size:11px; color:#555; margin-top:6px; line-height:1.4; }
+  .mono { font-family:"Roboto Mono", Consolas, monospace; }
+  .tc { font-family:"Roboto Mono", Consolas, monospace; color:#ebebeb; }
+
+  /* ===== Premiere theme tokens =====
+     bg #1a1a1a · panel #232323 · header #2a2a2a · border #3a3a3a
+     accent near-white #f2f2f2 · text #d6d6d6 · secondary #9a9a9a
+     error text (M3 dark) #ffb4ab — text only, never a fill */
+  .phone { width:300px; height:600px; border:2px solid #4a4a4a; border-radius:24px; background:#1a1a1a; color:#d6d6d6; overflow:hidden; position:relative; }
+  .statusbar { height:22px; background:#232323; font-size:10px; color:#9a9a9a; padding:4px 12px; display:flex; justify-content:space-between; border-bottom:1px solid #101010; }
+  .topbar { height:48px; background:#2a2a2a; border-bottom:1px solid #3a3a3a; display:flex; align-items:center; padding:0 14px; font-size:16px; font-weight:bold; color:#e8e8e8; }
+  .topbar .spacer { flex:1; }
+  .overflow { font-size:20px; color:#9a9a9a; padding:0 4px; }
+  .back { font-size:18px; color:#9a9a9a; margin-right:10px; }
+  .body { padding:12px 14px; }
+  .caps { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#8a8a8a; font-weight:bold; }
+
+  .empty-zone { border:1.5px dashed #4a4a4a; border-radius:10px; margin:70px 8px 14px; padding:38px 10px 30px; text-align:center; background:#1e1e1e; }
+  .empty-icon { width:64px; height:64px; border-radius:50%; border:2px solid #f2f2f2; margin:0 auto 14px; text-align:center; line-height:60px; font-size:30px; color:#ebebeb; }
+  .empty-title { text-align:center; font-size:16px; color:#e8e8e8; }
+  .btn { display:block; text-align:center; background:#f2f2f2; color:#fff; border-radius:8px; padding:11px; font-size:14px; font-weight:bold; margin:10px 0; }
+  .btn-outline { background:transparent; color:#ebebeb; border:1px solid #f2f2f2; }
+  .textbtn { text-align:center; color:#ebebeb; font-size:13px; padding:8px; }
+
+  .summary { border:1px solid #3a3a3a; border-radius:8px; padding:10px 12px; display:flex; align-items:center; margin:10px 0; background:#232323; }
+  .summary .txt { flex:1; }
+  .summary .val { font-size:13px; font-weight:bold; color:#e8e8e8; margin-top:3px; }
+  .change { font-size:12px; color:#ebebeb; border:1px solid #f2f2f2; border-radius:6px; padding:5px 12px; }
+
+  /* Media-Encoder-style queue row: thumb | name + source + output | STATUS */
+  .qrow { display:flex; gap:10px; border-bottom:1px solid #2e2e2e; padding:10px 2px; align-items:flex-start; background:#1a1a1a; }
+  .thumb { width:52px; height:52px; background:#000; border:1px solid #3a3a3a; border-radius:4px; flex:none; text-align:center; line-height:52px; color:#ebebeb; font-size:16px; }
+  .li-main { flex:1; min-width:0; }
+  .li-name { font-size:12.5px; font-weight:bold; color:#e8e8e8; white-space:nowrap; overflow:hidden; }
+  .li-sub { font-size:11px; color:#9a9a9a; margin-top:2px; }
+  .li-out { font-size:11px; color:#7fb3f7; margin-top:2px; }
+  .li-sub.err { color:#ffb4ab; }
+  .status { font-size:9.5px; letter-spacing:1.5px; font-weight:bold; color:#9a9a9a; text-align:right; padding-top:3px; }
+  .status.enc { color:#ebebeb; } .status.done { color:#6ebe82; } .status.fail { color:#ffb4ab; }
+  .iconbtn { font-size:14px; color:#9a9a9a; padding:2px 4px; }
+  .bar { height:5px; background:#3d3d3d; border-radius:2px; margin:8px 0 4px; }
+  .bar > div { height:5px; background:#f2f2f2; border-radius:2px; }
+  .prog-row { display:flex; justify-content:space-between; font-size:11px; color:#9a9a9a; }
+  .prog-row .pct { color:#ebebeb; font-weight:bold; }
+  .cancel { font-size:11px; color:#ebebeb; border:1px solid #4a4a4a; border-radius:6px; padding:3px 10px; }
+  .section { margin:18px 0 6px; }
+
+  .seg { display:flex; border:1px solid #4a4a4a; border-radius:8px; overflow:hidden; margin:6px 0 12px; }
+  .seg div { flex:1; text-align:center; padding:8px 2px; font-size:12px; border-right:1px solid #4a4a4a; background:#232323; color:#9a9a9a; }
+  .seg div:last-child { border-right:none; }
+  .seg .on { background:#f2f2f2; color:#fff; font-weight:bold; }
+  .field-label { margin-top:10px; }
+  .dropdown { border:1px solid #4a4a4a; border-radius:6px; padding:9px 10px; font-size:13px; display:flex; justify-content:space-between; background:#232323; color:#e8e8e8; margin-top:3px; }
+  .slider-row { display:flex; align-items:center; gap:10px; margin-top:4px; }
+  .slider { flex:1; height:4px; background:#3d3d3d; border-radius:2px; position:relative; }
+  .slider > div { height:4px; background:#f2f2f2; border-radius:2px; }
+  .knob { position:absolute; top:-5px; width:14px; height:14px; border-radius:50%; background:#ebebeb; border:2px solid #1a1a1a; }
+  .readout { font-family:"Roboto Mono", Consolas, monospace; font-size:12px; color:#e8e8e8; background:#101010; border:1px solid #3a3a3a; border-radius:4px; padding:4px 8px; min-width:86px; text-align:right; }
+  .advanced { border:1px solid #3a3a3a; border-radius:8px; padding:10px 12px; margin-top:16px; background:#232323; font-size:13px; display:flex; justify-content:space-between; color:#e8e8e8; }
+  .fab { position:absolute; right:16px; bottom:16px; width:52px; height:52px; border-radius:14px; background:#f2f2f2; color:#fff; text-align:center; line-height:52px; font-size:26px; }
+
+  .errbox { background:#232323; border:1px solid #3a3a3a; border-radius:8px; padding:10px; font-size:12px; margin:6px 0 0 62px; color:#d6d6d6; }
+  .errbox .errsum { color:#ffb4ab; font-weight:bold; }
+  .errbox .log { font-family:"Roboto Mono", Consolas, monospace; font-size:10.5px; color:#b0b0b0; }
+  .errbox .retry { display:inline-block; margin-top:8px; color:#ebebeb; font-size:12px; margin-right:16px; }
+  .errdialog { background:#232323; border:1px solid #4a4a4a; border-radius:16px; padding:14px; font-size:12px; margin:14px 10px 0; color:#d6d6d6; box-shadow:0 8px 24px rgba(0,0,0,.6); }
+  .errdialog .errsum { color:#ffb4ab; font-weight:bold; font-size:13px; }
+  .errdialog .log { font-family:"Roboto Mono", Consolas, monospace; font-size:10.5px; color:#b0b0b0; margin-top:6px; }
+  .errdialog .actions { text-align:right; margin-top:10px; }
+  .errdialog .actions span { color:#ebebeb; font-size:12px; margin-left:16px; }
+
+  .notif { background:#1f1f1f; border:1px solid #3a3a3a; border-radius:16px; padding:10px 12px; font-size:12px; margin-top:10px; color:#d6d6d6; }
+  .notif .nbar { height:5px; background:#3d3d3d; border-radius:2px; margin-top:8px; }
+  .notif .nbar > div { height:5px; background:#f2f2f2; border-radius:2px; }
+
+  /* Detail concept: program monitor + timeline */
+  .wide-wrap { width:940px; max-width:100%; }
+  .monitor-panel { border:2px solid #4a4a4a; border-radius:12px; background:#1a1a1a; color:#d6d6d6; padding:14px; display:flex; gap:16px; }
+  .monitor { width:400px; flex:none; }
+  .screen { background:#000; border:1px solid #3a3a3a; border-radius:4px; height:225px; position:relative; }
+  .screen .play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:52px; height:52px; border-radius:50%; background:rgba(38,128,235,.85); color:#fff; text-align:center; line-height:52px; font-size:20px; }
+  .screen .tc-in { position:absolute; left:8px; bottom:6px; font-size:13px; }
+  .screen .tc-dur { position:absolute; right:8px; bottom:6px; font-size:13px; color:#9a9a9a; }
+  .transport { display:flex; align-items:center; gap:8px; margin-top:10px; }
+  .tbtn { border:1px solid #4a4a4a; background:#232323; color:#e8e8e8; border-radius:6px; padding:6px 12px; font-size:13px; }
+  .tbtn.blue { border-color:#f2f2f2; color:#ebebeb; }
+  .timeline-box { flex:1; }
+  .ruler { margin-top:8px; background:#232323; border:1px solid #3a3a3a; border-radius:4px; padding:8px 10px 12px; }
+  .ticks { display:flex; justify-content:space-between; font-size:9.5px; color:#8a8a8a; }
+  .track { height:26px; background:#101010; border-radius:3px; margin-top:5px; position:relative; }
+  .track .range { position:absolute; top:0; bottom:0; background:#1d3f66; border-left:3px solid #ebebeb; border-right:3px solid #ebebeb; }
+  .track .head { position:absolute; top:-4px; bottom:-4px; width:2px; background:#ebebeb; }
+</style>
+</head>
+<body>
+<h1>ReVid — v0.4 Premiere-style wireframes</h1>
+<div class="sub">Same simplified structure as v0.3 (frames a–f + Detail concept g) — new skin only. Premiere Pro control language expressed with stock Material 3: dark colorScheme (charcoal panels), near-white primary, small shape tokens, monospace style for timecode/numbers. Components unchanged: TopAppBar, ListItem, LinearProgressIndicator, Button, SegmentedButton, Slider, RangeSlider, ExposedDropdownMenuBox, FAB. No custom-drawn widgets.</div>
+
+<div class="row">
+
+  <!-- (a) Empty -->
+  <div class="frame-wrap">
+    <p class="caption">(a) Home — empty state</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="topbar">ReVid<span class="spacer"></span><span class="overflow">⋮</span></div>
+      <div class="body">
+        <div class="empty-zone">
+          <div class="empty-icon">+</div>
+          <div class="empty-title">Select Video to Convert</div>
+          <div class="textbtn">Try sample clip</div>
+        </div>
+        <div class="caps" style="text-align:center">Drop-zone panel · dashed = panel border token</div>
+      </div>
+    </div>
+    <p class="note">Overflow (⋮) menu unchanged from v0.3: History · Add a whole folder (Pro) · Get ReVid Pro · Rate on Google Play · Clear queue (when non-empty). No settings card, no queue controls on an empty screen.</p>
+  </div>
+
+  <!-- (b) File added -->
+  <div class="frame-wrap">
+    <p class="caption">(b) Home — file added, ready</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="topbar">ReVid<span class="spacer"></span><span class="overflow">⋮</span></div>
+      <div class="body">
+        <div class="summary">
+          <div class="txt"><div class="caps">Output</div><div class="val mono">MP4 · H.264 · Medium · 5 Mbps</div></div>
+          <div class="change">Change</div>
+        </div>
+        <div class="caps section" style="margin-top:4px">Queue</div>
+        <div class="qrow">
+          <div class="thumb">▶</div>
+          <div class="li-main">
+            <div class="li-name">VID_20261223_205613_786.mp4</div>
+            <div class="li-sub mono">00:25 · 161.4 MB · MP4 · HEVC · AAC</div>
+            <div class="li-out mono">→ MP4 · H.264 · AAC · 5 Mbps</div>
+            <div class="li-sub">Tap row → Detail: monitor, trim, per-file settings</div>
+          </div>
+          <div class="status">Ready</div>
+          <div class="iconbtn">🗑</div>
+        </div>
+        <div class="btn">Convert</div>
+        <div class="caps section">Recent</div>
+        <div class="qrow">
+          <div class="thumb">▶</div>
+          <div class="li-main">
+            <div class="li-name">clip_h264.mp4</div>
+            <div class="li-sub mono">→ MP4 · H.264 · AAC · 5 Mbps</div>
+            <div class="li-sub">Tap to open · Share in row</div>
+          </div>
+          <div class="status done">Done</div>
+          <div class="iconbtn">▶</div><div class="iconbtn">⤴</div>
+        </div>
+      </div>
+      <div class="fab">+</div>
+    </div>
+    <p class="note">Media Encoder queue feel: dense row = thumbnail + source line (mono) + source → output line + STATUS column. Still ONE summary row + Change; “Convert” is the single primary Button. History stays the “Recent” section under the queue.</p>
+  </div>
+
+  <!-- (c) Converting -->
+  <div class="frame-wrap">
+    <p class="caption">(c) Home — converting</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="topbar">ReVid<span class="spacer"></span><span class="overflow">⋮</span></div>
+      <div class="body">
+        <div class="summary">
+          <div class="txt"><div class="caps">Output</div><div class="val mono">MP4 · H.264 · Medium · 5 Mbps</div></div>
+          <div class="change">Change</div>
+        </div>
+        <div class="caps section" style="margin-top:4px">Queue</div>
+        <div class="qrow">
+          <div class="thumb">▶</div>
+          <div class="li-main">
+            <div class="li-name">VID_20261223_205613_786.mp4</div>
+            <div class="li-sub mono">00:25 · 161.4 MB · MP4 · HEVC · AAC</div>
+            <div class="li-out mono">→ MP4 · H.264 · AAC · 5 Mbps</div>
+            <div class="bar"><div style="width:42%"></div></div>
+            <div class="prog-row"><span class="mono">00:10 / 00:25 · elapsed 00:24</span><span class="pct mono">42%</span></div>
+            <div class="prog-row" style="margin-top:6px"><span></span><span class="cancel">Cancel</span></div>
+          </div>
+          <div class="status enc">Encoding</div>
+        </div>
+        <div class="qrow">
+          <div class="thumb">▶</div>
+          <div class="li-main">
+            <div class="li-name">next_clip.mov</div>
+            <div class="li-sub mono">→ MP4 · H.264 · AAC</div>
+          </div>
+          <div class="status">Queued</div>
+          <div class="iconbtn">🗑</div>
+        </div>
+        <div class="textbtn">Pause queue (in ⋮ overflow while converting)</div>
+      </div>
+      <div class="fab">+</div>
+    </div>
+    <p class="note">Progress lives ONLY on the converting row: thin white bar + mono % + elapsed + Cancel — no status card, the file never appears twice. No % reported → same row shows an indeterminate bar + “encoder doesn’t report progress”. Top bar = title + ⋮ only; Pause/Stop/Clear in overflow.</p>
+  </div>
+
+  <!-- (d) Settings -->
+  <div class="frame-wrap">
+    <p class="caption">(d) Settings — Export settings panel</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="topbar"><span class="back">←</span>Export settings</div>
+      <div class="body">
+        <div class="caps field-label">Format (Container)</div>
+        <div class="dropdown"><span>MP4</span><span>▾</span></div>
+        <div class="caps field-label">Quality</div>
+        <div class="slider-row">
+          <div class="slider"><div style="width:50%"></div><div class="knob" style="left:calc(50% - 7px)"></div></div>
+          <div class="readout">Medium · 5 Mbps</div>
+        </div>
+        <div class="caps field-label">Bitrate (custom — via Advanced)</div>
+        <div class="slider-row">
+          <div class="readout" style="min-width:0">Custom… opens the 100–100,000 kbps dialog</div>
+        </div>
+        <div class="advanced"><span><b>Advanced</b><br><span style="font-size:11px;color:#9a9a9a">Video codec · Audio codec · Encoder preset · Custom bitrate</span></span><span>▾</span></div>
+        <div class="caps field-label">— expanded Advanced shows: —</div>
+        <div class="caps field-label">Video codec</div>
+        <div class="dropdown"><span>H.264</span><span>▾</span></div>
+        <div class="caps field-label">Audio codec</div>
+        <div class="dropdown"><span>AAC</span><span>▾</span></div>
+        <div class="caps field-label">Encoder preset</div>
+        <div class="dropdown"><span>veryfast</span><span>▾</span></div>
+        <div class="caps field-label">Custom bitrate</div>
+        <div class="dropdown"><span>Custom… (opens bitrate dialog)</span><span>▾</span></div>
+        <div class="btn">Done</div>
+      </div>
+    </div>
+    <p class="note">Premiere “Export settings” panel language (rev 3, owner Dec 24): Format is a DROPDOWN (MP4/MKV/MOV/WebM) and Quality is a stock M3 SLIDER — 3 discrete steps Low/Medium/High with a mono readout (“Medium · 5 Mbps”). The existing 100–100,000 kbps dialog stays the precise bitrate entry, under Advanced → Custom bitrate…. Opened from Home “Change” and from Detail (per-file, same screen). Codec options still filter by container.</p>
+  </div>
+
+  <!-- (e) Failed -->
+  <div class="frame-wrap">
+    <p class="caption">(e) Home — failed row + error dialog</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="topbar">ReVid<span class="spacer"></span><span class="overflow">⋮</span></div>
+      <div class="body">
+        <div class="summary">
+          <div class="txt"><div class="caps">Output</div><div class="val mono">MP4 · H.264 · Medium · 5 Mbps</div></div>
+          <div class="change">Change</div>
+        </div>
+        <div class="caps section" style="margin-top:4px">Queue</div>
+        <div class="qrow">
+          <div class="thumb">!</div>
+          <div class="li-main">
+            <div class="li-name">VID_20261223_205613_786.mp4</div>
+            <div class="li-sub mono">00:25 · 161.4 MB</div>
+            <div class="li-sub err">Failed: encoder error (tap for details)</div>
+          </div>
+          <div class="status fail">Failed</div>
+          <div class="iconbtn">🗑</div>
+        </div>
+        <div class="errdialog">
+          <span class="errsum">Encoder error</span><br>
+          <div class="log">ffmpeg exited with code 1 — full log in monospace, selectable, scrollable…</div>
+          <div class="actions"><span>Copy error</span><span>Try again</span><span>Dismiss</span></div>
+        </div>
+        <div class="btn">Convert</div>
+      </div>
+      <div class="fab">+</div>
+    </div>
+    <p class="note">Error is a DIALOG (rev 3, owner Dec 24): “Show details” on the failed row (or on Detail) opens a stock M3 AlertDialog — summary as the title in error-colored text (#ffb4ab) only, NO pink errorContainer fill, full log in the body, Copy error / Try again / Dismiss. Retry re-queues and starts.</p>
+  </div>
+
+  <!-- (f) Notification -->
+  <div class="frame-wrap">
+    <p class="caption">(f) Notification shade — converting</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="body">
+        <div class="caps">Notification shade (pulled down)</div>
+        <div class="notif">
+          <b>ReVid</b> <span style="color:#9a9a9a">· now</span><br>
+          <span class="mono">Converting VID_20261223_205613_786.mp4 · 42%</span>
+          <div class="nbar"><div style="width:42%"></div></div>
+        </div>
+        <div class="notif">
+          <b>ReVid</b> <span style="color:#9a9a9a">· now</span><br>
+          <span class="mono">Converting clip.mp4</span>
+          <div class="nbar"><div style="width:100%;opacity:.35"></div></div>
+          <span style="color:#9a9a9a">indeterminate bar — never a fake 0%</span>
+        </div>
+      </div>
+    </div>
+    <p class="note">Foreground-service notification with a REAL progress bar (shipped v0.2.12): determinate setProgress(100, %) on every percent change, indeterminate until the encoder reports. The bar takes the app accent (near-white in this theme).</p>
+  </div>
+
+</div>
+
+<!-- (g) Detail concept -->
+<div class="wide-wrap">
+  <p class="caption">(g) Detail — program monitor + timeline trim (concept)</p>
+  <div class="monitor-panel">
+    <div class="monitor">
+      <div class="caps">Program monitor</div>
+      <div class="screen">
+        <div class="play">▶</div>
+        <span class="tc tc-in">00:00:10:12</span>
+        <span class="tc tc-dur">00:00:25:00</span>
+      </div>
+      <div class="transport">
+        <span class="tbtn">⏮</span><span class="tbtn">▶</span><span class="tbtn">⏭</span>
+        <span class="tbtn blue">Mark In</span><span class="tbtn blue">Mark Out</span>
+      </div>
+      <div class="li-sub mono" style="margin-top:8px">IN 00:00:02:00 · OUT 00:00:20:00 · DUR 00:00:18:00</div>
+    </div>
+    <div class="timeline-box">
+      <div class="caps">Timeline — trim</div>
+      <div class="ruler">
+        <div class="ticks mono"><span>00:00:00:00</span><span>00:00:05:00</span><span>00:00:10:00</span><span>00:00:15:00</span><span>00:00:20:00</span><span>00:00:25:00</span></div>
+        <div class="track">
+          <div class="range" style="left:8%;right:20%"></div>
+          <div class="head" style="left:41%"></div>
+        </div>
+      </div>
+      <p class="note" style="color:#9a9a9a">Same trim features as v0.3, restyled: real preview frame in the monitor (frame re-extracts as handles move, per app-builder §7), muted preview play/pause, Mark In/Out = the trim handles, stock M3 RangeSlider under the ruler styling, exact-time dialog unchanged. Per-file Settings opens screen (d); Convert / Open / Share stay on this screen.</p>
+    </div>
+  </div>
+</div>
+
+<p class="note" style="max-width:940px"><b>Flow (unchanged from v0.3):</b> Home (a/b/c/e) → tap “Change” → Settings (d) → Back/Done returns with new summary. Home → tap a queue row → Detail (g): monitor preview, timeline trim, exact-time dialog, per-file Settings via (d), Convert/Open/Share. Home ⋮ → History is on Home under “Recent”; folder/Pro/rate live in overflow. Skin only: no screen gains or loses a feature; full mapping in NOTES.md.</p>
+</body>
+</html>

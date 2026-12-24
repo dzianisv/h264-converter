@@ -298,10 +298,21 @@ class ForegroundServiceDemoTest {
                 }
             }
             Thread.sleep(1_000)
+            // v0.3.0: settings live on their own screen — Home's
+            // "Change" opens it, the codec dropdowns sit in the
+            // collapsed "Advanced" section, "Done" returns.
+            composeRule.onNodeWithTag("settings_change_button").performClick()
+            waitForText("Export settings", 30_000)
             selectDropdownOption("dropdown_container", "Matroska (MKV)")
+            composeRule.onNodeWithTag("settings_advanced_header").performClick()
             selectDropdownOption("dropdown_video_codec", "VP9")
             selectDropdownOption("dropdown_audio_codec", "Opus")
             captureScreenshot(composeRule, "fg-02-settings")
+            composeRule.onNodeWithTag("settings_done_button").performClick()
+            // Back on Home: the queue rows are visible again
+            // (the empty-state "Try sample clip" card is not —
+            // the queue holds the 6 demo copies).
+            waitForText("sample_clip.mp4", 30_000)
 
             // (d) Play -> poll the ConversionService notification
             // IMMEDIATELY. No waitForTag first: under load the Compose
