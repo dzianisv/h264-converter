@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReVid v0.3 — Simplified wireframes</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+  body { background:#ffffff; color:#222; margin:24px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:#666; font-size:13px; margin-bottom:20px; }
+  .row { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+  .frame-wrap { width:300px; }
+  .caption { font-size:13px; font-weight:bold; margin:0 0 6px; }
+  .note { font-size:11px; color:#555; margin-top:6px; line-height:1.4; }
+  .phone { width:300px; height:600px; border:2px solid #333; border-radius:24px; background:#fff; overflow:hidden; position:relative; }
+  .statusbar { height:22px; background:#eee; font-size:10px; color:#666; padding:4px 12px; display:flex; justify-content:space-between; }
+  .topbar { height:48px; border-bottom:1px solid #ccc; display:flex; align-items:center; padding:0 14px; font-size:17px; font-weight:bold; }
+  .topbar .spacer { flex:1; }
+  .overflow { font-size:20px; color:#444; padding:0 4px; }
+  .back { font-size:18px; color:#444; margin-right:10px; }
+  .body { padding:14px; }
+  .empty-icon { width:72px; height:72px; border-radius:50%; background:#e3e3e3; margin:90px auto 16px; text-align:center; line-height:72px; font-size:34px; color:#555; }
+  .empty-title { text-align:center; font-size:17px; margin-bottom:20px; }
+  .btn { display:block; text-align:center; background:#444; color:#fff; border-radius:20px; padding:11px; font-size:14px; margin:10px 0; }
+  .btn-outline { background:#fff; color:#333; border:1px solid #888; }
+  .btn-disabled { background:#bbb; }
+  .textbtn { text-align:center; color:#333; font-size:13px; padding:8px; text-decoration:underline; }
+  .summary { border:1px solid #999; border-radius:8px; padding:12px; display:flex; align-items:center; margin:12px 0; background:#f7f7f7; }
+  .summary .txt { flex:1; }
+  .summary .label { font-size:11px; color:#666; }
+  .summary .val { font-size:14px; font-weight:bold; }
+  .change { font-size:13px; border:1px solid #666; border-radius:16px; padding:5px 12px; background:#fff; }
+  .listitem { display:flex; gap:10px; border-bottom:1px solid #ddd; padding:10px 2px; align-items:flex-start; }
+  .thumb { width:52px; height:52px; background:#ccc; border-radius:4px; flex:none; text-align:center; line-height:52px; color:#555; font-size:18px; }
+  .li-main { flex:1; min-width:0; }
+  .li-name { font-size:13px; font-weight:bold; white-space:nowrap; overflow:hidden; }
+  .li-sub { font-size:11px; color:#666; margin-top:2px; }
+  .li-sub.err { color:#900; }
+  .iconbtn { font-size:15px; color:#444; padding:2px 4px; }
+  .bar { height:6px; background:#ddd; border-radius:3px; margin:8px 0 4px; }
+  .bar > div { height:6px; background:#444; border-radius:3px; }
+  .prog-row { display:flex; justify-content:space-between; font-size:11px; color:#555; }
+  .section { font-size:12px; color:#666; margin:18px 0 6px; text-transform:uppercase; letter-spacing:.5px; }
+  .seg { display:flex; border:1px solid #888; border-radius:20px; overflow:hidden; margin:6px 0 12px; }
+  .seg div { flex:1; text-align:center; padding:8px 2px; font-size:12px; border-right:1px solid #888; background:#fff; }
+  .seg div:last-child { border-right:none; }
+  .seg .on { background:#444; color:#fff; font-weight:bold; }
+  .field-label { font-size:11px; color:#666; margin-top:10px; }
+  .dropdown { border:1px solid #999; border-radius:6px; padding:9px 10px; font-size:13px; display:flex; justify-content:space-between; background:#fff; margin-top:3px; }
+  .advanced { border:1px solid #bbb; border-radius:8px; padding:10px 12px; margin-top:16px; background:#fafafa; font-size:13px; display:flex; justify-content:space-between; }
+  .fab { position:absolute; right:16px; bottom:16px; width:52px; height:52px; border-radius:14px; background:#444; color:#fff; text-align:center; line-height:52px; font-size:26px; }
+  .errbox { background:#f6e8e8; border:1px solid #c99; border-radius:8px; padding:10px; font-size:12px; margin:6px 0 0 62px; }
+  .errbox .retry { display:inline-block; margin-top:8px; border:1px solid #666; border-radius:16px; padding:5px 14px; background:#fff; font-size:12px; }
+  .footer-links { margin-top:16px; border-top:1px solid #ddd; padding-top:8px; }
+</style>
+</head>
+<body>
+<h1>ReVid — v0.3 simplified wireframes</h1>
+<div class="sub">Stock Material 3 only: TopAppBar, ListItem, LinearProgressIndicator, Button, SegmentedButton, ExposedDropdownMenuBox, FAB. One progress location (the queue row). Settings live on their own screen.</div>
+
+<div class="row">
+
+  <!-- (a) Empty -->
+  <div class="frame-wrap">
+    <p class="caption">(a) Home — empty state</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="topbar">ReVid<span class="spacer"></span><span class="overflow">⋮</span></div>
+      <div class="body">
+        <div class="empty-icon">+</div>
+        <div class="empty-title">Select Video to Convert</div>
+        <div class="textbtn">Try sample clip</div>
+      </div>
+    </div>
+    <p class="note">Overflow (⋮) menu: History · Add a whole folder (Pro) · Get ReVid Pro · Rate on Google Play · Clear queue (when non-empty). No settings card, no queue controls on an empty screen.</p>
+  </div>
+
+  <!-- (b) File added -->
+  <div class="frame-wrap">
+    <p class="caption">(b) Home — file added, ready</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="topbar">ReVid<span class="spacer"></span><span class="overflow">⋮</span></div>
+      <div class="body">
+        <div class="summary">
+          <div class="txt"><div class="label">Output</div><div class="val">MP4 · H.264 · Medium · 5 Mbps</div></div>
+          <div class="change">Change</div>
+        </div>
+        <div class="listitem">
+          <div class="thumb">▶</div>
+          <div class="li-main">
+            <div class="li-name">VID_20261223_205613_786.mp4</div>
+            <div class="li-sub">00:25 · 161.4 MB · MP4 · H.264 · AAC</div>
+            <div class="li-sub">Tap row → trim &amp; per-file settings</div>
+          </div>
+          <div class="iconbtn">🗑</div>
+        </div>
+        <div class="btn">Convert</div>
+        <div class="section">Recent</div>
+        <div class="listitem">
+          <div class="thumb">✓</div>
+          <div class="li-main">
+            <div class="li-name">clip_h264.mp4</div>
+            <div class="li-sub">Done · tap to open · Share in row menu</div>
+          </div>
+          <div class="iconbtn">▶</div><div class="iconbtn">⤴</div>
+        </div>
+      </div>
+      <div class="fab">+</div>
+    </div>
+    <p class="note">ONE summary row replaces the 5-dropdown card. “Convert” is the single primary Button (starts the whole queue; per-file convert stays on the detail screen). History is a “Recent” section under the queue, not a separate card.</p>
+  </div>
+
+  <!-- (c) Converting -->
+  <div class="frame-wrap">
+    <p class="caption">(c) Home — converting</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="topbar">ReVid<span class="spacer"></span><span class="overflow">⋮</span></div>
+      <div class="body">
+        <div class="summary">
+          <div class="txt"><div class="label">Output</div><div class="val">MP4 · H.264 · Medium · 5 Mbps</div></div>
+          <div class="change">Change</div>
+        </div>
+        <div class="listitem">
+          <div class="thumb">▶</div>
+          <div class="li-main">
+            <div class="li-name">VID_20261223_205613_786.mp4</div>
+            <div class="li-sub">00:25 · 161.4 MB · MP4 · H.264 · AAC</div>
+            <div class="bar"><div style="width:11%"></div></div>
+            <div class="prog-row"><span>Converting · 00:02 / 00:25 transcoded</span><span><b>11%</b></span></div>
+            <div class="prog-row"><span>Elapsed 08:02</span><span class="change">Cancel</span></div>
+          </div>
+        </div>
+        <div class="listitem">
+          <div class="thumb">▶</div>
+          <div class="li-main">
+            <div class="li-name">next_clip.mov</div>
+            <div class="li-sub">Queued · MP4 · H.264 · AAC</div>
+          </div>
+          <div class="iconbtn">🗑</div>
+        </div>
+        <div class="textbtn">Pause queue (in ⋮ overflow while converting)</div>
+      </div>
+      <div class="fab">+</div>
+    </div>
+    <p class="note">Progress lives ONLY on the converting row: bar + % + elapsed + Cancel. The separate ConversionStatusBar card is deleted — the file never appears twice. If the encoder reports no %, the same row shows an indeterminate bar + “encoder doesn’t report progress”. Top bar = title + ⋮ only; Pause/Stop/Clear move to overflow.</p>
+  </div>
+
+  <!-- (d) Settings -->
+  <div class="frame-wrap">
+    <p class="caption">(d) Settings — separate screen</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="topbar"><span class="back">←</span>Conversion settings</div>
+      <div class="body">
+        <div class="field-label">Format (Container)</div>
+        <div class="seg"><div class="on">MP4</div><div>MKV</div><div>MOV</div><div>WebM</div></div>
+        <div class="field-label">Quality</div>
+        <div class="seg"><div>Low · 2 Mbps</div><div class="on">Medium · 5 Mbps</div><div>High · 10 Mbps</div></div>
+        <div class="advanced"><span><b>Advanced</b><br><span style="font-size:11px;color:#666">Video codec · Audio codec · Encoder preset · Custom bitrate</span></span><span>▾</span></div>
+        <div class="field-label">— expanded Advanced shows: —</div>
+        <div class="field-label">Video codec</div>
+        <div class="dropdown"><span>H.264</span><span>▾</span></div>
+        <div class="field-label">Audio codec</div>
+        <div class="dropdown"><span>AAC</span><span>▾</span></div>
+        <div class="field-label">Encoder preset</div>
+        <div class="dropdown"><span>medium</span><span>▾</span></div>
+        <div class="field-label">Custom bitrate</div>
+        <div class="dropdown"><span>Custom… (opens bitrate dialog)</span><span>▾</span></div>
+        <div class="btn">Done</div>
+      </div>
+    </div>
+    <p class="note">Opened from Home “Change” and from Detail (per-file, same screen, compact reuse). Simple choices first as SegmentedButtons; codec options still filter by container, so impossible combos stay unselectable. Output summary line sits at the bottom of this screen in the real build.</p>
+  </div>
+
+  <!-- (e) Failed -->
+  <div class="frame-wrap">
+    <p class="caption">(e) Home — failed row</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="topbar">ReVid<span class="spacer"></span><span class="overflow">⋮</span></div>
+      <div class="body">
+        <div class="summary">
+          <div class="txt"><div class="label">Output</div><div class="val">MP4 · H.264 · Medium · 5 Mbps</div></div>
+          <div class="change">Change</div>
+        </div>
+        <div class="listitem">
+          <div class="thumb">!</div>
+          <div class="li-main">
+            <div class="li-name">VID_20261223_205613_786.mp4</div>
+            <div class="li-sub">00:25 · 161.4 MB</div>
+            <div class="li-sub err">Failed: encoder error (tap for details)</div>
+          </div>
+          <div class="iconbtn">🗑</div>
+        </div>
+        <div class="errbox">
+          Error summary shown inline. “Show details” expands the full log + Copy (same ErrorDetailsCard as today).
+          <br><span class="retry">Retry</span>
+        </div>
+        <div class="btn">Convert</div>
+      </div>
+      <div class="fab">+</div>
+    </div>
+    <p class="note">Failed row keeps today’s behaviour — summary, expandable details, Retry re-queues and starts — but as part of the single queue row, not a second card. Full error also remains on the Detail screen.</p>
+  </div>
+
+</div>
+
+<p class="note" style="max-width:900px"><b>Flow:</b> Home (a/b/c/e) → tap “Change” → Settings (d) → Back/Done returns with new summary. Home → tap a queue row → Detail (unchanged: preview, RangeSlider trim, exact-time dialog, per-file Settings via (d), Convert/Open/Share). Home ⋮ → History section is on Home under “Recent”; folder/Pro/rate live in overflow. No screen gains a new feature; every removed element is listed in NOTES.md.</p>
+</body>
+</html>

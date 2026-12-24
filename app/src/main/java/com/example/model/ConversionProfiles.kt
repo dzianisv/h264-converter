@@ -108,9 +108,42 @@ fun encoderPresetOptions(codec: VideoCodec): List<EncoderPresetOption> = when (c
 }
 
 fun defaultEncoderPreset(codec: VideoCodec): String = when (codec) {
-    VideoCodec.H264, VideoCodec.H265 -> "medium"
+    // "veryfast", NOT "medium" (v0.2.11): on a real phone x264/x265
+    // "medium" at 4K encodes far slower than realtime, and an
+    // iPhone HEVC/HDR clip (161 MB / 25 s ≈ 52 Mbps) sat at 11%
+    // after 8 minutes. The hardware path below is tried first;
+    // this preset is the software fallback and must stay fast.
+    VideoCodec.H264, VideoCodec.H265 -> "veryfast"
     VideoCodec.VP9 -> "2"
     VideoCodec.MPEG4, VideoCodec.COPY -> ""
+}
+
+/**
+ * Hardware (MediaCodec) encoder for a codec, or null when the
+ * codec has no hardware path. MediaCodec encoders ignore x264
+ * presets — they take the bitrate only.
+ */
+fun hardwareEncoderFor(codec: VideoCodec): String? = when (codec) {
+    VideoCodec.H264 -> "h264_mediacodec"
+    VideoCodec.H265 -> "hevc_mediacodec"
+    else -> null
+}
+
+/**
+ * Hardware (MediaCodec) decoder for an input stream codec name
+ * as ffprobe reports it ("hevc", "h264", …), or null when there
+ * is no hardware decoder for it. This is the iPhone fix: iPhone
+ * clips are HEVC (often 10-bit HDR / Dolby Vision at 4K), and
+ * software-decoding that on a phone CPU is the slowest part of
+ * the whole conversion.
+ */
+fun hardwareDecoderFor(inputVideoCodec: String?): String? = when (inputVideoCodec?.lowercase()) {
+    "h264" -> "h264_mediacodec"
+    "hevc" -> "hevc_mediacodec"
+    "vp9" -> "vp9_mediacodec"
+    "vp8" -> "vp8_mediacodec"
+    "mpeg4" -> "mpeg4_mediacodec"
+    else -> null
 }
 
 /** Which video codecs a container can hold. */
@@ -202,15 +235,31 @@ fun buildFfmpegCommand(
     startMs: Long,
     endMs: Long,
     settings: ConversionSettings,
+    useHardware: Boolean = false,
+    inputVideoCodec: String? = null,
 ): String {
     val startSec = "%.3f".format(Locale.US, startMs.coerceAtLeast(0L) / 1000.0)
     val durationSec = "%.3f".format(
         Locale.US,
         (endMs - startMs).coerceAtLeast(100L) / 1000.0,
     )
+    val hwEncoder = if (useHardware) hardwareEncoderFor(settings.videoCodec) else null
+    // No hardware decoder for a stream-copy output: selecting an
+    // input decoder and then copying the stream contradict.
+    val hwDecoder = if (useHardware && settings.videoCodec != VideoCodec.COPY) {
+        hardwareDecoderFor(inputVideoCodec)
+    } else {
+        null
+    }
     val args = mutableListOf<String>()
     args += "-y"
     args += "-ss"; args += startSec
+    // Input decoder selection must precede -i. MediaCodec decoding
+    // of an iPhone HEVC clip returns 8-bit NV12 frames, which also
+    // sidesteps the 10-bit HDR/Dolby Vision software-decode stall.
+    if (hwDecoder != null) {
+        args += "-c:v"; args += hwDecoder
+    }
     args += "-i"; args += inputPath
     args += "-t"; args += durationSec
     args += "-map"; args += "0:v:0"
@@ -219,6 +268,12 @@ fun buildFfmpegCommand(
     // Video
     if (settings.videoCodec == VideoCodec.COPY) {
         args += "-c:v"; args += "copy"
+    } else if (hwEncoder != null) {
+        args += "-c:v"; args += hwEncoder
+        // MediaCodec encoders accept 8-bit frames only: a software
+        // decode of a 10-bit source would otherwise be rejected.
+        args += "-vf"; args += "format=yuv420p"
+        args += "-b:v"; args += "${settings.videoBitrateKbps}k"
     } else {
         args += "-c:v"; args += settings.videoCodec.encoder
         encoderPresetOptions(settings.videoCodec)

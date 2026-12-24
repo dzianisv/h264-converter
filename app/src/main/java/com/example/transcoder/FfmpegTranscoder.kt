@@ -9,6 +9,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import com.arthenica.ffmpegkit.FFmpegKit
+import com.arthenica.ffmpegkit.FFprobeKit
 import com.arthenica.ffmpegkit.ReturnCode
 import com.arthenica.ffmpegkit.Statistics
 import com.example.model.ConversionError
@@ -17,6 +18,7 @@ import com.example.model.ConversionResult
 import com.example.model.ConversionSettings
 import com.example.model.VideoInfo
 import com.example.model.buildFfmpegCommand
+import com.example.model.hardwareEncoderFor
 import com.example.util.ErrorMessages
 import com.example.util.FormatUtils
 import java.io.File
@@ -139,167 +141,214 @@ class FfmpegTranscoder(private val context: Context) {
             return@withContext
         }
 
-        val command = buildFfmpegCommand(
-            inputPath = stagedInput.absolutePath,
-            outputPath = stagedOutput.absolutePath,
-            startMs = trimStart,
-            endMs = trimEnd,
-            settings = settings,
-        )
-        val startTime = System.currentTimeMillis()
+        // Probe the input's video codec (ffprobe on the staged
+        // file): the hardware path needs it to pick a MediaCodec
+        // decoder. Null on any failure — the software path and the
+        // hardware-encoder-only path both still work without it.
+        val inputVideoCodec = probeInputVideoCodec(stagedInput.absolutePath)
+
+        // Hardware first (v0.2.11, the iPhone stall): an iPhone
+        // clip is HEVC, often 10-bit HDR at 4K — software decode +
+        // libx264 "medium" ran at ~2 s of output in 8 minutes on a
+        // real phone (11% of a 25 s / 161 MB clip). MediaCodec
+        // decode + encode is the phone's hardware pipeline and is
+        // an order of magnitude faster. If the hardware session
+        // fails for any reason (a device/codec quirk), the run is
+        // retried ONCE with the software encoders at the (now
+        // "veryfast") preset — the user sees a slower conversion,
+        // never a dead one.
+        val canHardware = hardwareEncoderFor(settings.videoCodec) != null
+        var startTime = System.currentTimeMillis()
         val lastLogs = ArrayDeque<String>()
         var statsSeen = false
 
-        // executeAsync returns the session immediately; the
-        // callbacks below run on FFmpegKit's own threads, so
-        // onProgress/onSuccess/onError must be thread-safe (they
-        // only touch StateFlow / post back to Main where needed).
-        // The handle is registered BEFORE executeAsync so cancel()
-        // can signal this session even if it fires immediately;
-        // the session id lands as soon as executeAsync returns
-        // (and a cancel that slipped in between is re-issued below).
-        val handle = SessionHandle()
-        currentSession = handle
-        val session = FFmpegKit.executeAsync(
-            command,
-            { completed ->
-                val rc = completed.returnCode
-                // This callback belongs to ONE session: it may only
-                // touch that session's own staging files/flag.
-                // A late callback (cancel fired, a newer run has
-                // already started) is a no-op for the newer run:
-                // it cleans up only its own staging files and
-                // notifies only its own waiter (already gone by
-                // then — runOne guards on cont.isActive).
-                val superseded = currentSession !== handle
-                if (handle.cancelled.get() || superseded || ReturnCode.isCancel(rc)) {
-                    // Pause / Stop / Clear owns the state now.
-                    // Still notify, or the queue runner waiting on
-                    // this run would hang forever.
-                    cleanupStaging(stagedInput, stagedOutput)
-                    if (currentSession === handle) currentSession = null
-                    onCancelled()
-                    return@executeAsync
-                }
-                if (ReturnCode.isSuccess(rc)) {
-                    try {
-                        val published = publishFinalFile(
-                            stagingFile = stagedOutput,
-                            targetFile = finalOutputFile,
-                            displayName = outputName,
-                            mimeType = settings.container.mimeType,
-                        )
-                        if (!published || !finalOutputFile.exists() || finalOutputFile.length() <= 0L) {
+        lateinit var startRun: (Boolean) -> Unit
+        startRun = { useHardware: Boolean ->
+            val command = buildFfmpegCommand(
+                inputPath = stagedInput.absolutePath,
+                outputPath = stagedOutput.absolutePath,
+                startMs = trimStart,
+                endMs = trimEnd,
+                settings = settings,
+                useHardware = useHardware,
+                inputVideoCodec = inputVideoCodec,
+            )
+            startTime = System.currentTimeMillis()
+            synchronized(lastLogs) { lastLogs.clear() }
+
+            // executeAsync returns the session immediately; the
+            // callbacks below run on FFmpegKit's own threads, so
+            // onProgress/onSuccess/onError must be thread-safe (they
+            // only touch StateFlow / post back to Main where needed).
+            // The handle is registered BEFORE executeAsync so cancel()
+            // can signal this session even if it fires immediately;
+            // the session id lands as soon as executeAsync returns
+            // (and a cancel that slipped in between is re-issued below).
+            val handle = SessionHandle()
+            currentSession = handle
+            val session = FFmpegKit.executeAsync(
+                command,
+                { completed ->
+                    val rc = completed.returnCode
+                    // This callback belongs to ONE session: it may only
+                    // touch that session's own staging files/flag.
+                    // A late callback (cancel fired, a newer run has
+                    // already started) is a no-op for the newer run:
+                    // it cleans up only its own staging files and
+                    // notifies only its own waiter (already gone by
+                    // then — runOne guards on cont.isActive).
+                    val superseded = currentSession !== handle
+                    if (handle.cancelled.get() || superseded || ReturnCode.isCancel(rc)) {
+                        // Pause / Stop / Clear owns the state now.
+                        // Still notify, or the queue runner waiting on
+                        // this run would hang forever.
+                        cleanupStaging(stagedInput, stagedOutput)
+                        if (currentSession === handle) currentSession = null
+                        onCancelled()
+                        return@executeAsync
+                    }
+                    if (ReturnCode.isSuccess(rc)) {
+                        try {
+                            val published = publishFinalFile(
+                                stagingFile = stagedOutput,
+                                targetFile = finalOutputFile,
+                                displayName = outputName,
+                                mimeType = settings.container.mimeType,
+                            )
+                            if (!published || !finalOutputFile.exists() || finalOutputFile.length() <= 0L) {
+                                onError(
+                                    ConversionError(
+                                        summary = "The conversion produced an empty file.",
+                                        details = "FFmpeg reported success but wrote 0 bytes.\n" +
+                                            "File: ${videoInfo.name} → ${settings.targetSummary}",
+                                    )
+                                )
+                            } else {
+                                val finalSize = finalOutputFile.length()
+                                val contentUri = try {
+                                    FileProvider.getUriForFile(
+                                        context,
+                                        "${context.packageName}.fileprovider",
+                                        finalOutputFile,
+                                    )
+                                } catch (_: Exception) {
+                                    Uri.fromFile(finalOutputFile)
+                                }
+                                val result = ConversionResult(
+                                    fileName = outputName,
+                                    filePath = finalOutputFile.absolutePath,
+                                    fileUri = contentUri,
+                                    sizeBytes = finalSize,
+                                    durationMs = totalTrimDurationMs,
+                                    originalSizeBytes = videoInfo.sizeBytes,
+                                    originalDurationMs = videoInfo.durationMs,
+                                    targetLabel = settings.targetSummary,
+                                )
+                                onSuccess(result)
+                            }
+                        } catch (e: Exception) {
                             onError(
                                 ConversionError(
-                                    summary = "The conversion produced an empty file.",
-                                    details = "FFmpeg reported success but wrote 0 bytes.\n" +
+                                    summary = "Couldn't save the converted video.",
+                                    details = "Failed to save final video: " +
+                                        "${e.localizedMessage ?: "Unknown error"}\n" +
                                         "File: ${videoInfo.name} → ${settings.targetSummary}",
                                 )
                             )
-                        } else {
-                            val finalSize = finalOutputFile.length()
-                            val contentUri = try {
-                                FileProvider.getUriForFile(
-                                    context,
-                                    "${context.packageName}.fileprovider",
-                                    finalOutputFile,
-                                )
-                            } catch (_: Exception) {
-                                Uri.fromFile(finalOutputFile)
-                            }
-                            val result = ConversionResult(
-                                fileName = outputName,
-                                filePath = finalOutputFile.absolutePath,
-                                fileUri = contentUri,
-                                sizeBytes = finalSize,
-                                durationMs = totalTrimDurationMs,
-                                originalSizeBytes = videoInfo.sizeBytes,
-                                originalDurationMs = videoInfo.durationMs,
-                                targetLabel = settings.targetSummary,
-                            )
-                            onSuccess(result)
+                        } finally {
+                            cleanupStaging(stagedInput, stagedOutput)
+                            if (currentSession === handle) currentSession = null
                         }
-                    } catch (e: Exception) {
+                    } else if (useHardware) {
+                        // Hardware path failed on this device/clip:
+                        // drop the partial output and retry once in
+                        // software. NOT an error yet — onError fires
+                        // only if the software run also fails.
+                        try { stagedOutput.delete() } catch (_: Exception) { }
+                        if (currentSession === handle) currentSession = null
+                        startRun(false)
+                        return@executeAsync
+                    } else {
+                        // The full log tail, never truncated: WL-17.
+                        // The old code kept 3 lines cut to 300 chars,
+                        // which hid the real cause on the user's phone.
+                        val tail = synchronized(lastLogs) { lastLogs.joinToString("\n") }
                         onError(
                             ConversionError(
-                                summary = "Couldn't save the converted video.",
-                                details = "Failed to save final video: " +
-                                    "${e.localizedMessage ?: "Unknown error"}\n" +
-                                    "File: ${videoInfo.name} → ${settings.targetSummary}",
+                                summary = ErrorMessages.summarizeFfmpegLog(tail),
+                                details = "ffmpeg exited with code ${rc?.value}\n" +
+                                    "File: ${videoInfo.name} → ${settings.targetSummary}\n\n" +
+                                    tail.ifBlank { "no ffmpeg output captured" },
                             )
                         )
-                    } finally {
                         cleanupStaging(stagedInput, stagedOutput)
                         if (currentSession === handle) currentSession = null
                     }
-                } else {
-                    // The full log tail, never truncated: WL-17.
-                    // The old code kept 3 lines cut to 300 chars,
-                    // which hid the real cause on the user's phone.
-                    val tail = synchronized(lastLogs) { lastLogs.joinToString("\n") }
-                    onError(
-                        ConversionError(
-                            summary = ErrorMessages.summarizeFfmpegLog(tail),
-                            details = "ffmpeg exited with code ${rc?.value}\n" +
-                                "File: ${videoInfo.name} → ${settings.targetSummary}\n\n" +
-                                tail.ifBlank { "no ffmpeg output captured" },
-                        )
+                },
+                { log ->
+                    synchronized(lastLogs) {
+                        lastLogs.addLast(log.message)
+                        while (lastLogs.size > 30) lastLogs.removeFirst()
+                    }
+                },
+                { statistics: Statistics ->
+                    statsSeen = true
+                    // Statistics.getTime() is a Double (ms) in
+                    // ffmpeg-kit 8.x; the rest of the app is Long ms.
+                    val outputTimeMs = statistics.time.toLong()
+                    val percent = ((outputTimeMs * 100) / totalTrimDurationMs)
+                        .toInt().coerceIn(0, 100)
+                    val elapsedSec = (System.currentTimeMillis() - startTime) / 1000
+                    onProgress(
+                        ConversionProgress(
+                            percent = percent,
+                            currentTrimProgressMs = outputTimeMs.coerceAtMost(totalTrimDurationMs),
+                            totalTrimDurationMs = totalTrimDurationMs,
+                            elapsedSeconds = elapsedSec,
+                            progressAvailable = true,
+                        ),
                     )
-                    cleanupStaging(stagedInput, stagedOutput)
-                    if (currentSession === handle) currentSession = null
+                },
+            )
+            handle.sessionId = session.sessionId
+            if (handle.cancelled.get()) {
+                // Cancel landed between registering the handle and
+                // the session existing: re-issue it now that the
+                // session id is known.
+                try {
+                    FFmpegKit.cancel(session.sessionId)
+                } catch (_: Exception) {
+                    // Ignore
                 }
-            },
-            { log ->
-                synchronized(lastLogs) {
-                    lastLogs.addLast(log.message)
-                    while (lastLogs.size > 30) lastLogs.removeFirst()
-                }
-            },
-            { statistics: Statistics ->
-                statsSeen = true
-                // Statistics.getTime() is a Double (ms) in
-                // ffmpeg-kit 8.x; the rest of the app is Long ms.
-                val outputTimeMs = statistics.time.toLong()
-                val percent = ((outputTimeMs * 100) / totalTrimDurationMs)
-                    .toInt().coerceIn(0, 100)
-                val elapsedSec = (System.currentTimeMillis() - startTime) / 1000
+            }
+            // Report the waiting state until the first statistics
+            // callback arrives, so the UI shows an indeterminate bar
+            // instead of a fake 0%.
+            if (!statsSeen) {
                 onProgress(
                     ConversionProgress(
-                        percent = percent,
-                        currentTrimProgressMs = outputTimeMs.coerceAtMost(totalTrimDurationMs),
+                        percent = 0,
+                        currentTrimProgressMs = 0L,
                         totalTrimDurationMs = totalTrimDurationMs,
-                        elapsedSeconds = elapsedSec,
-                        progressAvailable = true,
+                        elapsedSeconds = 0L,
+                        progressAvailable = false,
                     ),
                 )
-            },
-        )
-        handle.sessionId = session.sessionId
-        if (handle.cancelled.get()) {
-            // Cancel landed between registering the handle and
-            // the session existing: re-issue it now that the
-            // session id is known.
-            try {
-                FFmpegKit.cancel(session.sessionId)
-            } catch (_: Exception) {
-                // Ignore
             }
         }
-        // Report the waiting state until the first statistics
-        // callback arrives, so the UI shows an indeterminate bar
-        // instead of a fake 0%.
-        if (!statsSeen) {
-            onProgress(
-                ConversionProgress(
-                    percent = 0,
-                    currentTrimProgressMs = 0L,
-                    totalTrimDurationMs = totalTrimDurationMs,
-                    elapsedSeconds = 0L,
-                    progressAvailable = false,
-                ),
-            )
-        }
+        startRun(canHardware)
+    }
+
+    /**
+     * The staged input's video codec name as ffprobe reports it
+     * ("hevc", "h264", …), or null when probing fails. Used only
+     * to pick a MediaCodec decoder for the hardware path.
+     */
+    private fun probeInputVideoCodec(path: String): String? = try {
+        val info = FFprobeKit.getMediaInformation(path)?.mediaInformation
+        info?.streams?.firstOrNull { it.type == "video" }?.codec
+    } catch (_: Exception) {
+        null
     }
 
     /**
