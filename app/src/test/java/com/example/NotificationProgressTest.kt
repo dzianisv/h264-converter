@@ -18,6 +18,7 @@ import org.robolectric.RobolectricTestRunner
  * missing bar on a real phone.)
  */
 @RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(sdk = [34])
 class NotificationProgressTest {
 
     private fun service(): ConversionService =
