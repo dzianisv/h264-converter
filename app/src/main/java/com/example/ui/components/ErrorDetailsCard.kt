@@ -70,7 +70,7 @@ fun ErrorDetailsCard(
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 androidx.compose.material3.Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Default.ErrorOutline,
+                    imageVector = androidx.compose.material.icons.outlined.ErrorOutline,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(end = 8.dp)
