@@ -154,6 +154,9 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
     val isPaused: StateFlow<Boolean> = _isPaused.asStateFlow()
 
     private var runJob: Job? = null
+    /** Last percent pushed to the foreground-service notification
+     *  (v0.2.12): -2 = nothing pushed yet, -1 = indeterminate. */
+    private var lastNotificationPercent = -2
     private val pauseRequested = AtomicBoolean(false)
     private val stopRequested = AtomicBoolean(false)
 
@@ -359,7 +362,10 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
                         ),
                     )
                 }
-                if (_isPro.value) ConversionService.update(context, "Converting ${item.video.name}")
+                if (_isPro.value) {
+                    lastNotificationPercent = -1
+                    ConversionService.update(context, "Converting ${item.video.name}")
+                }
                 when (val outcome = runOne(item)) {
                     is RunOutcome.Success -> {
                         updateItem(item.id) {
@@ -433,6 +439,25 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
                                     current.copy(status = QueueItemStatus.Converting(progress))
                                 } else {
                                     current
+                                }
+                            }
+                            // Notification progress bar (v0.2.12):
+                            // push only when the displayed percent
+                            // changes — statistics callbacks fire
+                            // far more often than 1% steps.
+                            if (_isPro.value) {
+                                val p = if (progress.progressAvailable) progress.percent else -1
+                                if (p != lastNotificationPercent) {
+                                    lastNotificationPercent = p
+                                    ConversionService.update(
+                                        context,
+                                        if (p >= 0) {
+                                            "Converting ${item.video.name} · $p%"
+                                        } else {
+                                            "Converting ${item.video.name}"
+                                        },
+                                        percent = if (p >= 0) p else null,
+                                    )
                                 }
                             }
                         },
