@@ -162,4 +162,65 @@ class FfmpegSpikeTest {
         )
         println("SPIKE DONE h264Ms=$ms264 vp9Ms=$msVp9 av1Usable=$av1Ok")
     }
+
+    /**
+     * v0.2.11 regression test for the iPhone stall: an HEVC input
+     * (what iPhones record) converted to H.264/MP4 must COMPLETE.
+     * The app tries the MediaCodec hardware command first and
+     * falls back to software on failure — this test mirrors that
+     * exact sequence with the app's own command builder and
+     * asserts one of the two produces a non-empty output. The
+     * winning path + elapsed are logged with the SPIKE prefix.
+     */
+    @Test
+    fun hevcIphoneStyleInputConverts() {
+        val input = stageInput()
+        val outDir = File(ctx.cacheDir, "spike_out").apply { mkdirs() }
+
+        // Make an HEVC input out of the H.264 sample clip.
+        val hevc = File(outDir, "spike_hevc_input.mp4")
+        val (rcGen, _) = runFfmpeg(
+            "-y -i \"${input.absolutePath}\" " +
+                "-map 0:v:0 -map 0:a:0? " +
+                "-c:v libx265 -preset veryfast -b:v 2M " +
+                "-c:a aac -b:a 128k " +
+                "\"${hevc.absolutePath}\"",
+            timeoutMs = 180_000,
+        )
+        assertTrue("HEVC input generation failed rc=$rcGen", ReturnCode.isSuccess(rcGen))
+        assertTrue("HEVC input missing or empty", hevc.exists() && hevc.length() > 0)
+
+        val settings = com.example.model.ConversionSettings()
+        val out = File(outDir, "spike_hevc_to_h264.mp4")
+        val hwCommand = com.example.model.buildFfmpegCommand(
+            inputPath = hevc.absolutePath,
+            outputPath = out.absolutePath,
+            startMs = 0L,
+            endMs = 3_000L,
+            settings = settings,
+            useHardware = true,
+            inputVideoCodec = "hevc",
+        )
+        val (rcHw, msHw) = runFfmpeg(hwCommand, timeoutMs = 180_000)
+        val hwOk = ReturnCode.isSuccess(rcHw) && out.exists() && out.length() > 0
+        println("SPIKE hevc->h264 HARDWARE rc=${rcHw?.value} elapsedMs=$msHw ok=$hwOk cmd=$hwCommand")
+        if (hwOk) return
+
+        // Hardware path failed on this device/emulator: the app's
+        // software fallback must still finish the job.
+        out.delete()
+        val swCommand = com.example.model.buildFfmpegCommand(
+            inputPath = hevc.absolutePath,
+            outputPath = out.absolutePath,
+            startMs = 0L,
+            endMs = 3_000L,
+            settings = settings,
+            useHardware = false,
+            inputVideoCodec = "hevc",
+        )
+        val (rcSw, msSw) = runFfmpeg(swCommand, timeoutMs = 180_000)
+        println("SPIKE hevc->h264 SOFTWARE rc=${rcSw?.value} elapsedMs=$msSw cmd=$swCommand")
+        assertTrue("HEVC->H.264 software fallback failed rc=$rcSw", ReturnCode.isSuccess(rcSw))
+        assertTrue("HEVC->H.264 output missing or empty", out.exists() && out.length() > 0)
+    }
 }
