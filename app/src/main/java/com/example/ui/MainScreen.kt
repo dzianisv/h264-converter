@@ -7,6 +7,7 @@ import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -19,11 +20,15 @@ import androidx.navigation.navArgument
 import com.example.viewmodel.ConverterViewModel
 
 /**
- * App navigation: two real destinations.
- * - "queue": the main screen (queue, settings, history).
+ * App navigation: real destinations, no dialogs.
+ * - "queue": the main screen (queue, settings summary, history).
+ * - "settings": the global conversion settings (from Home's
+ *   summary-row "Change").
  * - "detail/{itemId}": one file's trim + conversion properties.
- * The detail screen is a destination, not a dialog — back
- * returns to the queue.
+ * - "itemSettings/{itemId}": that file's settings (from
+ *   Detail's summary-row "Change") — the same Settings screen,
+ *   bound to the item's state flow.
+ * Back returns to the previous screen.
  *
  * Pickers (v0.2.6, WL-14): batch is Pro. Free users pick one
  * video at a time (OpenDocument); Pro users pick many at once
@@ -67,11 +72,20 @@ fun MainScreen(
                 onOpenDetail = { itemId ->
                     navController.navigate("detail/$itemId")
                 },
+                onOpenSettings = { navController.navigate("settings") },
                 onPickVideo = {
                     if (isPro) pickMultipleLauncher.launch(arrayOf("video/*"))
                     else pickSingleLauncher.launch(arrayOf("video/*"))
                 },
                 onPickFolder = { pickFolderLauncher.launch(null) }
+            )
+        }
+        composable(route = "settings") {
+            val globalSettings by viewModel.globalSettings.collectAsStateWithLifecycle()
+            SettingsScreen(
+                settings = globalSettings,
+                onSettingsChange = { viewModel.setGlobalSettings(it) },
+                onDone = { navController.popBackStack() }
             )
         }
         composable(
@@ -84,8 +98,31 @@ fun MainScreen(
             DetailScreen(
                 itemId = itemId,
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onOpenSettings = { navController.navigate("itemSettings/$itemId") }
             )
+        }
+        composable(
+            route = "itemSettings/{itemId}",
+            arguments = listOf(
+                navArgument("itemId") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val itemId = backStackEntry.arguments?.getString("itemId") ?: return@composable
+            val queue by viewModel.queue.collectAsStateWithLifecycle()
+            val item = queue.firstOrNull { it.id == itemId }
+            // The item can disappear (deleted from the queue) —
+            // go back instead of showing a dead screen.
+            LaunchedEffect(item) {
+                if (item == null) navController.popBackStack()
+            }
+            if (item != null) {
+                SettingsScreen(
+                    settings = item.settings,
+                    onSettingsChange = { viewModel.updateItemSettings(itemId, it) },
+                    onDone = { navController.popBackStack() }
+                )
+            }
         }
     }
 }

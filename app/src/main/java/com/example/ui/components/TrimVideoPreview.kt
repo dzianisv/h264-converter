@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -113,7 +114,16 @@ fun TrimVideoPreview(
      * cap silently did nothing and the frame rendered ~255dp tall
      * (killed the v0.2.0 detail fit check in run 42926135450).
      */
-    maxPreviewHeight: Dp = Dp.Unspecified
+    maxPreviewHeight: Dp = Dp.Unspecified,
+    /**
+     * Premiere transport actions (v0.3.0): when non-null, "Mark
+     * In" / "Mark Out" buttons appear next to the play button and
+     * report the REAL current preview position — the player's
+     * live position while playing, the parked still position
+     * while paused — for the caller to set the trim start/end to.
+     */
+    onMarkIn: ((Long) -> Unit)? = null,
+    onMarkOut: ((Long) -> Unit)? = null
 ) {
     if (sourceUri == null) return
     val context = LocalContext.current
@@ -291,14 +301,46 @@ fun TrimVideoPreview(
                 )
             }
             Text(
-                text = FormatUtils.formatDurationWithMillis(previewPositionMs),
-                style = MaterialTheme.typography.bodyMedium
+                text = FormatUtils.formatTimecode(previewPositionMs),
+                style = MaterialTheme.typography.bodyMedium,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
             )
             Text(
                 text = "Preview (muted)",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        // Mark In / Out on their own row: the transport row
+        // above is already full (play + timecode + label) at
+        // phone width.
+        if (onMarkIn != null || onMarkOut != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (onMarkIn != null) {
+                    TextButton(
+                        onClick = {
+                            onMarkIn(if (playing) player.currentPosition else previewPositionMs)
+                        },
+                        modifier = Modifier.testTag("trim_mark_in_button")
+                    ) {
+                        Text("Mark In")
+                    }
+                }
+                if (onMarkOut != null) {
+                    TextButton(
+                        onClick = {
+                            onMarkOut(if (playing) player.currentPosition else previewPositionMs)
+                        },
+                        modifier = Modifier.testTag("trim_mark_out_button")
+                    ) {
+                        Text("Mark Out")
+                    }
+                }
+            }
         }
     }
 }

@@ -508,7 +508,7 @@ class ForegroundServiceShareDemoTest {
                 .mapNotNull { it.text }.distinct().take(40)
             fail(
                 "Settings dropdown $dropdownTag: current value '$currentValueText' " +
-                    "not visible — the settings card is not on screen (the " +
+                    "not visible — the settings screen is not on screen (the " +
                     "foreground activity may not be the queue screen). " +
                     "Visible texts: ${visibleTexts.joinToString(" | ")}",
             )
@@ -529,15 +529,16 @@ class ForegroundServiceShareDemoTest {
 
     /**
      * Taps Play via UiAutomator (post-share UI is UiAutomator-only —
-     * see the class comment). The button's content-description is
-     * "Start converting queue" (QueueScreen.kt).
+     * see the class comment). The v0.3.0 Convert Button keeps the
+     * "Start converting queue" content-description as a semantics
+     * property (QueueScreen.kt), so this locator is unchanged.
      */
     private fun clickPlayUi(device: UiDevice) {
         val playBtn = device.findObject(By.desc("Start converting queue"))
         if (playBtn == null) {
             fail(
                 "Play button ('Start converting queue') not visible — the " +
-                    "queue screen's top bar is not on screen",
+                    "queue screen's Convert button is not on screen",
             )
         }
         playBtn.click()
@@ -762,10 +763,39 @@ class ForegroundServiceShareDemoTest {
                 }
             }
             Thread.sleep(1_000)
+            // v0.3.0: settings live on their own screen — Home's
+            // "Change" opens it, the codec dropdowns sit in the
+            // collapsed "Advanced" section, "Done" returns to
+            // the queue. All driven by visible text (UiAutomator).
+            val changeNode = device.findObject(By.text("Change"))
+            if (changeNode == null) {
+                fail(
+                    "Settings 'Change' button not visible on the queue " +
+                        "screen — the share-receiving activity is not showing " +
+                        "the queue (v0.3.0 summary row missing)",
+                )
+            }
+            changeNode!!.click()
+            Thread.sleep(1_500)
             selectDropdownOptionUi(device, "dropdown_container", "MP4", "Matroska (MKV)")
+            val advancedNode = device.findObject(By.text("Advanced"))
+            if (advancedNode == null) {
+                fail(
+                    "Settings 'Advanced' section header not visible — the " +
+                        "settings screen did not open or the section is missing",
+                )
+            }
+            advancedNode!!.click()
+            Thread.sleep(1_000)
             selectDropdownOptionUi(device, "dropdown_video_codec", "H.264", "VP9")
             selectDropdownOptionUi(device, "dropdown_audio_codec", "AAC", "Opus")
             captureUiScreenshot(device, "fg-02-settings")
+            val doneNode = device.findObject(By.text("Done"))
+            if (doneNode == null) {
+                fail("Settings 'Done' button not visible — cannot return to the queue")
+            }
+            doneNode!!.click()
+            Thread.sleep(1_500)
 
             // (e) Play -> poll the ConversionService notification
             // IMMEDIATELY. No waitForTag first: under load the Compose
