@@ -49,8 +49,8 @@ import androidx.compose.ui.unit.dp
  * Native styling (v0.2.12): the card uses the DEFAULT surface
  * colors — the old errorContainer pink fill read as a custom
  * non-native widget (owner, Dec 23). "Error" is carried by the
- * error icon + error-colored summary text only, the way stock
- * Android surfaces inline errors.
+ * error-colored summary text only, the way stock Android
+ * surfaces inline errors in a ListItem.
  */
 @Composable
 fun ErrorDetailsCard(
@@ -68,20 +68,12 @@ fun ErrorDetailsCard(
             .testTag("${testTagPrefix}_card")
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                androidx.compose.material3.Icon(
-                    imageVector = androidx.compose.material.icons.outlined.ErrorOutline,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-                Text(
-                    text = summary,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.testTag("${testTagPrefix}_summary")
-                )
-            }
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("${testTagPrefix}_summary")
+            )
             SelectionContainer {
                 Text(
                     text = details,

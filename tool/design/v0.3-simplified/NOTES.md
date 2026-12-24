@@ -18,5 +18,5 @@ Feature checklist — where each current feature lives now:
 - Sample clip → empty state, "Try sample clip" TextButton under the picker (unchanged).
 - Done row Open/Share, failed row details/Copy/Retry → unchanged, on the queue row / Detail screen.
 No feature dropped; two components deleted as separate UI (settings card, status card) with their content relocated as above.
-Rev 2 (owner, Dec 23): error is native — default surface Card, error carried by icon + error-colored text only; the errorContainer pink fill is removed in the app too (v0.2.12).
+Rev 2 (owner, Dec 23): error is native — default surface Card, error carried by error-colored text only; the errorContainer pink fill is removed in the app too (v0.2.12).
 Rev 2: frame (f) added — foreground-service notification WITH progress bar (determinate setProgress on % change, indeterminate until reported); it was text-only, fixed in the app in v0.2.12.
