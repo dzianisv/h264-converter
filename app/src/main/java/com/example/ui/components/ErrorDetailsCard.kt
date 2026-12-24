@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +45,12 @@ import androidx.compose.ui.unit.dp
  * - "Try again" — re-queues the file, when the host passes it.
  *
  * Standard Material 3 components only: Card, Text, TextButton.
+ *
+ * Native styling (v0.2.12): the card uses the DEFAULT surface
+ * colors — the old errorContainer pink fill read as a custom
+ * non-native widget (owner, Dec 23). "Error" is carried by the
+ * error icon + error-colored summary text only, the way stock
+ * Android surfaces inline errors.
  */
 @Composable
 fun ErrorDetailsCard(
@@ -58,26 +63,31 @@ fun ErrorDetailsCard(
     val context = LocalContext.current
     var copied by remember { mutableStateOf(false) }
     Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer
-        ),
         modifier = modifier
             .fillMaxWidth()
             .testTag("${testTagPrefix}_card")
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                text = summary,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.testTag("${testTagPrefix}_summary")
-            )
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Default.ErrorOutline,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(end = 8.dp)
+                )
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("${testTagPrefix}_summary")
+                )
+            }
             SelectionContainer {
                 Text(
                     text = details,
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp)

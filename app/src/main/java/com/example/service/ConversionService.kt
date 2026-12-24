@@ -50,7 +50,7 @@ class ConversionService : Service() {
                 val text = intent.getStringExtra(EXTRA_TEXT) ?: "Converting…"
                 try {
                     @Suppress("DEPRECATION")
-                    startForeground(NOTIFICATION_ID, buildNotification(text))
+                    startForeground(NOTIFICATION_ID, buildNotification(text, intent))
                     Log.i(TAG, "startForeground returned; activeNotifications=${manager?.activeNotifications?.size} channelVisible=${manager?.activeNotifications?.any { it.notification.channelId == CHANNEL_ID }}")
                 } catch (t: Throwable) {
                     Log.e(TAG, "startForeground threw", t)
@@ -59,7 +59,7 @@ class ConversionService : Service() {
             ACTION_UPDATE -> {
                 val text = intent?.getStringExtra(EXTRA_TEXT) ?: return START_NOT_STICKY
                 val manager = getSystemService(NotificationManager::class.java)
-                manager?.notify(NOTIFICATION_ID, buildNotification(text))
+                manager?.notify(NOTIFICATION_ID, buildNotification(text, intent))
                 Log.i(TAG, "ACTION_UPDATE notified; activeNotifications=${manager?.activeNotifications?.size}")
             }
             ACTION_STOP -> {
@@ -85,13 +85,28 @@ class ConversionService : Service() {
         }
     }
 
-    private fun buildNotification(text: String): Notification =
-        NotificationCompat.Builder(this, CHANNEL_ID)
+    /**
+     * The ongoing conversion notification, WITH a progress bar
+     * (v0.2.12 — before this the notification was text-only and
+     * the owner reported the missing bar). Determinate when the
+     * encoder reports a percent ([EXTRA_PERCENT] ≥ 0), otherwise
+     * indeterminate — never a fake 0%.
+     */
+    internal fun buildNotification(text: String, intent: Intent?): Notification {
+        val percent = intent?.getIntExtra(EXTRA_PERCENT, -1) ?: -1
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("ReVid")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.ic_menu_upload)
             .setOngoing(true)
-            .build()
+            .setOnlyAlertOnce(true)
+        if (percent in 0..100) {
+            builder.setProgress(100, percent, false)
+        } else {
+            builder.setProgress(100, 0, true)
+        }
+        return builder.build()
+    }
 
     companion object {
         private const val TAG = "ConversionService"
@@ -101,6 +116,7 @@ class ConversionService : Service() {
         private const val ACTION_UPDATE = "com.example.action.CONVERSION_UPDATE"
         private const val ACTION_STOP = "com.example.action.CONVERSION_STOP"
         private const val EXTRA_TEXT = "text"
+        private const val EXTRA_PERCENT = "percent"
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(
@@ -109,11 +125,13 @@ class ConversionService : Service() {
             )
         }
 
-        fun update(context: Context, text: String) {
+        /** [percent] null = progress not reported yet (indeterminate bar). */
+        fun update(context: Context, text: String, percent: Int? = null) {
             context.startService(
                 Intent(context, ConversionService::class.java)
                     .setAction(ACTION_UPDATE)
-                    .putExtra(EXTRA_TEXT, text),
+                    .putExtra(EXTRA_TEXT, text)
+                    .putExtra(EXTRA_PERCENT, percent ?: -1),
             )
         }
 

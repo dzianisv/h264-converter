@@ -49,8 +49,12 @@
   .dropdown { border:1px solid #999; border-radius:6px; padding:9px 10px; font-size:13px; display:flex; justify-content:space-between; background:#fff; margin-top:3px; }
   .advanced { border:1px solid #bbb; border-radius:8px; padding:10px 12px; margin-top:16px; background:#fafafa; font-size:13px; display:flex; justify-content:space-between; }
   .fab { position:absolute; right:16px; bottom:16px; width:52px; height:52px; border-radius:14px; background:#444; color:#fff; text-align:center; line-height:52px; font-size:26px; }
-  .errbox { background:#f6e8e8; border:1px solid #c99; border-radius:8px; padding:10px; font-size:12px; margin:6px 0 0 62px; }
+  .errbox { background:#fff; border:1px solid #bbb; border-radius:8px; padding:10px; font-size:12px; margin:6px 0 0 62px; color:#222; }
+  .errbox .errsum { color:#900; font-weight:bold; }
   .errbox .retry { display:inline-block; margin-top:8px; border:1px solid #666; border-radius:16px; padding:5px 14px; background:#fff; font-size:12px; }
+  .notif { background:#f4f4f4; border:1px solid #999; border-radius:16px; padding:10px 12px; font-size:12px; margin-top:10px; }
+  .notif .nbar { height:6px; background:#ddd; border-radius:3px; margin-top:8px; }
+  .notif .nbar > div { height:6px; background:#444; border-radius:3px; }
   .footer-links { margin-top:16px; border-top:1px solid #ddd; padding-top:8px; }
 </style>
 </head>
@@ -165,7 +169,7 @@
         <div class="field-label">Audio codec</div>
         <div class="dropdown"><span>AAC</span><span>▾</span></div>
         <div class="field-label">Encoder preset</div>
-        <div class="dropdown"><span>medium</span><span>▾</span></div>
+        <div class="dropdown"><span>veryfast</span><span>▾</span></div>
         <div class="field-label">Custom bitrate</div>
         <div class="dropdown"><span>Custom… (opens bitrate dialog)</span><span>▾</span></div>
         <div class="btn">Done</div>
@@ -195,14 +199,38 @@
           <div class="iconbtn">🗑</div>
         </div>
         <div class="errbox">
-          Error summary shown inline. “Show details” expands the full log + Copy (same ErrorDetailsCard as today).
-          <br><span class="retry">Retry</span>
+          <span class="errsum">ⓘ Encoder error</span><br>
+          Plain surface card (default Material 3 Card colors) — no pink errorContainer fill. “Show details” expands the full log in monospace onSurfaceVariant + Copy error.
+          <br><span class="retry">Try again</span>
         </div>
         <div class="btn">Convert</div>
       </div>
       <div class="fab">+</div>
     </div>
-    <p class="note">Failed row keeps today’s behaviour — summary, expandable details, Retry re-queues and starts — but as part of the single queue row, not a second card. Full error also remains on the Detail screen.</p>
+    <p class="note">Failed row keeps today’s behaviour — summary, expandable details, Retry re-queues and starts — but as part of the single queue row, not a second card. Full error also remains on the Detail screen. Native styling (owner, Dec 23): default surface Card, error shown by icon + error-colored text only — the errorContainer pink fill is removed in the app too (v0.2.12).</p>
+  </div>
+
+  <!-- (f) Notification -->
+  <div class="frame-wrap">
+    <p class="caption">(f) Notification shade — converting</p>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>▂▄▆ ●</span></div>
+      <div class="body">
+        <div style="font-size:12px;color:#666">Notification shade (pulled down)</div>
+        <div class="notif">
+          <b>ReVid</b> · now<br>
+          Converting VID_20261223_205613_786.mp4 · 42%
+          <div class="nbar"><div style="width:42%"></div></div>
+        </div>
+        <div class="notif">
+          <b>ReVid</b> · now<br>
+          Converting clip.mp4 (encoder has not reported % yet)
+          <div class="nbar"><div style="width:100%;opacity:.35"></div></div>
+          <span style="color:#666">indeterminate bar — never a fake 0%</span>
+        </div>
+      </div>
+    </div>
+    <p class="note">The foreground-service notification carries a REAL progress bar (owner, Dec 23: it was missing — the notification was text-only). Determinate setProgress(100, %) pushed on every percent change; indeterminate until the encoder reports. Added to the app in v0.2.12.</p>
   </div>
 
 </div>
