@@ -6,10 +6,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.printToLog
 import org.junit.Rule
 import org.junit.Test
 
@@ -74,11 +72,23 @@ class ProUpsellTest {
         waitUntilDisplayed { composeRule.onNodeWithText("ReVid Pro") }
         // Diagnostic (#77): the price line assert keeps failing
         // "not displayed" although the dialog code is byte-identical
-        // to v0.2.12, where it passed. Dump the semantics tree to
-        // logcat so the node's real bounds are in the run evidence,
-        // then fall back to scrolling it into view (the dialog text
-        // area scrolls when it exceeds the dialog's max height).
-        composeRule.onRoot(useUnmergedTree = true).printToLog("PRODBG")
+        // to v0.2.12, where it passed. Log the node's real bounds
+        // (onRoot() is unusable here — a dialog means two roots,
+        // run 51925825162), then fall back to scrolling it into
+        // view (the dialog text area scrolls when it exceeds the
+        // dialog's max height).
+        try {
+            val node = composeRule.onNodeWithText(
+                "One-time purchase, \\$9.99. No subscription.", substring = true
+            ).fetchSemanticsNode()
+            android.util.Log.d(
+                "PRODBG",
+                "price node boundsInWindow=${node.boundsInWindow} " +
+                    "boundsInRoot=${node.boundsInRoot} isPlaced=${node.isPlaced}"
+            )
+        } catch (e: Throwable) {
+            android.util.Log.d("PRODBG", "price node fetch failed: $e")
+        }
         try {
             composeRule.onNodeWithText(
                 "One-time purchase, \\$9.99. No subscription.", substring = true
