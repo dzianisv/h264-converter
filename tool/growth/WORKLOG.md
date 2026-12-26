@@ -1,3 +1,50 @@
+## Hourly supervisor — Dec 26, 2026 (13:40 WITA) — CATCH-UP
+
+- VERDICT — catch-up, red CI unblocked. Supervisor dark Dec 23 22:40
+  → Dec 26 13:40 WITA (~39h): cron.runs shows every slot skipped
+  "account is out of tokens for this period" (same outage class as
+  Dec 9–12 / Dec 15–17); this run is the first live one since. While
+  dark, v0.2.11 (Dec 24 06:40Z, iPhone HEVC hwaccel, PR #68), v0.2.12
+  (Dec 24 08:20Z, notification progress + native error card, PR #70)
+  and v0.3.0 (Dec 24 20:57Z, grayscale Premiere UI, PR #72) all
+  shipped — and all three smokes failed in setup, so v0.3.0 was
+  tagged with no green proof. Landing still served v0.2.10.
+- Root cause (verified live this run, issue #75): evermeet.cx returns
+  HTTP 429 to GitHub runner egress IPs — 4 smoke runs on the v0.3.0
+  head died on the ffmpeg-9.1.zip curl before any test ran
+  (51665038473, 51665201387, 51670652668 x2; the 4th attempt also
+  showed a DNS ENOTFOUND on services.gradle.org). No app code
+  implicated; no test has run since the v0.2.10 tag smoke 49207442110
+  (GREEN 11/11, Dec 14).
+- Fix this run: zips verified from this VM (200, valid, single
+  Mach-O x86_64 binary each; sha256 9962f7b3… / fe81b028…) and
+  mirrored as release ffmpeg-static-9.1 (assets 26,555,632 /
+  26,451,133 B). PR #76 (mirror the download, Stage 4 review PASS on
+  head 5dcf005, build green) merged 38c174b; Stage 5.6 post-merge
+  audit PASS, no defects. Duplicate PR #74 (retry + cache evermeet,
+  from the parallel side-chat agent) closed as superseded by 38c174b
+  — cold cache + persistent 429 made retry the weaker fix; decision
+  recorded on #74 and #75. PR #73 (landing serves v0.3.0, WL-47)
+  merged 2e91f9f, verified live: Download v0.3.0 + llms.txt v0.3.0.
+- Verification smoke 51911177777 dispatched on main @38c174b
+  (06:46:25Z): setup step "Install Android SDK components + ffprobe"
+  SUCCESS — the mirror download works, the 429 is gone. Emulator
+  test step still in progress at settle time (~07:16 UTC); #69, #71
+  and #75 stay open and close on a green 11/11 run.
+- Live state at settle: head 38c174b == origin/main, tree clean,
+  0 open PRs, 2 open issues (#69, #71 — both pending the green
+  smoke), latest release v0.3.0, landing HTTP 200 anchor v0.3.0,
+  demo clip HTTP 200 video/mp4 135,020 B, llms.txt HTTP 200 serving
+  v0.3.0. Chat read this run (chat ID direct): no founder reply
+  since the 10:40 Dec 14 v0.2.10 delivery. WL-50(b) sign-in, WL-36
+  sandbox buy, WL-40 token still founder-held, past due Dec 22,
+  already asked, no re-ask. Product file updated to v0.3.0 this run.
+- Criterion moved: landing live now GREEN on v0.3.0; latest-release
+  smoke 11/11 still unproven (run in flight). Drift cut: none.
+- NEXT (14:40 run): verify smoke 51911177777; on green close #69,
+  #71, #75 with the run as evidence; WL-50(b) sign-in still the only
+  founder-held item on the publish path.
+
 ## Hourly supervisor — Dec 23, 2026 (22:40 WITA)
 
 - VERDICT — no-op verify. No repo state change since 21:40 except
