@@ -27,15 +27,23 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
           # Homebrew no longer ships ffmpeg bottles for Intel macOS, so
           # `brew install ffmpeg` builds from source (~40-60 min, #63).
-          # Use evermeet.cx static Intel builds instead (verified
-          # 2026-12-14: ffmpeg-9.1.zip / ffprobe-9.1.zip, Mach-O 64-bit
-          # x86_64, ~26 MB each). Fails loudly if the download or the
-          # binaries are broken — no silent fallback to brew.
+          # evermeet.cx static Intel builds were used before, but
+          # evermeet.cx returns HTTP 429 to GitHub runner egress IPs
+          # (4 smoke failures Dec 24-26, #75) — so the zips are mirrored
+          # as assets of the ffmpeg-static-9.1 release in this repo
+          # (github.com does not 429 its own runners). Source:
+          # https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip (sha256
+          # 9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a)
+          # and ffprobe-9.1.zip (sha256
+          # fe81b028c213d6387a5c6b315692b3ceddcd31eb6dae55bbcae257a862573918),
+          # verified 2026-12-26: single Mach-O 64-bit x86_64 binary each.
+          # Fails loudly if the download or the binaries are broken —
+          # no silent fallback to brew.
           if [ "$(uname)" = "Darwin" ]; then
             FFDIR="$HOME/ffmpeg-static"
             mkdir -p "$FFDIR"
-            curl -fsSL -o /tmp/ffmpeg.zip https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip
-            curl -fsSL -o /tmp/ffprobe.zip https://evermeet.cx/ffmpeg/ffprobe-9.1.zip
+            curl -fsSL -o /tmp/ffmpeg.zip https://github.com/dzianisv/h264-converter/releases/download/ffmpeg-static-9.1/ffmpeg-9.1.zip
+            curl -fsSL -o /tmp/ffprobe.zip https://github.com/dzianisv/h264-converter/releases/download/ffmpeg-static-9.1/ffprobe-9.1.zip
             unzip -o -q /tmp/ffmpeg.zip -d "$FFDIR"
             unzip -o -q /tmp/ffprobe.zip -d "$FFDIR"
             chmod +x "$FFDIR/ffmpeg" "$FFDIR/ffprobe"
