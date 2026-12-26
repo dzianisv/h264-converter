@@ -1,3 +1,14 @@
+## Hourly supervisor — Dec 26, 2026 (18:40 WITA)
+
+- VERDICT — v0.3.1 VERIFIED GREEN, 0 open issues, 0 open PRs. Verification smoke 51930960998 on main @580adf6 (PR #88 price-escape re-fix): SUCCESS, completed 09:53:46Z — HTML report 13 tests, 0 failures, 0 skipped, 100% successful, 6m38s; textproto 14 PASSED incl. suite entry, 0 FAILED, exit code 0 (smoke-evidence artifact downloaded + read this run). App-code identity vs tag 30192f2 verified this run: `git diff 30192f2 580adf6 -- app/src/main/` = 0 lines — only the CI workflow, the test file, whatsnew, WORKLOG and the autopublish script differ. Proves the tagged v0.3.1 code.
+- Verification smoke 51929725848 (main @9b56d6c) FAILED on adb-boot infra, zero tests ran — superseded by the green re-run on current main; no re-run of it needed. Tag smoke 51923621230 still failed (infra) — superseded by the main-smoke + identity proof, per the 17:40 decision.
+- #77 CLOSED 10:29:23Z with the run as evidence (root cause final: the price assertion's expected substring — PR #79 fixed it, PR #85 re-doubled the backslash from a stale local copy, PR #88 re-fixed). #81 CLOSED 10:29:26Z — the 10:25Z coordinator handoff's "stays OPEN" verdict was superseded 4 min later by PR #90 (merged 10:29:07Z, store-01..05 swapped to the v0.3.0 UI captures; verified this run: store-01-launch.png 103469→90554 B). PR #87 also closed (0 open PRs verified this run).
+- Landing anchor v0.3.1 (PR #89, merge 0450b07; HTTP 200, verified this run). llms.txt was still serving v0.3.0 — fixed this run: PR #91 (one line, docs-only, self-check recorded) merged 1b4fe84, CI build 51936322878 pass, Pages deploy 51936608117; live llms.txt now serves v0.3.1 (verified by curl this run). First push hit the cron-shell git-config quirk (could not read Username), retried with GIT_CONFIG_GLOBAL=/home/hatch/.gitconfig.
+- Live state at settle: head 1b4fe84 == origin/main, tree clean, 0 open issues, 0 open PRs, last 5 CI success (latest 51936608117 pages, 51936322878 PR #91 build), latest release v0.3.1, landing HTTP 200 anchor v0.3.1, llms.txt HTTP 200 serving v0.3.1.
+- Chat read this run (chat ID direct): no founder reply since the 10:40 Dec 14 v0.2.10 delivery; newest turns are the Dec 26 10:25Z coordinator handoff (v0.3.1 verified report) and the 09:19:36Z unblock-sweep push, both answered by this run's verification. WL-50(b) sign-in, WL-36 sandbox buy, WL-40 token still founder-held, past due Dec 22, already asked, no re-ask. Chat report sent this run (v0.3.1 verified + 0 open issues).
+- Criterion moved: latest-release smoke now GREEN 13/13 — v0.3.1 verified; zero-open-issues GREEN (0 open). Drift cut: none.
+- NEXT (19:40 run): routine verify; WL-50(b) sign-in still the only founder-held item on the publish path; production candidate is now v0.3.1.
+
 ## Hourly supervisor — Dec 26, 2026 (17:40 WITA)
 
 - VERDICT — #77 root-caused from the smoke artifacts; fix merged; verification smoke in flight. v0.3.1 still NOT verified.
