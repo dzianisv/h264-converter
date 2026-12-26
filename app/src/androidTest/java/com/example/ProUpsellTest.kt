@@ -86,11 +86,11 @@ class ProUpsellTest {
         composeRule.onAllNodes(isRoot()).printToLog("PRODBG")
         try {
             composeRule.onNodeWithText(
-                "One-time purchase, \\$9.99. No subscription.", substring = true
+                "One-time purchase, \$9.99. No subscription.", substring = true
             ).assertIsDisplayed()
         } catch (e: AssertionError) {
             composeRule.onNodeWithText(
-                "One-time purchase, \\$9.99. No subscription.", substring = true
+                "One-time purchase, \$9.99. No subscription.", substring = true
             ).performScrollTo().assertIsDisplayed()
         }
         composeRule.onNodeWithTag("buy_pro_button").assertIsNotEnabled()
