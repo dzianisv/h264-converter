@@ -2,11 +2,11 @@ package com.example
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.printToLog
@@ -78,7 +78,12 @@ class ProUpsellTest {
         // logcat so the node's real bounds are in the run evidence,
         // then fall back to scrolling it into view (the dialog text
         // area scrolls when it exceeds the dialog's max height).
-        composeRule.onRoot(useUnmergedTree = true).printToLog("PRODBG")
+        // onRoot() cannot be used here: with the upsell Dialog open
+        // there are two semantics roots (activity + dialog popup)
+        // and onRoot() asserts exactly one (smoke 51925825162 failed
+        // 12/13 on this line itself). onAllNodes(isRoot()) dumps
+        // every root without that assertion.
+        composeRule.onAllNodes(isRoot()).printToLog("PRODBG")
         try {
             composeRule.onNodeWithText(
                 "One-time purchase, \\$9.99. No subscription.", substring = true
