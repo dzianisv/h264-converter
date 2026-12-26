@@ -3,6 +3,7 @@ package com.example
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -31,6 +32,15 @@ class ProUpsellTest {
     /** Opens the top-bar overflow menu and clicks the tagged item. */
     private fun clickOverflowItem(tag: String) {
         composeRule.onNodeWithTag("queue_overflow_button").performClick()
+        // The DropdownMenu is a popup: on a loaded emulator its content
+        // can compose a beat after the click, and assertIsDisplayed
+        // does not wait (v0.3.0 smoke run 51911177777: the second menu
+        // open raced the popup and failed "not displayed"). Menu items
+        // are only composed while the menu is expanded, so existence
+        // is the waitable signal.
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag(tag).assertIsDisplayed()
         composeRule.onNodeWithTag(tag).performClick()
     }
