@@ -20,8 +20,10 @@ no access from here.)
 
 ## Brand
 
-- Mark: film strip curling into a circular convert arrow, cyan (#22D3EE) to
-  purple (#8B5CF6) on navy (#0F172A). Already the launcher icon — keep it.
+- Mark: film strip curling into a circular convert arrow, monochrome
+  white on charcoal (#1A1A1A) — redrawn Dec 26, 2026 to match the
+  v0.3.0 grayscale Premiere UI (owner: white/black/gray only, no
+  color). Source art: `tool/play-store/icon-src/`.
 - Voice: plain. "Convert any video. On your device. No ads."
 - The promise that makes it different from the top converters: everything
   happens on the phone. No upload, no account, no watermark, no ads.
@@ -50,7 +52,12 @@ WHAT YOU CAN DO
 BUILT FOR REAL USE
 - Share a video from Files or Gallery straight into the converter
 - Real progress while it converts; open and share when it's done
-- Dark mode included
+- Hardware acceleration — iPhone HEVC clips convert at full speed
+- Premiere-style dark interface in black, white and gray
+
+REVID PRO (one-time purchase, no subscription)
+- Batch conversion — add many videos, or a whole folder, at once
+- Background conversion while you use other apps
 
 PRIVACY
 ReVid has no account, no ads, and no tracking. Conversion runs entirely
@@ -64,7 +71,7 @@ convert video to mp4, video converter no ads, offline video converter
 
 ## Assets (in tool/play-store/)
 
-- `icon-512.png` — 512×512 store icon (the existing mark)
+- `icon-512.png` — 512×512 store icon (monochrome mark, Dec 26, 2026)
 - `feature-graphic-1024x500.png` — 1024×500 feature graphic
 - `store-01-launch.png` — 1080×1920, "Convert any video"
 - `store-02-queue.png` — 1080×1920, "A whole queue, one tap"
