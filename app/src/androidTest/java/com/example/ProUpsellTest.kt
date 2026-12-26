@@ -40,7 +40,7 @@ class ProUpsellTest {
         // Fresh install on the emulator: not Pro.
         clickOverflowItem("get_pro_button")
         composeRule.onNodeWithText("ReVid Pro").assertIsDisplayed()
-        composeRule.onNodeWithText("One-time purchase, \\$9.99. No subscription.", substring = true)
+        composeRule.onNodeWithText("One-time purchase, \$9.99. No subscription.", substring = true)
             .assertIsDisplayed()
         composeRule.onNodeWithTag("buy_pro_button").assertIsNotEnabled()
         composeRule.onNodeWithText("Not now").performClick()
