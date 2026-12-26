@@ -1,0 +1,4 @@
+• Grayscale Premiere-style interface — black, white, gray
+• Hardware acceleration: iPhone HEVC clips convert at full speed
+• Progress bar in the conversion notification
+• Error details in a clean native dialog
