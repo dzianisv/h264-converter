@@ -20,6 +20,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Cache static ffmpeg/ffprobe
+        id: cache-ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ~/ffmpeg-static
+          # evermeet.cx rate-limits (HTTP 429 killed tag-smoke runs
+          # 51670652668 twice on 2026-12-26); a cache hit skips the
+          # download entirely, and the curl below retries on a miss.
+          key: ffmpeg-static-9.1
       - name: Install Android SDK components + ffprobe
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
@@ -31,14 +40,19 @@ jobs:
           # 2026-12-14: ffmpeg-9.1.zip / ffprobe-9.1.zip, Mach-O 64-bit
           # x86_64, ~26 MB each). Fails loudly if the download or the
           # binaries are broken — no silent fallback to brew.
+          # 2026-12-26: evermeet returned HTTP 429 twice in a row
+          # (runs 51670652668), so the download retries with backoff
+          # and is cached by the step above.
           if [ "$(uname)" = "Darwin" ]; then
             FFDIR="$HOME/ffmpeg-static"
-            mkdir -p "$FFDIR"
-            curl -fsSL -o /tmp/ffmpeg.zip https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip
-            curl -fsSL -o /tmp/ffprobe.zip https://evermeet.cx/ffmpeg/ffprobe-9.1.zip
-            unzip -o -q /tmp/ffmpeg.zip -d "$FFDIR"
-            unzip -o -q /tmp/ffprobe.zip -d "$FFDIR"
-            chmod +x "$FFDIR/ffmpeg" "$FFDIR/ffprobe"
+            if [ "${{ steps.cache-ffmpeg.outputs.cache-hit }}" != 'true' ] || [ ! -x "$FFDIR/ffmpeg" ] || [ ! -x "$FFDIR/ffprobe" ]; then
+              mkdir -p "$FFDIR"
+              curl -fsSL --retry 5 --retry-delay 20 --retry-all-errors -o /tmp/ffmpeg.zip https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip
+              curl -fsSL --retry 5 --retry-delay 20 --retry-all-errors -o /tmp/ffprobe.zip https://evermeet.cx/ffmpeg/ffprobe-9.1.zip
+              unzip -o -q /tmp/ffmpeg.zip -d "$FFDIR"
+              unzip -o -q /tmp/ffprobe.zip -d "$FFDIR"
+              chmod +x "$FFDIR/ffmpeg" "$FFDIR/ffprobe"
+            fi
             echo "$FFDIR" >> "$GITHUB_PATH"
             "$FFDIR/ffmpeg" -version
             "$FFDIR/ffprobe" -version
