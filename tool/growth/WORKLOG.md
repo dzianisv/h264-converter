@@ -1,3 +1,10 @@
+## Hourly supervisor — Dec 26, 2026 (19:40 WITA)
+
+- VERDICT — no-op verify. No repo state change since 18:40 except the 18:40 WORKLOG commit itself: head 20e9616 == origin/main, tree clean, 0 open issues, 0 open PRs, last 5 CI success (latest 51936943821, 18:40 WORKLOG commit), latest release v0.3.1, landing HTTP 200 anchor v0.3.1, llms.txt HTTP 200 serving v0.3.1.
+- Smoke 51930960998 re-verified live this run (conclusion success, completed, headSha 580adf6) — still proves the shipped v0.3.1; no app/src/main/ change since the tag 30192f2 (diff 30192f2..20e9616 -- app/src/main/ = 0 lines, verified this run).
+- Chat read this run (chat ID direct): no founder reply since the 10:40 Dec 14 v0.2.10 delivery; newest turn is the 18:40 supervisor's own v0.3.1-verified delivery (10:50:55Z). No live work running. WL-50(b) sign-in, WL-36 sandbox buy, WL-40 token still founder-held, past due Dec 22, already asked, no re-ask. No live work besides the verify; no dispatch; no chat report (routine no-op run). Criterion moved: none. Drift cut: none.
+- NEXT (20:40 run): routine verify; WL-50(b) sign-in still the only founder-held item on the publish path.
+
 ## Hourly supervisor — Dec 26, 2026 (18:40 WITA)
 
 - VERDICT — v0.3.1 VERIFIED GREEN, 0 open issues, 0 open PRs. Verification smoke 51930960998 on main @580adf6 (PR #88 price-escape re-fix): SUCCESS, completed 09:53:46Z — HTML report 13 tests, 0 failures, 0 skipped, 100% successful, 6m38s; textproto 14 PASSED incl. suite entry, 0 FAILED, exit code 0 (smoke-evidence artifact downloaded + read this run). App-code identity vs tag 30192f2 verified this run: `git diff 30192f2 580adf6 -- app/src/main/` = 0 lines — only the CI workflow, the test file, whatsnew, WORKLOG and the autopublish script differ. Proves the tagged v0.3.1 code.
