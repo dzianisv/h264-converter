@@ -45,18 +45,40 @@ class ProUpsellTest {
         composeRule.onNodeWithTag(tag).performClick()
     }
 
+    /**
+     * assertIsDisplayed does not wait, and dialog content can take a
+     * beat to settle on the loaded CI emulator: v0.3.0 smoke run
+     * 51911177777 failed on a menu item, run 51918130963 got past the
+     * menu and failed on this dialog's price line instead — same
+     * class. Wait-retry the visibility assert (the assertion itself
+     * is unchanged and must still hold inside the window).
+     */
+    private fun waitUntilDisplayed(interaction: () -> androidx.compose.ui.test.SemanticsNodeInteraction) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            try {
+                interaction().assertIsDisplayed()
+                true
+            } catch (e: AssertionError) {
+                false
+            }
+        }
+    }
+
     @Test
     fun freeUserSeesUpsellAndPurchaseIsDisabledWithoutPlay() {
         // Fresh install on the emulator: not Pro.
         clickOverflowItem("get_pro_button")
-        composeRule.onNodeWithText("ReVid Pro").assertIsDisplayed()
-        composeRule.onNodeWithText("One-time purchase, \$9.99. No subscription.", substring = true)
-            .assertIsDisplayed()
+        waitUntilDisplayed { composeRule.onNodeWithText("ReVid Pro") }
+        waitUntilDisplayed {
+            composeRule.onNodeWithText(
+                "One-time purchase, \\$9.99. No subscription.", substring = true
+            )
+        }
         composeRule.onNodeWithTag("buy_pro_button").assertIsNotEnabled()
         composeRule.onNodeWithText("Not now").performClick()
 
         // The whole-folder entry opens the same upsell for free users.
         clickOverflowItem("add_folder_button")
-        composeRule.onNodeWithText("ReVid Pro").assertIsDisplayed()
+        waitUntilDisplayed { composeRule.onNodeWithText("ReVid Pro") }
     }
 }
