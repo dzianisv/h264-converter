@@ -376,6 +376,17 @@ per app, from the live Play listings) — the ranking below held:
   sees ads and is asked to pay again — the paywall surprise-charge
   theme again. Next pass: fwit growth + whether its first ratings
   land; leader re-check from Play directly.
+- RE-CHECKED Dec 27, 2026 (daily growth sweep, catch-up — search results
+  crawled Dec 17–25): LEADER `com.inverseai.video_converter` flat —
+  Play-side 4.5★, ~216.9K ratings (216,848–216,946 across crawls; Dec 21
+  was 216,934), no new version exposed; Inverse AI's own site (crawled
+  ~Dec 25) claims 20.74M installs, 4.66 · 216,589 ratings. AppBrain still
+  stale at 209,690 / Jan 5, 2026 (last crawl 25 days ago) — keep using
+  Play-side numbers. fwit: NO fresh numbers — the AppBrain snapshot
+  surfaced today was last crawled ~Dec 3 (15K installs, v2.9.8 Nov 18),
+  older than the Dec 20 crawl (18K, v2.10.3 Dec 13); do NOT read 15K as
+  a drop. No material competitor move. Next pass: fwit AppBrain
+  re-crawl + first ratings; leader version check if Play exposes it.
 - RE-CHECKED Dec 21, 2026 (daily growth sweep, Play pages crawled
   Dec 21 01:49 UTC): LEADER `com.inverseai.video_converter` 4.5122★,
   216,934 ratings — vs Dec 9 Play-side 216,848–216,902, +32–86 in 12

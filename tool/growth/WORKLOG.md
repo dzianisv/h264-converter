@@ -1,3 +1,31 @@
+## Daily growth sweep — Dec 27, 2026 (09:48 WITA) — CATCH-UP
+
+Catch-up: last sweep Dec 23; Dec 24–26 sweeps skipped on the token
+outage (same class as Dec 9–12 / Dec 15–17) — this run is the first
+sweep since. Triage clean: 0 open issues, 0 open PRs, last 8 CI runs
+success (latest 52039470731, 09:40 supervisor commit). Latest release
+v0.3.1 (Dec 26 08:49 UTC); verification smoke 51930960998 SUCCESS
+re-verified this run — still proves the shipped code (main @580adf6,
+app code identical to tag 30192f2). Landing HTTP 200 serving v0.3.1,
+llms.txt HTTP 200 serving v0.3.1 (verified this run). Head 4f5a7e7 ==
+origin/main, tree clean at run start. (Body's "v0.2.1 smoke re-run" is
+stale wording — the current smoke is v0.3.1's 51930960998.)
+New since the Dec 23 sweep, already recorded by the Dec 26 supervisor
+catch-ups: v0.2.11, v0.2.12, v0.3.0, v0.3.1 shipped; #69, #71, #75,
+#77, #81, #83 all closed; landing + llms.txt moved to v0.3.1. No new
+issue since.
+Growth work: competitor re-check — leader flat (~216.9K ratings,
+Play crawls Dec 17–22; AppBrain still stale at 209,690); fwit fresh
+numbers unavailable (AppBrain snapshot last crawled ~Dec 3, older
+than the Dec 20 crawl — 15K in it is NOT a drop from 18K). No material
+competitor move; detail in competitors.md. All open rows remain
+founder-gated or deferred (WL-01/09/10/15/30/36/40/42/50); WL-50(b)
+sign-in, WL-36 sandbox buy and WL-40 token past due Dec 22 — still
+founder-held, already asked, no duplicate ask. No chat report
+(nothing changed that needs him). Criterion check: no release
+criterion moved this run (publish still waits on WL-50(b) sign-in);
+nothing cut as drift.
+
 ## Hourly supervisor — Dec 27, 2026 (09:40 WITA)
 
 - VERDICT — no-op verify. No repo state change since 08:40 except the 08:40 WORKLOG commit itself: head 70e90df == origin/main, tree clean, 0 open issues, 0 open PRs, last 5 CI success (latest 52032991022, 08:40 WORKLOG commit), latest release v0.3.1, landing HTTP 200 anchor v0.3.1, llms.txt HTTP 200 serving v0.3.1.

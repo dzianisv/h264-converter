@@ -41,7 +41,13 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
   covered + top core fight "convert video to mp4" covered + secondary
   "trim video android" / "video trimmer" covered
   (verified Nov 15 — latest article trim-video.html HTTP 200).
-- Latest build: v0.2.10 (tag; Release published Dec 14, 2026 03:44 UTC,
+- Latest build: v0.3.1 (tag 30192f2; Release published Dec 26, 2026
+  08:49 UTC; verification smoke 51930960998 GREEN 13/13 Dec 26 on
+  main @580adf6, app code identical to the tag — #69 notification
+  progress + error card, #71 grayscale Premiere UI, #75 evermeet
+  mirror, #77 ProUpsell price-escape re-fix, #81 monochrome icon +
+  listing refresh; landing + llms.txt serve v0.3.1, verified Dec 27).
+  Previous: v0.2.10 (tag; Release published Dec 14, 2026 03:44 UTC,
   APK 51,300,056 B + AAB 32,399,528 B, stable-keystore signed — SHA256
   34:2B:27:A8:…:D1:BA:F7; tag smoke GREEN on run 49207442110 Dec 14, 11/11 —
   #61 trim-preview aspect fix + #63 smoke ffprobe fix; v0.2.9 AAB live on the internal track since
@@ -87,7 +93,7 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
 | --- | --- | --- |
 | Downloads | unknown | 100 |
 | Play rating | unknown | 4.5+ |
-| Open GitHub issues | 0 (verified Dec 23, 09:48 WITA: `gh issue list` empty; #61 closed Dec 14 on tag-smoke green) | 0 |
+| Open GitHub issues | 0 (verified Dec 27, 09:48 WITA: `gh issue list` empty; #69/#71/#75/#77/#81/#83 closed Dec 26) | 0 |
 | Sentry repeats | n/a (not installed) | 0 |
 | Store listing conversion | unknown | measure at 100 installs |
 | Activation (first real conversion) | unknown | measure at 100 installs |
