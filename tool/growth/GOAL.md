@@ -93,7 +93,7 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
 | --- | --- | --- |
 | Downloads | unknown | 100 |
 | Play rating | unknown | 4.5+ |
-| Open GitHub issues | 0 (verified Dec 27, 17:48 PST: `gh issue list` empty; #69/#71/#75/#77/#81/#83 closed Dec 26) | 0 |
+| Open GitHub issues | 0 (verified Dec 28, 09:48 WITA: `gh issue list` empty; #69/#71/#75/#77/#81/#83 closed Dec 26) | 0 |
 | Sentry repeats | n/a (not installed) | 0 |
 | Store listing conversion | unknown | measure at 100 installs |
 | Activation (first real conversion) | unknown | measure at 100 installs |
@@ -627,3 +627,78 @@ unnoticed.
    check runs (WL-40 token half). Due Dec 22.
    (WL-30 proceed/stop still unanswered since Nov 16; WL-01 Sentry
    DSN still open since Nov 19 — carried, not one of the three.)
+
+### Week 7 reflection — Dec 28, 2026 (covers Dec 21–27)
+
+Stage 0 — pre-launch, not on Play publicly. One blocker: Play Console
+sign-in — no saved login exists for vibeteaichnologies@gmail.com
+(the developer-account owner), so the founder must sign in himself;
+asked Dec 13, due Dec 22, now 6 days past due. The production
+release itself was CONFIRMED Dec 13 — WL-50(b) awaits his sign-in,
+not a confirm.
+
+**1. Scoreboard — this week vs last week.**
+
+| Metric | This week | Last week |
+| --- | --- | --- |
+| Downloads | unknown (not on Play publicly; internal track only) | unknown |
+| Play rating / reviews | unknown (not on Play publicly) | unknown |
+| Open GitHub issues | 0 (verified Dec 28, 09:48 WITA: `gh issue list` empty) | 0 |
+| Open PRs | 0 (verified Dec 28, 09:48 WITA) | 0 |
+| Sentry repeats | n/a (not installed, WL-01) | n/a |
+| Support queue age | none (no channel yet) | none |
+| Releases shipped | 4 (v0.2.11, v0.2.12, v0.3.0 Dec 24; v0.3.1 Dec 26) | 1 (v0.2.10) |
+| Useful articles live | 10 (unchanged) | 10 |
+| CI (last 5 runs) | green (latest 52204289684, Dec 28 09:40 WITA) | green |
+| Open Work Log rows | 9, all founder-gated or deferred | 9 |
+
+**2. What worked.**
+
+- 4 releases in 3 days (Dec 24–26): v0.2.11 → v0.3.1; 6 issues
+  closed Dec 26 (#69/#71/#75/#77/#81/#83); v0.3.1 tag smoke
+  51930960998 GREEN 13/13 Dec 26 — the busiest shipping week yet.
+- Loop held through the Dec 23–26 token outage: Dec 27 daily loop +
+  growth sweep ran as catch-ups, verified 0 open issues/PRs, CI
+  green, landing + llms.txt serving v0.3.1; supervisor settled every
+  hour Dec 27 (22 runs) with no repair settle needed.
+- Landing + llms.txt verified serving v0.3.1 Dec 27 and again this
+  run (HTTP 200, verified Dec 28 09:48 WITA).
+- Unblock push Dec 26 named the next publish-path credential
+  precisely (PLAY_STORE_SERVICE_ACCOUNT_JSON) and the Dec 27 11:40
+  §2 test proved it unrecoverable from every store — the ask to the
+  founder is now exact, not vague.
+
+**3. What did not.**
+
+- WL-50(b) sign-in still open — 15 days since asked Dec 13, 6 days
+  past its Dec 22 due date; no founder reply since the Dec 14 10:40
+  v0.2.10 delivery. The app is still Stage 0 and every Play number
+  is still unknown.
+- WL-36 sandbox Pro buy and WL-40 Bitwarden token missed their
+  Dec 22 dates — past due, third week running.
+- Token outage Dec 23–26: daily loop / growth sweep skipped
+  Dec 24–26, three days of verification lost (resumed Dec 27).
+- Dec 27 daily loop closed the dispatched external-skill validator
+  before it finished and re-did its check by hand — wasted effort,
+  no new information.
+- Competitor re-check Dec 27: fwit numbers unavailable (AppBrain
+  snapshot last crawled ~Dec 3, stale); leader flat ~216.9K ratings.
+- Directory submissions: 0 completed (WL-30) — proceed/stop question
+  unanswered since Nov 16 (42 days).
+- Article lane exhausted at 10; no new articles this week.
+
+**4. Support.** No channel, no reviews yet (Stage 0). Top complaint:
+none new. The Dec 13 report (#61, trim preview showing 9:16 as
+16:9) stays closed; v0.3.1 shipped with no new user report this week.
+
+**5. Next three actions.**
+
+1. Founder — sign in to Play Console as vibeteaichnologies@gmail.com
+   so the confirmed production release can be created and sent for
+   review (WL-50(b)). Due Dec 29.
+2. Founder — copy of PLAY_STORE_SERVICE_ACCOUNT_JSON (asked Dec 26,
+   unblock push; proven absent from every store Dec 27). Due Dec 29.
+3. Founder — sandbox Pro buy from the internal-track install on his
+   device (WL-36). Due Dec 29.
+   (WL-40 Bitwarden token, due Dec 22, still open — carried, not one
+   of the three; WL-30 proceed/stop still unanswered since Nov 16.)
