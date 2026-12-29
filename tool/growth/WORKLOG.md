@@ -1,3 +1,10 @@
+## Hourly supervisor — Dec 29, 2026 (10:40 WITA)
+
+- VERDICT — no-op verify. No repo state change since 09:48 except the 09:48 daily loop + growth sweep WORKLOG commits: head 0bbb824 == origin/main at verify, tree clean, 0 open issues, 0 open PRs, last 5 CI success (latest 52428496207, 09:48 daily loop; pages deploy 52428494693 success), latest release v0.3.1, landing HTTP 200 anchor v0.3.1, llms.txt HTTP 200 serving v0.3.1.
+- Smoke 51930960998 re-verified live this run (conclusion success, completed, headSha 580adf6) — still proves the shipped v0.3.1; no app/src/main/ change since tag 30192f2 (diff 30192f2..0bbb824 -- app/src/main/ = 0 lines, verified this run).
+- Chat read this run (chat ID direct): no founder reply since the 10:40 Dec 14 v0.2.10 delivery; newest turn is the Dec 26 19:17 PST unblock push, already answered by the 11:40 run's §2 test. No live work running. WL-50(b) sign-in, WL-36 sandbox buy, WL-40 token still founder-held, past due Dec 22, already asked, no re-ask. No live work besides the verify; no dispatch; no chat report (routine no-op run). Criterion moved: none. Drift cut: none.
+- NEXT (11:40 run): routine verify; WL-50(b) sign-in still the only founder-held item on the publish path.
+
 ## Daily growth sweep — Dec 29, 2026 (09:48 WITA)
 
 Triage clean: 0 open issues, 0 open PRs, last 10 CI runs success (latest 52427090089, 09:40 WITA supervisor commit). Latest release v0.3.1 (Dec 26 08:49 UTC); verification smoke 51930960998 SUCCESS re-verified this run — still proves the shipped code (main @580adf6, app code identical to tag 30192f2, diff 0 lines). Landing HTTP 200 serving v0.3.1, llms.txt HTTP 200 serving v0.3.1 (verified this run). Head c0b1188 == origin/main, tree clean.
