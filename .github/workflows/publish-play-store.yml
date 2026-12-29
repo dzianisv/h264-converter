@@ -64,8 +64,9 @@ jobs:
           echo "Publishing tag: $(grep '^tag=' "$GITHUB_OUTPUT" | cut -d= -f2)"
 
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.tag.outputs.tag }}
+        # Always the default branch, never the release tag: an old tag's
+        # tree predates the publish tooling (distribution/whatsnew,
+        # tools/promote_play_release.py) and the upload step fails.
 
       - name: Require Play service account secret
         env:
