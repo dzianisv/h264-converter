@@ -3,6 +3,7 @@ package com.example.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -260,6 +261,7 @@ fun SettingsScreen(
 
             Button(
                 onClick = onDone,
+                modifier = Modifier.height(40.dp),
                 shape = PremiereSquare,
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 modifier = Modifier

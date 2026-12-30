@@ -363,6 +363,7 @@ fun DetailScreen(
                         ) {
                             Button(
                                 onClick = { openVideoFile(context, status.result.filePath, status.result.fileUri) },
+                                modifier = Modifier.height(40.dp),
                                 shape = PremiereSquare,
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                                 modifier = Modifier.testTag("detail_open_button")
@@ -438,6 +439,7 @@ fun DetailScreen(
                             viewModel.requeueItem(item.id)
                             viewModel.startQueue(fromId = item.id)
                         },
+                        modifier = Modifier.height(40.dp),
                         shape = PremiereSquare,
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         modifier = Modifier
