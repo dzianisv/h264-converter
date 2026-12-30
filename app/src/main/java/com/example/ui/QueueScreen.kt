@@ -283,7 +283,6 @@ fun QueueScreen(
                 if (queue.isEmpty()) {
                     item {
                         VideoPickerCard(
-                            onPickVideoClick = onPickVideo,
                             onTrySampleClick = { viewModel.loadSampleVideo() }
                         )
                     }
