@@ -18,3 +18,14 @@ Advanced stays collapsed: Video codec · Audio codec · Encoder preset · Custom
 Detail (g) concept: program monitor (real preview frame, play/pause, white timecode overlay), transport Mark In / Mark Out, timeline ruler with in/out handles over the stock RangeSlider; frame re-extracts as handles move; exact-time dialog unchanged.
 Notification (f): system shade styling; the determinate/indeterminate progress bar (shipped v0.2.12) is white on charcoal.
 Feature map vs v0.3 NOTES — all present, none dropped, none added: container (MP4/MKV/MOV/WebM), video codec, audio codec, quality, encoder preset, custom bitrate, trim (preview/RangeSlider/exact-time), queue add/remove/start-all, per-file convert, History/Recent + clear-all, Pro folder batch + Get Pro + upsell dialog, sample clip, Done Open/Share, failed details/Copy/Retry, background conversion notification with progress.
+
+## Accent rule (v0.4.3, owner correction 2026-12-30)
+
+Premiere's blue (#2680EB) is an ACCENT, never a fill: it marks the
+selected tab, the playhead, the trim slider's active range and
+thumbs, and readout values (IN timecode, steppers). Buttons — the
+Convert/Open/Done CTAs, the + FAB, Mark In/Out — are CHARCOAL
+(PremiereColors.ButtonFace #2D2D2D) with light text (#F2F2F2),
+exactly like Premiere's own buttons. v0.4.0–v0.4.2 shipped the
+primary blue as the CTA fill; the owner rejected it: "Blue button
+is not a style of Adobe."

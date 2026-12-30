@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -364,8 +365,12 @@ fun DetailScreen(
                             Button(
                                 onClick = { openVideoFile(context, status.result.filePath, status.result.fileUri) },
                                 shape = PremiereSquare,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = PremiereColors.ButtonFace,
+                                    contentColor = PremiereColors.ButtonFaceText
+                                ),
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                                modifier = Modifier.testTag("detail_open_button")
+                                modifier = Modifier.height(40.dp).testTag("detail_open_button")
                             ) {
                                 Text("Open")
                             }
@@ -439,8 +444,13 @@ fun DetailScreen(
                             viewModel.startQueue(fromId = item.id)
                         },
                         shape = PremiereSquare,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = PremiereColors.ButtonFace,
+                            contentColor = PremiereColors.ButtonFaceText
+                        ),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         modifier = Modifier
+                            .height(40.dp)
                             .fillMaxWidth()
                             .testTag("detail_convert_button")
                     ) {
