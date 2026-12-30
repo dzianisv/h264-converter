@@ -248,7 +248,6 @@ fun QueueScreen(
             if (canStart) {
                 Button(
                     onClick = { viewModel.startQueue() },
-                    modifier = Modifier.height(40.dp),
                     shape = PremiereSquare,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = PremiereColors.ButtonFace,
@@ -256,6 +255,7 @@ fun QueueScreen(
                     ),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     modifier = Modifier
+                        .height(40.dp)
                         .fillMaxWidth()
                         .testTag("play_queue_button")
                         .semantics { contentDescription = "Start converting queue" }

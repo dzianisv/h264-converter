@@ -263,7 +263,6 @@ fun SettingsScreen(
 
             Button(
                 onClick = onDone,
-                modifier = Modifier.height(40.dp),
                 shape = PremiereSquare,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PremiereColors.ButtonFace,
@@ -271,6 +270,7 @@ fun SettingsScreen(
                 ),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 modifier = Modifier
+                    .height(40.dp)
                     .fillMaxWidth()
                     .testTag("settings_done_button")
             ) {
