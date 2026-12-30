@@ -51,6 +51,7 @@ import com.example.model.encoderPresetOptions
 import com.example.model.videoCodecsFor
 import com.example.ui.components.PremiereWorkspaceBar
 import com.example.ui.components.Workspace
+import com.example.ui.theme.PremiereSquare
 import kotlin.math.roundToInt
 
 /**
@@ -135,7 +136,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -258,6 +259,7 @@ fun SettingsScreen(
 
             Button(
                 onClick = onDone,
+                shape = PremiereSquare,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("settings_done_button")

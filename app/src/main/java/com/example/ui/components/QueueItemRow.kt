@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,16 +78,20 @@ fun QueueItemRow(
     Column(modifier = modifier.fillMaxWidth()) {
         ListItem(
             modifier = Modifier
+                .border(1.dp, MaterialTheme.colorScheme.outline)
                 .clickable(onClick = onClick)
                 .testTag("queue_item_${item.id}"),
+            colors = androidx.compose.material3.ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
             leadingContent = {
-                Box(modifier = Modifier.size(56.dp)) {
+                Box(modifier = Modifier.size(48.dp)) {
                     if (video.thumbnailBitmap != null) {
                         Image(
                             bitmap = video.thumbnailBitmap.asImageBitmap(),
                             contentDescription = "Video thumbnail",
                             modifier = Modifier
-                                .size(56.dp)
+                                .size(48.dp)
                                 .testTag("queue_item_thumbnail"),
                             contentScale = ContentScale.Crop
                         )
