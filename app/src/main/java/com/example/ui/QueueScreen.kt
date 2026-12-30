@@ -52,6 +52,7 @@ import com.example.ui.components.PremiereWorkspaceBar
 import com.example.ui.components.QueueItemRow
 import com.example.ui.components.VideoPickerCard
 import com.example.ui.components.Workspace
+import com.example.ui.theme.PremiereSquare
 import com.example.util.ProProduct
 import com.example.util.ReviewPrompt
 import com.example.viewmodel.ConverterViewModel
@@ -213,6 +214,7 @@ fun QueueScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onPickVideo,
+                shape = PremiereSquare,
                 modifier = Modifier.testTag("add_video_fab")
             ) {
                 Icon(
@@ -227,8 +229,8 @@ fun QueueScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // The settings, as ONE summary row: the full choices
             // live on the Settings screen ("Change").
@@ -241,6 +243,7 @@ fun QueueScreen(
             if (canStart) {
                 Button(
                     onClick = { viewModel.startQueue() },
+                    shape = PremiereSquare,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("play_queue_button")
@@ -263,7 +266,7 @@ fun QueueScreen(
                 modifier = Modifier
                     .weight(1f)
                     .testTag("queue_list"),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
                 contentPadding = PaddingValues(bottom = 88.dp)
             ) {
                 if (queue.isEmpty()) {

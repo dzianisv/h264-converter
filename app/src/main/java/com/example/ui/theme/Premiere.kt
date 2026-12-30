@@ -1,6 +1,8 @@
 package com.example.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 /**
  * Adobe Premiere Pro design tokens for the v0.4.0 UI (owner
@@ -34,3 +36,10 @@ object PremiereColors {
     /** The monitor's black well. */
     val MonitorBlack = Color(0xFF101010)
 }
+
+/**
+ * Premiere's flat 2dp corner, passed explicitly to the stock
+ * components whose M3-1.3 defaults are fully rounded (Button,
+ * FAB) — v0.4.1 form pass: square is the Adobe form language.
+ */
+val PremiereSquare = RoundedCornerShape(2.dp)

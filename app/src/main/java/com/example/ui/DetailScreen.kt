@@ -8,11 +8,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -52,6 +57,7 @@ import com.example.ui.components.TimelinePanel
 import com.example.ui.components.TrimVideoPreview
 import com.example.ui.components.Workspace
 import com.example.ui.theme.PremiereColors
+import com.example.ui.theme.PremiereSquare
 import com.example.util.FormatUtils
 import com.example.viewmodel.ConverterViewModel
 import java.io.File
@@ -139,7 +145,7 @@ fun DetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             // Preview: the real frame at the trim position, on
@@ -234,6 +240,9 @@ fun DetailScreen(
                 value = trimRange,
                 onValueChange = { viewModel.onTrimSliderChange(item.id, it) },
                 valueRange = 0f..(if (video.durationMs > 0) video.durationMs.toFloat() else 1000f),
+                startThumb = { SlimRangeThumb() },
+                endThumb = { SlimRangeThumb() },
+                track = { state -> SlimRangeTrack(state) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("detail_trim_range_slider")
@@ -354,6 +363,7 @@ fun DetailScreen(
                         ) {
                             Button(
                                 onClick = { openVideoFile(context, status.result.filePath, status.result.fileUri) },
+                                shape = PremiereSquare,
                                 modifier = Modifier.testTag("detail_open_button")
                             ) {
                                 Text("Open")
@@ -427,6 +437,7 @@ fun DetailScreen(
                             viewModel.requeueItem(item.id)
                             viewModel.startQueue(fromId = item.id)
                         },
+                        shape = PremiereSquare,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("detail_convert_button")
@@ -553,5 +564,54 @@ fun shareVideoFile(context: Context, filePath: String, fallbackUri: Uri, title: 
         context.startActivity(Intent.createChooser(intent, "Share converted video"))
     } catch (_: Exception) {
         Toast.makeText(context, "Unable to share video file.", Toast.LENGTH_SHORT).show()
+    }
+}
+
+/**
+ * v0.4.1 form pass: the stock RangeSlider's M3-1.3 default track
+ * is a thick expressive bar — the least Premiere element on the
+ * screen. The slider's own slot API slims it to a 4dp rule with
+ * a blue active segment, and the thumbs become 5dp blue trim
+ * handles. Gesture logic is unchanged (stock RangeSlider).
+ */
+@Composable
+private fun SlimRangeThumb() {
+    Box(
+        modifier = Modifier
+            .size(width = 5.dp, height = 26.dp)
+            .background(PremiereColors.Blue)
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SlimRangeTrack(state: androidx.compose.material3.RangeSliderState) {
+    val span = state.valueRange.endInclusive - state.valueRange.start
+    val startFrac = if (span > 0f) {
+        (state.activeRangeStart - state.valueRange.start) / span
+    } else 0f
+    val endFrac = if (span > 0f) {
+        (state.activeRangeEnd - state.valueRange.start) / span
+    } else 1f
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .background(MaterialTheme.colorScheme.outline)
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .offset(x = maxWidth * startFrac)
+                .width(maxWidth * (endFrac - startFrac).coerceAtLeast(0f))
+                .height(4.dp)
+                .background(PremiereColors.Blue)
+        )
     }
 }
