@@ -412,6 +412,14 @@ private fun SlimSliderThumb() {
     )
 }
 
+/**
+ * Anchor contract: ExposedDropdownMenuBox toggles `expanded` via
+ * `onExpandedChange` when the anchor is tapped — the anchor carries
+ * NO own clickable. Adding one double-toggles (open then instantly
+ * close) and the menu never appears: v0.4.5 shipped that way and its
+ * smoke went 12/13 on the container dropdown (issue #112). All four
+ * settings dropdowns share this one function.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun <T> SettingsDropdown(
@@ -435,7 +443,6 @@ private fun <T> SettingsDropdown(
                 .fillMaxWidth()
                 .height(38.dp)
                 .border(1.dp, MaterialTheme.colorScheme.outline, PremiereSquare)
-                .clickable { expanded = !expanded }
                 .padding(horizontal = 10.dp)
                 .testTag(testTag),
             contentAlignment = Alignment.CenterStart
