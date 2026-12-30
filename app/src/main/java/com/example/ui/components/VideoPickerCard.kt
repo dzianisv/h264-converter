@@ -4,11 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,16 +14,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
 /**
- * Empty queue state: one job, one action. Headline plus a big
- * standard plus button — nothing else. No chips, no badges, no
- * format list, no claims about the device. A plain centered
- * column — no card, no border. Stock Material 3 only: the
- * theme's own colors (dynamic color on the phone) and the
- * Material type scale.
+ * Empty queue state: a headline and the sample-clip link —
+ * nothing else. The pick action lives on the square + FAB
+ * (owner, 2026-12-30: the big round + button duplicated the
+ * FAB and read as a consumer app, not Premiere; removed
+ * entirely). No chips, no badges, no format list, no claims
+ * about the device. A plain centered column — no card, no
+ * border. Stock Material 3 only.
  */
 @Composable
 fun VideoPickerCard(
-    onPickVideoClick: () -> Unit,
     onTrySampleClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -38,25 +33,12 @@ fun VideoPickerCard(
             .testTag("pick_video_card")
             .padding(vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
             text = "Select Video to Convert",
             style = MaterialTheme.typography.headlineSmall
         )
-
-        FilledTonalIconButton(
-            onClick = onPickVideoClick,
-            modifier = Modifier
-                .size(72.dp)
-                .testTag("select_video_button")
-        ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "Select video to convert",
-                modifier = Modifier.size(36.dp)
-            )
-        }
 
         onTrySampleClick?.let { onSample ->
             TextButton(
