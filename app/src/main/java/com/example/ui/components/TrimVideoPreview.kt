@@ -8,6 +8,7 @@ import android.view.TextureView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -45,6 +47,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import com.example.ui.theme.PremiereSquare
 import com.example.util.FormatUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -321,20 +324,24 @@ fun TrimVideoPreview(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (onMarkIn != null) {
-                    TextButton(
+                    OutlinedButton(
                         onClick = {
                             onMarkIn(if (playing) player.currentPosition else previewPositionMs)
                         },
+                        shape = PremiereSquare,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         modifier = Modifier.testTag("trim_mark_in_button")
                     ) {
                         Text("Mark In")
                     }
                 }
                 if (onMarkOut != null) {
-                    TextButton(
+                    OutlinedButton(
                         onClick = {
                             onMarkOut(if (playing) player.currentPosition else previewPositionMs)
                         },
+                        shape = PremiereSquare,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         modifier = Modifier.testTag("trim_mark_out_button")
                     ) {
                         Text("Mark Out")

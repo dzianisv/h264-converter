@@ -244,6 +244,7 @@ fun QueueScreen(
                 Button(
                     onClick = { viewModel.startQueue() },
                     shape = PremiereSquare,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("play_queue_button")
