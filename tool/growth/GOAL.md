@@ -41,7 +41,20 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
   covered + top core fight "convert video to mp4" covered + secondary
   "trim video android" / "video trimmer" covered
   (verified Nov 15 — latest article trim-video.html HTTP 200).
-- Latest build: v0.3.1 (tag 30192f2; Release published Dec 26, 2026
+- Latest build: v0.4.2 (tag 9577e56; Release published Dec 30, 2026
+  12:43:53Z; versionCode 28, APK 51,000,752 B + AAB 32,102,525 B —
+  compact buttons + boxed Mark In/Out, PR #102; release run
+  52742643155 FAILED first on the Robolectric MavenArtifactFetcher
+  flake, rerun SUCCESS; tag smoke 52742643149 GREEN 13/13 on the tag
+  commit; autopublish 52752531977 SUCCESS — AAB → internal
+  (completed) → production draft, versionCode 28; landing + llms.txt
+  serve v0.4.2, verified Dec 30 21:48 WITA — pages deploy
+  52762505556 SUCCESS, merge-commit CI 52762507604 SUCCESS).
+  Previous: v0.4.1 (tag 73f7b0b, Dec 30, versionCode 27, Premiere
+  form pass, PR #99; tag smoke 52703830346 GREEN 13/13; production
+  draft) and v0.4.0 (tag 6753e7b, Dec 30, versionCode 26, real
+  Premiere UI, PR #95; tag smoke attempt 2 GREEN 13/13; production
+  draft). Before that: v0.3.1 (tag 30192f2; Release published Dec 26, 2026
   08:49 UTC; verification smoke 51930960998 GREEN 13/13 Dec 26 on
   main @580adf6, app code identical to the tag — #69 notification
   progress + error card, #71 grayscale Premiere UI, #75 evermeet
@@ -93,7 +106,7 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
 | --- | --- | --- |
 | Downloads | unknown | 100 |
 | Play rating | unknown | 4.5+ |
-| Open GitHub issues | 0 (verified Dec 30, 09:48 WITA: `gh issue list` empty; #69/#71/#75/#77/#81/#83 closed Dec 26) | 0 |
+| Open GitHub issues | 0 (verified Dec 30, 21:48 WITA: `gh issue list` empty; #69/#71/#75/#77/#81/#83 closed Dec 26) | 0 |
 | Sentry repeats | n/a (not installed) | 0 |
 | Store listing conversion | unknown | measure at 100 installs |
 | Activation (first real conversion) | unknown | measure at 100 installs |
