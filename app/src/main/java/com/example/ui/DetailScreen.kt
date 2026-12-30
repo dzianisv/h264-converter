@@ -47,7 +47,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.QueueItemStatus
 import com.example.ui.components.ErrorDetailsDialog
 import com.example.ui.components.ExactTimeEditDialog
+import com.example.ui.components.PremiereWorkspaceBar
+import com.example.ui.components.TimelinePanel
 import com.example.ui.components.TrimVideoPreview
+import com.example.ui.components.Workspace
+import com.example.ui.theme.PremiereColors
 import com.example.util.FormatUtils
 import com.example.viewmodel.ConverterViewModel
 import java.io.File
@@ -107,15 +111,17 @@ fun DetailScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = video.name,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+            PremiereWorkspaceBar(
+                centerTitle = video.name,
+                active = Workspace.Edit,
+                onWorkspace = { workspace ->
+                    when (workspace) {
+                        Workspace.Queue -> onBack()
+                        Workspace.Export -> onOpenSettings()
+                        Workspace.Edit -> Unit
+                    }
                 },
-                navigationIcon = {
+                leading = {
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.testTag("detail_back_button")
@@ -145,6 +151,28 @@ fun DetailScreen(
             // The height cap is what keeps the screen from
             // scrolling: a portrait video's aspect ratio would
             // otherwise make the frame ~675dp tall.
+            // Program Monitor panel (v0.4.0): a Premiere panel
+            // header strip over the black monitor well.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(PremiereColors.PanelHeader)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "PROGRAM: ",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = video.name,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -156,7 +184,7 @@ fun DetailScreen(
                     videoWidth = video.width,
                     videoHeight = video.height,
                     trimRange = trimRange,
-                    maxPreviewHeight = 140.dp,
+                    maxPreviewHeight = 120.dp,
                     onMarkIn = { positionMs ->
                         viewModel.setTrimStartMs(item.id, positionMs)
                     },
@@ -176,6 +204,7 @@ fun DetailScreen(
                     text = "IN ${FormatUtils.formatTimecode(startMs)}",
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
+                    color = PremiereColors.BlueText,
                     modifier = Modifier.testTag("detail_timecode_in_text")
                 )
                 Text(
@@ -208,6 +237,15 @@ fun DetailScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("detail_trim_range_slider")
+            )
+
+            // The Timeline panel (v0.4.0): V1/A1 tracks that
+            // visualize the trim range the slider edits.
+            TimelinePanel(
+                fileName = video.name,
+                durationMs = video.durationMs,
+                startMs = startMs,
+                endMs = endMs
             )
 
             Row(

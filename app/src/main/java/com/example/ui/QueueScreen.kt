@@ -2,6 +2,7 @@ package com.example.ui
 
 import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -44,10 +45,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.ConversionSettings
+import com.example.model.QueueItem
 import com.example.model.QueueItemStatus
 import com.example.ui.components.ConversionHistoryCard
+import com.example.ui.components.PremiereWorkspaceBar
 import com.example.ui.components.QueueItemRow
 import com.example.ui.components.VideoPickerCard
+import com.example.ui.components.Workspace
 import com.example.util.ProProduct
 import com.example.util.ReviewPrompt
 import com.example.viewmodel.ConverterViewModel
@@ -107,9 +111,18 @@ fun QueueScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
-                title = { Text(text = "ReVid") },
-                actions = {
+            PremiereWorkspaceBar(
+                centerTitle = queueCenterTitle(queue, isConverting),
+                active = Workspace.Queue,
+                onWorkspace = { workspace ->
+                    when (workspace) {
+                        Workspace.Edit -> queue.firstOrNull()?.let { onOpenDetail(it.id) }
+                        Workspace.Export -> onOpenSettings()
+                        Workspace.Queue -> Unit
+                    }
+                },
+                trailing = {
+                  Box {
                     IconButton(
                         onClick = { overflowOpen = true },
                         modifier = Modifier.testTag("queue_overflow_button")
@@ -193,6 +206,7 @@ fun QueueScreen(
                             modifier = Modifier.testTag("rate_app_button")
                         )
                     }
+                  }
                 }
             )
         },
@@ -235,6 +249,14 @@ fun QueueScreen(
                     Text("Convert")
                 }
             }
+
+            // Project panel header (v0.4.0 Premiere chrome).
+            Text(
+                text = "PROJECT: QUEUE · ${queue.size} ITEMS",
+                style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("queue_project_header")
+            )
 
             // Queue + history, scrolling.
             LazyColumn(
@@ -412,5 +434,23 @@ private fun OutputSummaryRow(
         ) {
             Text("Change")
         }
+    }
+}
+
+/**
+ * The workspace bar's center title on the Queue screen
+ * (v0.4.0): Premiere shows the project name there; ours shows
+ * the live state — the converting file while converting, else
+ * the queue size.
+ */
+private fun queueCenterTitle(queue: List<QueueItem>, isConverting: Boolean): String {
+    if (isConverting) {
+        val current = queue.firstOrNull { it.status is QueueItemStatus.Converting }
+        if (current != null) return current.video.name
+    }
+    return when {
+        queue.isEmpty() -> "Empty queue"
+        queue.size == 1 -> "1 file in queue"
+        else -> "${queue.size} files in queue"
     }
 }
