@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,6 +54,7 @@ import com.example.ui.components.PremiereWorkspaceBar
 import com.example.ui.components.QueueItemRow
 import com.example.ui.components.VideoPickerCard
 import com.example.ui.components.Workspace
+import com.example.ui.theme.PremiereColors
 import com.example.ui.theme.PremiereSquare
 import com.example.util.ProProduct
 import com.example.util.ReviewPrompt
@@ -216,6 +218,8 @@ fun QueueScreen(
             FloatingActionButton(
                 onClick = onPickVideo,
                 shape = PremiereSquare,
+                containerColor = PremiereColors.ButtonFace,
+                contentColor = PremiereColors.ButtonFaceText,
                 modifier = Modifier.testTag("add_video_fab")
             ) {
                 Icon(
@@ -246,6 +250,10 @@ fun QueueScreen(
                     onClick = { viewModel.startQueue() },
                     modifier = Modifier.height(40.dp),
                     shape = PremiereSquare,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = PremiereColors.ButtonFace,
+                        contentColor = PremiereColors.ButtonFaceText
+                    ),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     modifier = Modifier
                         .fillMaxWidth()
