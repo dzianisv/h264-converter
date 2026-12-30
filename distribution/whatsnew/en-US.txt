@@ -1,4 +1,4 @@
-• Grayscale Premiere-style interface — black, white, gray
+• New Premiere Pro interface: workspace tabs, Program monitor, Timeline with clips and playhead
+• Adobe-blue accent on charcoal panels — the real editor look
 • Hardware acceleration: iPhone HEVC clips convert at full speed
 • Progress bar in the conversion notification
-• Error details in a clean native dialog
