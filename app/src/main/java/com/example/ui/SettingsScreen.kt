@@ -317,6 +317,7 @@ private fun SettingsSectionLabel(text: String) {
  * same Premiere form as the trim slider in Detail — the stock
  * M3 slider's fat pill track is not Adobe style.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QualitySlider(
     settings: ConversionSettings,
