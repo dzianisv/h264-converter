@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -329,6 +330,9 @@ fun TrimVideoPreview(
                             onMarkIn(if (playing) player.currentPosition else previewPositionMs)
                         },
                         shape = PremiereSquare,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         modifier = Modifier.testTag("trim_mark_in_button")
                     ) {
@@ -341,6 +345,9 @@ fun TrimVideoPreview(
                             onMarkOut(if (playing) player.currentPosition else previewPositionMs)
                         },
                         shape = PremiereSquare,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         modifier = Modifier.testTag("trim_mark_out_button")
                     ) {

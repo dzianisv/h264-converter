@@ -33,6 +33,14 @@ object PremiereColors {
     /** Panel header strip (tab bar) above a panel's body. */
     val PanelHeader = Color(0xFF2D2D2D)
 
+    /**
+     * Button face: charcoal with light text — Premiere's own buttons
+     * are dark; the blue is an accent (selection, playhead, active
+     * range, values), never a fill.
+     */
+    val ButtonFace = Color(0xFF2D2D2D)
+    val ButtonFaceText = Color(0xFFF2F2F2)
+
     /** The monitor's black well. */
     val MonitorBlack = Color(0xFF101010)
 }
