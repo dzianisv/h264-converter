@@ -1,10 +1,14 @@
 package com.example.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -22,7 +27,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,9 +70,10 @@ import kotlin.math.roundToInt
  *
  * - "Format" — a DROPDOWN (owner: a dropdown makes more sense
  *   for the container than segmented buttons);
- * - "Quality" — a SLIDER with three discrete steps
- *   (Low / Medium / High) and a monospace readout (owner:
- *   quality makes sense as a slider);
+ * - "Quality" — a continuous SLIDER over the video bitrate
+ *   (1–20 Mbps, no steps) with a monospace readout (owner,
+ *   Dec 24: quality as a slider; Dec 30: "granular, not
+ *   jumps" — dragging sets a CUSTOM bitrate);
  * - "Advanced" — a collapsed section with the video codec,
  *   audio codec and encoder preset dropdowns, plus the custom
  *   bitrate row opening the existing bitrate dialog.
@@ -79,8 +84,10 @@ import kotlin.math.roundToInt
  * codec options come from the chosen container, so an impossible
  * combination can never be selected.
  *
- * Stock Material 3 only: ExposedDropdownMenuBox, Slider,
- * OutlinedTextField, AlertDialog.
+ * Stock Material 3 only: ExposedDropdownMenuBox with a
+ * compact bordered anchor (v0.4.5: the tall OutlinedTextField
+ * anchor read as a form, not Premiere), Slider with slim
+ * custom track/thumb slots, AlertDialog.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -301,39 +308,45 @@ private fun SettingsSectionLabel(text: String) {
 }
 
 /**
- * Quality as a slider (owner, Dec 24): three discrete steps —
- * Low, Medium, High — with the monospace readout naming the
- * step and its bitrate ("Medium · 5 Mbps"). While the quality
- * is CUSTOM (set via the bitrate dialog) the readout says so
- * and the thumb sits on the nearest preset step; moving the
- * slider picks a preset again.
+ * Quality as a CONTINUOUS slider over the video bitrate
+ * (owner, 2026-12-30: "granular, not jumps" — the old
+ * three-step Low/Medium/High slider is gone). The slider spans
+ * 1–20 Mbps with no steps; dragging commits a CUSTOM quality
+ * at the dragged bitrate (rounded to 50 kbps) and the mono
+ * readout names it live. The slim track and bar thumb are the
+ * same Premiere form as the trim slider in Detail — the stock
+ * M3 slider's fat pill track is not Adobe style.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QualitySlider(
     settings: ConversionSettings,
     onSettingsChange: (ConversionSettings) -> Unit
 ) {
-    val options = listOf(QualityPreset.LOW, QualityPreset.MEDIUM, QualityPreset.HIGH)
-    val initialIndex = when (settings.quality) {
-        QualityPreset.CUSTOM -> options.indices.minBy {
-            kotlin.math.abs(options[it].videoBitrateKbps!! - settings.videoBitrateKbps)
-        }
-        else -> options.indexOf(settings.quality).coerceAtLeast(0)
-    }
     var sliderValue by remember(settings.quality, settings.customVideoBitrateKbps) {
-        mutableFloatStateOf(initialIndex.toFloat())
+        mutableFloatStateOf(settings.videoBitrateKbps.toFloat())
     }
     Slider(
         value = sliderValue,
-        onValueChange = { sliderValue = it },
-        onValueChangeFinished = {
-            val picked = options[sliderValue.roundToInt().coerceIn(0, options.lastIndex)]
-            if (picked != settings.quality) {
-                onSettingsChange(settings.copy(quality = picked))
+        onValueChange = { newValue ->
+            sliderValue = newValue
+            val kbps = (newValue / 50f).roundToInt() * 50
+            if (settings.quality != QualityPreset.CUSTOM || settings.customVideoBitrateKbps != kbps) {
+                onSettingsChange(
+                    settings.copy(
+                        quality = QualityPreset.CUSTOM,
+                        customVideoBitrateKbps = kbps
+                    )
+                )
             }
         },
-        valueRange = 0f..(options.size - 1).toFloat(),
-        steps = options.size - 2,
+        valueRange = 1000f..20000f,
+        steps = 0,
+        thumb = { SlimSliderThumb() },
+        track = { state ->
+            val fraction = (state.value - 1000f) / 19000f
+            SlimSliderTrack(fraction = fraction.coerceIn(0f, 1f))
+        },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("quality_slider")
@@ -344,26 +357,59 @@ private fun QualitySlider(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Low",
+            text = "1 Mbps",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = if (settings.quality == QualityPreset.CUSTOM) {
-                "Custom · ${settings.videoBitrateKbps} kbps"
-            } else {
-                settings.quality.label
-            },
+            text = "%.1f Mbps".format(sliderValue / 1000f),
             style = MaterialTheme.typography.bodyMedium,
             fontFamily = FontFamily.Monospace,
             modifier = Modifier.testTag("quality_readout_text")
         )
         Text(
-            text = "High",
+            text = "20 Mbps",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+/** Slim slider track: a 4dp rule, gray with a blue active segment — Premiere's slider form. */
+@Composable
+private fun SlimSliderTrack(fraction: Float) {
+    val inactive = MaterialTheme.colorScheme.outline
+    val active = PremiereColors.Blue
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(24.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .background(inactive)
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(fraction)
+                .height(4.dp)
+                .background(active)
+        )
+    }
+}
+
+/** Slim slider thumb: a 5dp x 26dp blue bar, same as the trim slider's handles. */
+@Composable
+private fun SlimSliderThumb() {
+    Box(
+        modifier = Modifier
+            .width(5.dp)
+            .height(26.dp)
+            .background(PremiereColors.Blue)
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -383,21 +429,30 @@ private fun <T> SettingsDropdown(
         onExpandedChange = { expanded = !expanded },
         modifier = modifier
     ) {
-        OutlinedTextField(
-            value = optionLabel(selected),
-            onValueChange = {},
-            readOnly = true,
-            // Single line: a long value must ellipsize, never
-            // grow the field taller.
-            singleLine = true,
-            label = { Text(label) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+        Box(
             modifier = Modifier
                 .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()
-                .testTag(testTag)
-        )
+                .height(38.dp)
+                .border(1.dp, MaterialTheme.colorScheme.outline, PremiereSquare)
+                .clickable { expanded = !expanded }
+                .padding(horizontal = 10.dp)
+                .testTag(testTag),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = optionLabel(selected),
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = null
+                )
+            }
+        }
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
@@ -409,7 +464,7 @@ private fun <T> SettingsDropdown(
                         onSelect(option)
                         expanded = false
                     },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     modifier = Modifier.testTag("${testTag}_option_${optionLabel(option)}")
                 )
             }
