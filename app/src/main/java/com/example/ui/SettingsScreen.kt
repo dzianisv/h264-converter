@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -53,6 +54,7 @@ import com.example.model.encoderPresetOptions
 import com.example.model.videoCodecsFor
 import com.example.ui.components.PremiereWorkspaceBar
 import com.example.ui.components.Workspace
+import com.example.ui.theme.PremiereColors
 import com.example.ui.theme.PremiereSquare
 import kotlin.math.roundToInt
 
@@ -263,6 +265,10 @@ fun SettingsScreen(
                 onClick = onDone,
                 modifier = Modifier.height(40.dp),
                 shape = PremiereSquare,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = PremiereColors.ButtonFace,
+                    contentColor = PremiereColors.ButtonFaceText
+                ),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 modifier = Modifier
                     .fillMaxWidth()
