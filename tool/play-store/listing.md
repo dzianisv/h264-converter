@@ -8,10 +8,18 @@ testing track since Dec 2, 2:50 PM (versionCode 20). App name decided Dec 2,
 state per the Dec 2 main-chat record; this run did not re-verify Console —
 no access from here.)
 
+
+> ASO pass 2026-12-29 (per the `aso` skill, arnabbagxd/brand-building-skills):
+> title now carries the primary keyword + the "No Ads" differentiator at
+> exactly 30 chars; short description leads with "Convert video offline" +
+> HEVC-to-MP4; full description front-loads the converter keywords above the
+> fold, adds use cases and a closing CTA. Applied to Play via the API the
+> same day.
+
 ## Store identity
 
 - **App name:** ReVid
-- **Store title (max 30 chars):** `ReVid – Video Converter` (23)
+- **Store title (max 30 chars):** `ReVid – Video Converter No Ads` (30)
 - **Package:** `dev.dzianisv.convert264`
 - **Category:** Video Players & Editors
 - **Content rating:** Everyone (no user content, no ads; one-time Pro unlock $9.99)
@@ -30,16 +38,13 @@ no access from here.)
 
 ## Short description (80 chars max)
 
-`Convert any video on your device. MP4, MKV, MOV, WebM. No ads, no account.`
+`Convert video offline: MP4, MKV, MOV, WebM, HEVC to MP4. No ads, no account.`
 
 ## Full description
 
-Convert any video, right on your phone. No account, no ads, no watermark —
-your videos never leave your device.
+ReVid is an offline video converter that runs entirely on your phone. Convert any video to MP4, MKV, MOV or WebM — no ads, no account, no watermark, and nothing is ever uploaded.
 
-Pick a video or share one to ReVid, choose the format, and press play.
-Convert MP4 to MKV, MOV to MP4, or WebM to MP4 — any format to any format,
-or keep the original quality with stream copy.
+Fix iPhone videos that won't play: convert HEVC to MP4 at full speed with hardware acceleration. Turn MKV into MP4, WebM into MP4, MOV into MKV — any format to any format, or keep the original quality with stream copy.
 
 WHAT YOU CAN DO
 - Convert a whole queue of videos in one go
@@ -55,13 +60,16 @@ BUILT FOR REAL USE
 - Hardware acceleration — iPhone HEVC clips convert at full speed
 - Premiere-style dark interface in black, white and gray
 
+Perfect for sharing iPhone clips anywhere, shrinking big recordings, and converting downloads into a format your TV, editor or messenger accepts.
+
 REVID PRO (one-time purchase, no subscription)
 - Batch conversion — add many videos, or a whole folder, at once
 - Background conversion while you use other apps
 
 PRIVACY
-ReVid has no account, no ads, and no tracking. Conversion runs entirely
-on your phone. Nothing is uploaded anywhere.
+ReVid has no account, no ads, and no tracking. Conversion runs entirely on your phone. Nothing is uploaded anywhere.
+
+Download ReVid and convert your first video in under a minute — free, with no ads.
 
 ## Keywords (for the listing text, not a Play field)
 
