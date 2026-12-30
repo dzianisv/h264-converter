@@ -13,8 +13,8 @@ android {
     applicationId = "dev.dzianisv.convert264"
     minSdk = 24
     targetSdk = 36
-    versionCode = 31
-    versionName = "0.4.5"
+    versionCode = 32
+    versionName = "0.4.6"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
