@@ -29,7 +29,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -50,6 +49,8 @@ import com.example.model.VideoCodec
 import com.example.model.audioCodecsFor
 import com.example.model.encoderPresetOptions
 import com.example.model.videoCodecsFor
+import com.example.ui.components.PremiereWorkspaceBar
+import com.example.ui.components.Workspace
 import kotlin.math.roundToInt
 
 /**
@@ -110,9 +111,13 @@ fun SettingsScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
-                title = { Text(text = "Export settings") },
-                navigationIcon = {
+            PremiereWorkspaceBar(
+                centerTitle = "Export",
+                active = Workspace.Export,
+                onWorkspace = { workspace ->
+                    if (workspace != Workspace.Export) onDone()
+                },
+                leading = {
                     IconButton(
                         onClick = onDone,
                         modifier = Modifier.testTag("settings_back_button")
@@ -134,6 +139,13 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Panel header (v0.4.0 Premiere chrome).
+            Text(
+                text = "EXPORT SETTINGS",
+                style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("settings_panel_header")
+            )
             SettingsSectionLabel("Format")
             SettingsDropdown(
                 label = "Format",
