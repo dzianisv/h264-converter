@@ -41,7 +41,7 @@ object FormatUtils {
      * to the frame rate, never a decimal fraction.
      */
     fun formatTimecode(ms: Long, fps: Int = 30): String {
-        if (ms <= 0L) return "00:00:00:00"
+        if (ms <= 0L) return "00;00;00;00"
         val totalSeconds = ms / 1000
         val frames = ((ms % 1000) * fps / 1000).toInt()
         val seconds = totalSeconds % 60
