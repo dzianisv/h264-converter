@@ -81,21 +81,11 @@ convert video to mp4, video converter no ads, offline video converter
 
 - `icon-512.png` — 512×512 store icon (monochrome mark, Dec 26, 2026)
 - `feature-graphic-1024x500.png` — 1024×500 feature graphic
-- `store-01-launch.png` — 1080×1920, "Convert any video"
-- `store-02-queue.png` — 1080×1920, "A whole queue, one tap"
-- `store-03-settings.png` — 1080×1920, "Pick any format, codec, quality"
-- `store-04-converting.png` — 1080×1920, "Watch it convert"
-- `store-05-done.png` — 1080×1920, "Done. Open it or share it."
-- All five screenshots show the real app (emulator captures from the
-  v0.2.9 smoke re-run 46832040569, green 11/11, Dec 2, 2026 — ReVid
-  build). 03 is the settings shot now, not trim: the smoke test
-  captures no trim screen, so the third slot shows the format/codec
-  choice instead. Replace with Pixel captures once the real phone
-  is tested.
-- store-05 (Dec 2, 2026): raw re-run capture, no editor frame — shows
-  the done payoff that closes the conversion loop ("Done. Open it or
-  share it.").
-
+- `store-01-hero.png` — 1080×1920, "Convert any video, no ads" (growth-design set, 2026-12-29)
+- `store-02-settings.png` — 1080×1920, "Choose format, codec, quality"
+- `store-03-converting.png` — 1080×1920, "Converts on your phone only"
+- `store-04-queue.png` — 1080×1920, "A whole queue, one tap"
+- `store-05-trim.png` — 1080×1920, "Trim with a real preview"
 ## Privacy policy
 
 `PRIVACY.md` in the repo. Play Console link:
