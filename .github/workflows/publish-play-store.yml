@@ -3,11 +3,22 @@ name: Publish to Google Play Store
 # ReVid Play autopublish (Den's order 2026-12-26, mirroring the
 # dual_cameras setup, its issue #274). Cutting a release is now the
 # whole cycle: push tag v* -> Android Release builds + publishes the
-# GitHub release -> this workflow (workflow_run) downloads that tag's
-# AAB, uploads it to the Play internal track (status=completed), then
-# promotes the same versionCode internal -> production with
-# tools/promote_play_release.py (Play rejects re-uploading an AAB
-# whose version code already exists on another track).
+# GitHub release -> Emulator Smoke Test verifies the tag (13/13) ->
+# this workflow downloads that tag's AAB, uploads it to the Play
+# internal track (status=completed), then promotes the same
+# versionCode internal -> production with tools/promote_play_release.py
+# (Play rejects re-uploading an AAB whose version code already exists
+# on another track).
+#
+# SMOKE GATE (Dec 31, 2026 — retro: v0.4.5, v0.4.7 and v0.4.8 were all
+# published to the production draft BEFORE their tag smoke finished —
+# e.g. v0.4.8 publish 52872735687 ran 00:43Z while its smoke
+# 52872107022 ran 01:05–01:36Z). This workflow triggers on the
+# Emulator Smoke Test completing, NOT on Android Release: a tag reaches
+# Play only after its smoke passes. The GitHub release (Android
+# Release, ~4 min) always finishes long before the smoke (~30 min),
+# so the AAB is there when this runs. workflow_dispatch stays as the
+# manual fallback for a tag whose smoke never ran.
 #
 # DRAFT-APP LIMIT: ReVid has never had a production release, so the
 # Play API allows ONLY status=draft releases on production ("Only
@@ -24,7 +35,7 @@ name: Publish to Google Play Store
 
 on:
   workflow_run:
-    workflows: ["Android Release"]
+    workflows: ["Emulator Smoke Test"]
     types: [completed]
   workflow_dispatch:
     inputs:
