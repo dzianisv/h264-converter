@@ -397,3 +397,18 @@ per app, from the live Play listings) — the ranking below held:
   no new fwit numbers from Play; AppBrain Dec 20 crawl (18K installs,
   4.7K/30d, no ratings) still stands. Next pass: fwit AppBrain
   re-crawl + first ratings; leader version check if Play exposes it.
+- RE-CHECKED Dec 31, 2026 (daily growth sweep): fwit — NO fresh
+  numbers: the AppBrain snapshot surfaced today was last crawled
+  ~Dec 3 (15K installs, 5.1K/30d, v2.9.8 Nov 18), older than the
+  Dec 20 crawl (18K, v2.10.3 Dec 13); do NOT read 15K as a drop. No
+  first ratings yet. LEADER (Play-side): flat — ~216.9K ratings
+  (216,844–216,946 across Play crawls; apkintelligence /
+  reviewedapks crawled ~Dec 30 show 215.93K, v20.11.0, updated
+  Oct 28, 2026; Inverse AI's own site claims 20.74M installs, 4.66 ·
+  216,589 ratings), no new version since v20.11.0 (Dec 9). The Dec 12
+  lifetime-buyer-ads complaint is still the newest surfaced. New: a
+  Dec 2026 roundup (documentarytube) names fwit "the best starting
+  point for most Android users in 2026" — editorial recognition for
+  the privacy-first pitch; ReVid's launch window matters more, not
+  less. No material competitor move. Next pass: fwit AppBrain
+  re-crawl + first ratings; leader version check if Play exposes it.
