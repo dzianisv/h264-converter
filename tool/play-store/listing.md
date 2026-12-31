@@ -15,6 +15,13 @@ no access from here.)
 > HEVC-to-MP4; full description front-loads the converter keywords above the
 > fold, adds use cases and a closing CTA. Applied to Play via the API the
 > same day.
+>
+> Re-verified 2026-12-31 (daily loop) against the framework growth-aso lane:
+> title 30/30, short 76/80, full 1,572/4,000 chars, keywords front-loaded
+> in the first 200 words (convert ×7, MP4 ×5, MKV ×4, WebM ×3, HEVC ×2);
+> 5 screenshots + feature graphic + icon present; every claim true of the
+> v0.4.8 build. The `aso` skill itself is not vendored anywhere — the copy
+> stands on this framework-lane re-verification, not on that skill.
 
 ## Store identity
 
