@@ -41,7 +41,23 @@ listing live, Sentry receiving events, issues enabled (done: issues enabled,
   covered + top core fight "convert video to mp4" covered + secondary
   "trim video android" / "video trimmer" covered
   (verified Nov 15 — latest article trim-video.html HTTP 200).
-- Latest build: v0.4.2 (tag 9577e56; Release published Dec 30, 2026
+- Latest build: v0.4.8 (tag e9685cf; Release published Dec 31, 2026
+  00:38:42Z; versionCode 34, APK 51,000,752 B + AAB 32,103,580 B —
+  test-only Stop tolerance fix, PR #114; release run 52872106975
+  SUCCESS; tag smoke 52872107022 GREEN 13/13 on the tag commit;
+  autopublish 52872735687 SUCCESS — AAB → internal (completed) →
+  production draft, versionCode 34; landing + llms.txt serve v0.4.8,
+  verified Dec 31 09:40 WITA — pages deploy 52880916450 SUCCESS).
+  Previous: v0.4.7 (tag c0ba730, Dec 31, versionCode 33, dropdown
+  anchor fix, PR #113; tag smoke 52867333903 FAILED 12/13 — Stop
+  overflow fast-encode race, dropdown fix proven past kt:367, issue
+  #112 closed on that evidence; production draft) and v0.4.5 (tag
+  e5a6d15, Dec 30, versionCode 31, granular quality slider + compact
+  dropdowns, PR #110; tag smoke 52859792867 FAILED 12/13 — dropdown
+  double-toggle regression, issue #112; production draft).
+  Previous: v0.4.3 (tag 56162c5, Dec 30, versionCode 29, compact
+  charcoal CTAs, PR #105; tag smoke 52783343335 GREEN 13/13;
+  production draft) and v0.4.2 (tag 9577e56; Release published Dec 30, 2026
   12:43:53Z; versionCode 28, APK 51,000,752 B + AAB 32,102,525 B —
   compact buttons + boxed Mark In/Out, PR #102; release run
   52742643155 FAILED first on the Robolectric MavenArtifactFetcher
