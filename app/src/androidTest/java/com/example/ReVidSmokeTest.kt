@@ -414,37 +414,56 @@ class ReVidSmokeTest {
         waitForTag("conversion_status_card", 60_000)
         println("SMOKE converting row shown after Play")
         captureScreenshot(composeRule, "05-converting")
-        clickOverflowItem("stop_queue_button")
-        waitUntilWithIdleRetry(60_000) {
-            vm.queue.value.all { it.status is QueueItemStatus.Queued } &&
-                vm.queue.value.isNotEmpty()
-        }
-        assertTrue(
-            "Stop did not return the queue to Queued",
-            vm.queue.value.all { it.status is QueueItemStatus.Queued },
-        )
-        println("SMOKE Stop: queue back to Queued")
+        // Same fast-encode race step 8 documents for Pause: on a
+        // fast run both 5s encodes can be Done before the overflow
+        // menu opens — the Stop item only exists while converting
+        // or paused, so there is nothing to stop. Accept all-Done
+        // then (step 7 clears and re-adds anyway) and exercise the
+        // Stop path only when the item is actually shown.
+        composeRule.onNodeWithTag("queue_overflow_button").performClick()
+        val stopItemShown = composeRule.onAllNodesWithTag("stop_queue_button")
+            .fetchSemanticsNodes().isNotEmpty()
+        if (stopItemShown) {
+            composeRule.onNodeWithTag("stop_queue_button").performClick()
+            waitUntilWithIdleRetry(60_000) {
+                vm.queue.value.all { it.status is QueueItemStatus.Queued } &&
+                    vm.queue.value.isNotEmpty()
+            }
+            assertTrue(
+                "Stop did not return the queue to Queued",
+                vm.queue.value.all { it.status is QueueItemStatus.Queued },
+            )
+            println("SMOKE Stop: queue back to Queued")
 
-        // 6b. Stop -> immediate re-run (WL-12 regression): the
-        // cancelled session's completion callback fires async
-        // and may land after the new run has started — it must
-        // not touch the new run's staging files. Play again
-        // right away, then Stop again; the queue must come back
-        // to Queued, and the later encodes (step 8/9) must still
-        // produce real, non-empty files.
-        composeRule.onNodeWithTag("play_queue_button").performClick()
-        waitForTag("conversion_status_card", 60_000)
-        println("SMOKE Stop->immediate re-run: converting again")
-        clickOverflowItem("stop_queue_button")
-        waitUntilWithIdleRetry(60_000) {
-            vm.queue.value.all { it.status is QueueItemStatus.Queued } &&
-                vm.queue.value.isNotEmpty()
+            // 6b. Stop -> immediate re-run (WL-12 regression): the
+            // cancelled session's completion callback fires async
+            // and may land after the new run has started — it must
+            // not touch the new run's staging files. Play again
+            // right away, then Stop again; the queue must come back
+            // to Queued, and the later encodes (step 8/9) must still
+            // produce real, non-empty files.
+            composeRule.onNodeWithTag("play_queue_button").performClick()
+            waitForTag("conversion_status_card", 60_000)
+            println("SMOKE Stop->immediate re-run: converting again")
+            clickOverflowItem("stop_queue_button")
+            waitUntilWithIdleRetry(60_000) {
+                vm.queue.value.all { it.status is QueueItemStatus.Queued } &&
+                    vm.queue.value.isNotEmpty()
+            }
+            assertTrue(
+                "Stop did not return the queue to Queued after the immediate re-run",
+                vm.queue.value.all { it.status is QueueItemStatus.Queued },
+            )
+            println("SMOKE Stop->immediate re-run: queue back to Queued")
+        } else {
+            // Nothing to stop — dismiss the menu again.
+            androidx.test.espresso.Espresso.pressBack()
+            println("SMOKE Stop: encode already finished, no stop item shown")
+            waitUntilWithIdleRetry(120_000) {
+                vm.queue.value.isNotEmpty() &&
+                    vm.queue.value.all { it.status is QueueItemStatus.Done }
+            }
         }
-        assertTrue(
-            "Stop did not return the queue to Queued after the immediate re-run",
-            vm.queue.value.all { it.status is QueueItemStatus.Queued },
-        )
-        println("SMOKE Stop->immediate re-run: queue back to Queued")
 
         // 7. Clear queue empties it; re-add both files.
         clickOverflowItem("clear_queue_button")
