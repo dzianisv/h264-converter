@@ -193,7 +193,20 @@ class FfmpegTranscoder(private val context: Context) {
         // retried ONCE with the software encoders at the (now
         // "veryfast") preset — the user sees a slower conversion,
         // never a dead one.
-        val canHardware = hardwareEncoderFor(settings.videoCodec) != null
+        //
+        // Stabilization is the exception (v0.4.10): the filters
+        // are CPU filters that need every decoded frame in system
+        // memory, and the MediaCodec decode → filter → encode
+        // handoff is the fragile part of ffmpeg-kit — the v0.4.9
+        // emulator smoke hung there for the full 600 s test budget
+        // without finishing or failing (run 53072632758), while
+        // the same build's unstabilized hardware conversions
+        // completed. A stabilized conversion is a deliberate,
+        // quality-first choice, so it runs the software path end
+        // to end — the detect pass already did, for the same
+        // reason. Slower, and it finishes.
+        val canHardware = hardwareEncoderFor(settings.videoCodec) != null &&
+            settings.stabilization == Stabilization.OFF
         var startTime = System.currentTimeMillis()
         val lastLogs = ArrayDeque<String>()
         var statsSeen = false
