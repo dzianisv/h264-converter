@@ -65,6 +65,23 @@ enum class Container(
     WEBM("WebM", "WebM", "webm", "webm", "video/webm"),
 }
 
+/**
+ * Video stabilization (v0.4.9, owner request 2026-12-31: an
+ * option with a drop-down of algorithms). Only algorithms
+ * verified present in the shipped engine build are listed —
+ * ffmpeg-kit-full-gpl 8.1.7 is configured --enable-libvidstab,
+ * and deshake / vidstabdetect / vidstabtransform were confirmed
+ * in libavfilter.so for arm64-v8a and x86_64 on 2026-12-31.
+ * No dead drop-down entries.
+ */
+enum class Stabilization(
+    val label: String,
+) {
+    OFF("Off"),
+    DESHAKE("Deshake · fast"),
+    VIDSTAB("VidStab · two-pass"),
+}
+
 /** Video bitrate presets. CUSTOM takes [ConversionSettings.customVideoBitrateKbps]. */
 enum class QualityPreset(
     val label: String,
@@ -178,13 +195,20 @@ data class ConversionSettings(
     val customVideoBitrateKbps: Int = 5000,
     /** Codec-specific preset value (x264 preset name, VP9 cpu-used). */
     val encoderPreset: String = defaultEncoderPreset(VideoCodec.H264),
+    /** Stabilization algorithm; OFF unless the user picks one. */
+    val stabilization: Stabilization = Stabilization.OFF,
 ) {
     val videoBitrateKbps: Int
         get() = quality.videoBitrateKbps ?: customVideoBitrateKbps.coerceIn(100, 100_000)
 
     /** Short target summary shown in queue rows, e.g. "MKV · VP9 · Opus". */
     val targetSummary: String
-        get() = "${container.name} · ${videoCodec.label} · ${audioCodec.label}"
+        get() = buildString {
+            append("${container.name} · ${videoCodec.label} · ${audioCodec.label}")
+            if (stabilization != Stabilization.OFF) {
+                append(" · ${stabilization.label.substringBefore(" ·")}")
+            }
+        }
 
     /** Output file extension for these settings. */
     val outputExtension: String get() = container.extension
@@ -207,6 +231,14 @@ fun coerceSettings(settings: ConversionSettings): ConversionSettings {
     val allowedAudio = audioCodecsFor(result.container)
     if (result.audioCodec !in allowedAudio) {
         result = result.copy(audioCodec = allowedAudio.first())
+    }
+    // Stabilization is a filter — it cannot stream-copy. Copy +
+    // stabilization coerces to the container's first re-encode
+    // codec, so the combination the engine runs is always real.
+    if (result.stabilization != Stabilization.OFF && result.videoCodec == VideoCodec.COPY) {
+        result = result.copy(
+            videoCodec = videoCodecsFor(result.container).first { it != VideoCodec.COPY },
+        )
     }
     val presetOptions = encoderPresetOptions(result.videoCodec)
     val preset = if (presetOptions.none { it.value == result.encoderPreset }) {
@@ -237,6 +269,8 @@ fun buildFfmpegCommand(
     settings: ConversionSettings,
     useHardware: Boolean = false,
     inputVideoCodec: String? = null,
+    /** Transforms file written by [buildVidstabDetectCommand]; required for VIDSTAB. */
+    vidstabTransformsPath: String? = null,
 ): String {
     val startSec = "%.3f".format(Locale.US, startMs.coerceAtLeast(0L) / 1000.0)
     val durationSec = "%.3f".format(
@@ -265,6 +299,19 @@ fun buildFfmpegCommand(
     args += "-map"; args += "0:v:0"
     args += "-map"; args += "0:a:0?"
     args += "-avoid_negative_ts"; args += "make_zero"
+    // Video filter chain (v0.4.9 stabilization): the stabilization
+    // filter runs on decoded frames; the hardware encoder's format
+    // conversion stays last in the chain. Stream copy takes no
+    // filters at all — coerceSettings has already replaced Copy
+    // with a re-encode codec whenever stabilization is on.
+    val videoFilters = mutableListOf<String>()
+    when (settings.stabilization) {
+        Stabilization.OFF -> {}
+        Stabilization.DESHAKE -> videoFilters += "deshake"
+        Stabilization.VIDSTAB -> if (vidstabTransformsPath != null) {
+            videoFilters += "vidstabtransform=input=$vidstabTransformsPath:smoothing=10"
+        }
+    }
     // Video
     if (settings.videoCodec == VideoCodec.COPY) {
         args += "-c:v"; args += "copy"
@@ -272,13 +319,17 @@ fun buildFfmpegCommand(
         args += "-c:v"; args += hwEncoder
         // MediaCodec encoders accept 8-bit frames only: a software
         // decode of a 10-bit source would otherwise be rejected.
-        args += "-vf"; args += "format=yuv420p"
+        videoFilters += "format=yuv420p"
+        args += "-vf"; args += videoFilters.joinToString(",")
         args += "-b:v"; args += "${settings.videoBitrateKbps}k"
     } else {
         args += "-c:v"; args += settings.videoCodec.encoder
         encoderPresetOptions(settings.videoCodec)
             .firstOrNull { it.value == settings.encoderPreset }
             ?.args?.let { args += it }
+        if (videoFilters.isNotEmpty()) {
+            args += "-vf"; args += videoFilters.joinToString(",")
+        }
         args += "-b:v"; args += "${settings.videoBitrateKbps}k"
     }
     // Audio
@@ -298,4 +349,37 @@ fun buildFfmpegCommand(
     args += "-f"; args += settings.container.muxer
     args += outputPath
     return args.joinToString(" ")
+}
+
+/**
+ * Pass 1 of VidStab: analyze the trimmed segment and write the
+ * transforms file that the main command's vidstabtransform
+ * filter reads. Same `-ss`/`-t` window as the main command, so
+ * the transforms line up with the frames it encodes. The video
+ * itself goes to the null muxer — only the transforms file is
+ * kept. Runs on the software decoder always: the analysis must
+ * see the same frames regardless of the device's MediaCodec
+ * quirks.
+ */
+fun buildVidstabDetectCommand(
+    inputPath: String,
+    transformsPath: String,
+    startMs: Long,
+    endMs: Long,
+): String {
+    val startSec = "%.3f".format(Locale.US, startMs.coerceAtLeast(0L) / 1000.0)
+    val durationSec = "%.3f".format(
+        Locale.US,
+        (endMs - startMs).coerceAtLeast(100L) / 1000.0,
+    )
+    return listOf(
+        "-y",
+        "-ss", startSec,
+        "-i", inputPath,
+        "-t", durationSec,
+        "-map", "0:v:0",
+        "-vf", "vidstabdetect=shakiness=5:accuracy=15:result=$transformsPath",
+        "-f", "null",
+        "-",
+    ).joinToString(" ")
 }

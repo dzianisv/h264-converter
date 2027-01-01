@@ -16,8 +16,10 @@ import com.example.model.ConversionError
 import com.example.model.ConversionProgress
 import com.example.model.ConversionResult
 import com.example.model.ConversionSettings
+import com.example.model.Stabilization
 import com.example.model.VideoInfo
 import com.example.model.buildFfmpegCommand
+import com.example.model.buildVidstabDetectCommand
 import com.example.model.hardwareEncoderFor
 import com.example.util.ErrorMessages
 import com.example.util.FormatUtils
@@ -110,6 +112,9 @@ class FfmpegTranscoder(private val context: Context) {
             .takeIf { it.isNotBlank() } ?: "mp4"
         val stagedInput = File(context.cacheDir, "input_${UUID.randomUUID()}.$inputExt")
         val stagedOutput = File(context.cacheDir, "staging_${UUID.randomUUID()}.$outputName")
+        // VidStab pass-1 output (v0.4.9): session-scoped like the
+        // staging files, deleted by the same cleanup calls.
+        val transformsFile = File(context.cacheDir, "transforms_${UUID.randomUUID()}.trf")
 
         try {
             context.contentResolver.openInputStream(videoInfo.uri)?.use { input ->
@@ -147,6 +152,37 @@ class FfmpegTranscoder(private val context: Context) {
         // hardware-encoder-only path both still work without it.
         val inputVideoCodec = probeInputVideoCodec(stagedInput.absolutePath)
 
+        // VidStab pass 1 (v0.4.9): analyze the trimmed segment and
+        // write the transforms file the main command's
+        // vidstabtransform filter reads. Runs once, before the
+        // main run — a hardware retry of the main run reuses the
+        // same transforms. A failed analysis fails the conversion:
+        // silently dropping the stabilization would change the
+        // output the user asked for.
+        if (settings.stabilization == Stabilization.VIDSTAB) {
+            val detectRc = FFmpegKit.execute(
+                buildVidstabDetectCommand(
+                    inputPath = stagedInput.absolutePath,
+                    transformsPath = transformsFile.absolutePath,
+                    startMs = trimStart,
+                    endMs = trimEnd,
+                ),
+            ).returnCode
+            if (!ReturnCode.isSuccess(detectRc)) {
+                cleanupStaging(stagedInput, stagedOutput, transformsFile)
+                withContext(Dispatchers.Main) {
+                    onError(
+                        ConversionError(
+                            summary = "Stabilization analysis failed.",
+                            details = "vidstabdetect exited with code ${detectRc?.value}\n" +
+                                "File: ${videoInfo.name} → ${settings.targetSummary}",
+                        )
+                    )
+                }
+                return@withContext
+            }
+        }
+
         // Hardware first (v0.2.11, the iPhone stall): an iPhone
         // clip is HEVC, often 10-bit HDR at 4K — software decode +
         // libx264 "medium" ran at ~2 s of output in 8 minutes on a
@@ -172,6 +208,11 @@ class FfmpegTranscoder(private val context: Context) {
                 settings = settings,
                 useHardware = useHardware,
                 inputVideoCodec = inputVideoCodec,
+                vidstabTransformsPath = if (settings.stabilization == Stabilization.VIDSTAB) {
+                    transformsFile.absolutePath
+                } else {
+                    null
+                },
             )
             startTime = System.currentTimeMillis()
             synchronized(lastLogs) { lastLogs.clear() }
@@ -202,7 +243,7 @@ class FfmpegTranscoder(private val context: Context) {
                         // Pause / Stop / Clear owns the state now.
                         // Still notify, or the queue runner waiting on
                         // this run would hang forever.
-                        cleanupStaging(stagedInput, stagedOutput)
+                        cleanupStaging(stagedInput, stagedOutput, transformsFile)
                         if (currentSession === handle) currentSession = null
                         onCancelled()
                         return@executeAsync
@@ -256,7 +297,7 @@ class FfmpegTranscoder(private val context: Context) {
                                 )
                             )
                         } finally {
-                            cleanupStaging(stagedInput, stagedOutput)
+                            cleanupStaging(stagedInput, stagedOutput, transformsFile)
                             if (currentSession === handle) currentSession = null
                         }
                     } else if (useHardware) {
@@ -281,7 +322,7 @@ class FfmpegTranscoder(private val context: Context) {
                                     tail.ifBlank { "no ffmpeg output captured" },
                             )
                         )
-                        cleanupStaging(stagedInput, stagedOutput)
+                        cleanupStaging(stagedInput, stagedOutput, transformsFile)
                         if (currentSession === handle) currentSession = null
                     }
                 },
