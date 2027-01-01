@@ -85,11 +85,12 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     // ---- Pro (v0.2.6, WL-14): one-time $9.99 unlock -------------------
-    // Free: every conversion. Pro: batch (multi-select / whole
-    // folder) + background conversion (foreground service). Owned
-    // state is authoritative from Play; SharedPreferences only
-    // caches it so the UI does not flash on launch. A transient
-    // billing failure never downgrades a cached Pro.
+    // Free: every conversion, background conversion included
+    // (foreground service; core since v0.4.11). Pro: batch
+    // (multi-select / whole folder). Owned state is authoritative
+    // from Play; SharedPreferences only caches it so the UI does
+    // not flash on launch. A transient billing failure never
+    // downgrades a cached Pro.
     private val proBilling = ProBillingProvider.create(context)
 
     private val _isPro = MutableStateFlow(prefs.getBoolean("pro_unlocked", false))
@@ -221,7 +222,7 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
         _queue.value = emptyList()
         _isConverting.value = false
         _isPaused.value = false
-        if (_isPro.value) ConversionService.stop(context)
+        ConversionService.stop(context)
     }
 
     // ---- Settings ------------------------------------------------------
@@ -331,10 +332,14 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
         _isPaused.value = false
         pauseRequested.set(false)
         stopRequested.set(false)
-        // Pro background conversion (v0.2.6, WL-14): the foreground
-        // service keeps the encode alive if the app goes to the
-        // background. Free runs stay in the ViewModel scope.
-        if (_isPro.value) ConversionService.start(context)
+        // Background conversion (WL-14; core since v0.4.11): the
+        // foreground service keeps the encode alive if the app
+        // goes to the background. It was Pro-gated from v0.2.6 to
+        // v0.4.10 — the owner's 2027-01-01 report (a long free
+        // VidStab conversion with no protection, killable in the
+        // background) ended that: background survival is core,
+        // not a perk, so EVERY run starts the service.
+        ConversionService.start(context)
         val startIndex = fromId?.let { id ->
             items.indexOfFirst { it.id == id }.takeIf { it >= 0 }
         } ?: 0
@@ -362,10 +367,8 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
                         ),
                     )
                 }
-                if (_isPro.value) {
-                    lastNotificationPercent = -1
-                    ConversionService.update(context, "Converting ${item.video.name}")
-                }
+                lastNotificationPercent = -1
+                ConversionService.update(context, "Converting ${item.video.name}")
                 when (val outcome = runOne(item)) {
                     is RunOutcome.Success -> {
                         updateItem(item.id) {
@@ -410,7 +413,7 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
                 idx++
             }
             _isConverting.value = false
-            if (_isPro.value) ConversionService.stop(context)
+            ConversionService.stop(context)
             if (stopRequested.get()) _isPaused.value = false
         }
     }
@@ -441,24 +444,26 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
                                     current
                                 }
                             }
-                            // Notification progress bar (v0.2.12):
-                            // push only when the displayed percent
-                            // changes — statistics callbacks fire
-                            // far more often than 1% steps.
-                            if (_isPro.value) {
-                                val p = if (progress.progressAvailable) progress.percent else -1
-                                if (p != lastNotificationPercent) {
-                                    lastNotificationPercent = p
-                                    ConversionService.update(
-                                        context,
-                                        if (p >= 0) {
-                                            "Converting ${item.video.name} · $p%"
-                                        } else {
-                                            "Converting ${item.video.name}"
-                                        },
-                                        percent = if (p >= 0) p else null,
-                                    )
-                                }
+                            // Notification progress bar (v0.2.12;
+                            // every run since v0.4.11): push only
+                            // when the displayed percent changes —
+                            // statistics callbacks fire far more
+                            // often than 1% steps. The percent is
+                            // the same ConversionProgress the queue
+                            // row renders (one shared scale,
+                            // v0.4.11).
+                            val p = if (progress.progressAvailable) progress.percent else -1
+                            if (p != lastNotificationPercent) {
+                                lastNotificationPercent = p
+                                ConversionService.update(
+                                    context,
+                                    if (p >= 0) {
+                                        "Converting ${item.video.name} · $p%"
+                                    } else {
+                                        "Converting ${item.video.name}"
+                                    },
+                                    percent = if (p >= 0) p else null,
+                                )
                             }
                         },
                         onSuccess = { result ->
@@ -516,7 +521,7 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
         transcoder.cancel()
         _isConverting.value = false
         _isPaused.value = false
-        if (_isPro.value) ConversionService.stop(context)
+        ConversionService.stop(context)
         // Any item left mid-Converting by the cancelled job goes
         // back to Queued so Play can run it again.
         _queue.value = _queue.value.map { item ->
@@ -551,7 +556,7 @@ class ConverterViewModel(application: Application) : AndroidViewModel(applicatio
     override fun onCleared() {
         runJob?.cancel()
         transcoder.cancel()
-        if (_isPro.value) ConversionService.stop(context)
+        ConversionService.stop(context)
         super.onCleared()
     }
 }

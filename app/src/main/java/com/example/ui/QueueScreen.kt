@@ -346,12 +346,15 @@ fun QueueScreen(
             }
         }
 
-        // Pro upsell dialog (v0.2.6, WL-14): batch + background
-        // conversion are Pro. The purchase button is enabled only
-        // when Play returned the Pro product (billingReady) — on a
-        // device without Play, or before the product exists in
-        // Play Console, the dialog says so instead of offering a
-        // purchase that cannot complete.
+        // Pro upsell dialog (v0.2.6, WL-14): batch conversion is
+        // Pro. (Background conversion was the second perk until
+        // v0.4.10; since v0.4.11 every conversion runs under the
+        // foreground service — it is core, not sold.) The purchase
+        // button is enabled only when Play returned the Pro
+        // product (billingReady) — on a device without Play, or
+        // before the product exists in Play Console, the dialog
+        // says so instead of offering a purchase that cannot
+        // complete.
         if (showProDialog) {
             AlertDialog(
                 onDismissRequest = {
@@ -363,9 +366,8 @@ fun QueueScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = "Batch conversion — add many videos at once, " +
-                                "or a whole folder — and background conversion, " +
-                                "so encodes keep running while the app is in " +
-                                "the background."
+                                "or a whole folder, and convert them all in " +
+                                "one run."
                         )
                         Text(
                             text = "One-time purchase, " +

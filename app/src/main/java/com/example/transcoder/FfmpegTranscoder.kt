@@ -11,6 +11,7 @@ import androidx.core.content.FileProvider
 import com.arthenica.ffmpegkit.FFmpegKit
 import com.arthenica.ffmpegkit.FFprobeKit
 import com.arthenica.ffmpegkit.ReturnCode
+import com.arthenica.ffmpegkit.FFmpegSession
 import com.arthenica.ffmpegkit.Statistics
 import com.example.model.ConversionError
 import com.example.model.ConversionProgress
@@ -95,6 +96,34 @@ class FfmpegTranscoder(private val context: Context) {
         val trimEnd = if (endMs in 1L..videoInfo.durationMs) endMs else videoInfo.durationMs
         val totalTrimDurationMs = (trimEnd - trimStart).coerceAtLeast(100L)
 
+        // One clock and one progress scale for the WHOLE
+        // conversion (v0.4.11, owner report 2027-01-01): before
+        // this, the VidStab detect pass reported no progress at
+        // all — his 456 MB clip sat at 00:00 / indeterminate for
+        // the whole pass while the app looked frozen — and the
+        // elapsed timer only started with the main pass. Now
+        // every phase feeds the same ConversionProgress the queue
+        // row and the foreground-service notification render: a
+        // two-pass conversion counts pass 1 as the first half of
+        // the scale and pass 2 as the second half; elapsed counts
+        // from here (before staging) to the end of the main pass.
+        val conversionStartMs = System.currentTimeMillis()
+        val phaseCount = if (settings.stabilization == Stabilization.VIDSTAB) 2 else 1
+        fun emitProgress(phaseIndex: Int, outputTimeMs: Long) {
+            val phaseFraction = (outputTimeMs.toDouble() / totalTrimDurationMs)
+                .coerceIn(0.0, 1.0)
+            val overall = (phaseIndex + phaseFraction) / phaseCount
+            onProgress(
+                ConversionProgress(
+                    percent = (overall * 100).toInt().coerceIn(0, 100),
+                    currentTrimProgressMs = (overall * totalTrimDurationMs).toLong(),
+                    totalTrimDurationMs = totalTrimDurationMs,
+                    elapsedSeconds = (System.currentTimeMillis() - conversionStartMs) / 1000,
+                    progressAvailable = true,
+                ),
+            )
+        }
+
         val moviesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
         val revidDir = File(moviesDir, "ReVid").apply { if (!exists()) mkdirs() }
 
@@ -159,15 +188,38 @@ class FfmpegTranscoder(private val context: Context) {
         // same transforms. A failed analysis fails the conversion:
         // silently dropping the stabilization would change the
         // output the user asked for.
+        //
+        // v0.4.11: the pass runs as a session with a statistics
+        // callback feeding emitProgress (phase 0 of 2) instead of
+        // a bare blocking execute — the user watches real progress
+        // during the analysis instead of a frozen 00:00 — and the
+        // session is registered in currentSession, so Pause/Stop
+        // cancels the analysis too (before, cancel only reached
+        // the main session and a long analysis ignored it).
         if (settings.stabilization == Stabilization.VIDSTAB) {
-            val detectRc = FFmpegKit.execute(
-                buildVidstabDetectCommand(
-                    inputPath = stagedInput.absolutePath,
-                    transformsPath = transformsFile.absolutePath,
-                    startMs = trimStart,
-                    endMs = trimEnd,
+            val detectHandle = SessionHandle()
+            currentSession = detectHandle
+            val detectSession = FFmpegSession.create(
+                FFmpegKit.parseArguments(
+                    buildVidstabDetectCommand(
+                        inputPath = stagedInput.absolutePath,
+                        transformsPath = transformsFile.absolutePath,
+                        startMs = trimStart,
+                        endMs = trimEnd,
+                    ),
                 ),
-            ).returnCode
+                null,
+                null,
+                { statistics -> emitProgress(0, statistics.time.toLong()) },
+            )
+            detectHandle.sessionId = detectSession.sessionId
+            val detectRc = FFmpegKit.execute(detectSession).returnCode
+            if (currentSession === detectHandle) currentSession = null
+            if (detectHandle.cancelled.get() || ReturnCode.isCancel(detectRc)) {
+                cleanupStaging(stagedInput, stagedOutput, transformsFile)
+                withContext(Dispatchers.Main) { onCancelled() }
+                return@withContext
+            }
             if (!ReturnCode.isSuccess(detectRc)) {
                 cleanupStaging(stagedInput, stagedOutput, transformsFile)
                 withContext(Dispatchers.Main) {
@@ -207,7 +259,6 @@ class FfmpegTranscoder(private val context: Context) {
         // reason. Slower, and it finishes.
         val canHardware = hardwareEncoderFor(settings.videoCodec) != null &&
             settings.stabilization == Stabilization.OFF
-        var startTime = System.currentTimeMillis()
         val lastLogs = ArrayDeque<String>()
         var statsSeen = false
 
@@ -227,7 +278,6 @@ class FfmpegTranscoder(private val context: Context) {
                     null
                 },
             )
-            startTime = System.currentTimeMillis()
             synchronized(lastLogs) { lastLogs.clear() }
 
             // executeAsync returns the session immediately; the
@@ -348,20 +398,12 @@ class FfmpegTranscoder(private val context: Context) {
                 { statistics: Statistics ->
                     statsSeen = true
                     // Statistics.getTime() is a Double (ms) in
-                    // ffmpeg-kit 8.x; the rest of the app is Long ms.
-                    val outputTimeMs = statistics.time.toLong()
-                    val percent = ((outputTimeMs * 100) / totalTrimDurationMs)
-                        .toInt().coerceIn(0, 100)
-                    val elapsedSec = (System.currentTimeMillis() - startTime) / 1000
-                    onProgress(
-                        ConversionProgress(
-                            percent = percent,
-                            currentTrimProgressMs = outputTimeMs.coerceAtMost(totalTrimDurationMs),
-                            totalTrimDurationMs = totalTrimDurationMs,
-                            elapsedSeconds = elapsedSec,
-                            progressAvailable = true,
-                        ),
-                    )
+                    // ffmpeg-kit 8.x; the rest of the app is Long
+                    // ms. The main pass is the LAST phase: phase 0
+                    // of 1 normally, phase 1 of 2 after a VidStab
+                    // detect — emitProgress maps it onto the one
+                    // shared scale (v0.4.11).
+                    emitProgress(phaseCount - 1, statistics.time.toLong())
                 },
             )
             handle.sessionId = session.sessionId

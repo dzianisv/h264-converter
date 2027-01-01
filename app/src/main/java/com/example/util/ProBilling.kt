@@ -6,9 +6,11 @@ import android.app.Activity
  * Play Billing — one-time Pro unlock (v0.2.6, WL-14, decided Nov 17
  * by the product lead: free core + one-time Pro $9.99).
  *
- * Free: every conversion (all containers, all codecs, trim), no ads,
- * no watermark, no account. Pro: batch conversion (multi-select /
- * whole folder) + background conversion.
+ * Free: every conversion (all containers, all codecs, trim),
+ * background conversion under the foreground service, no ads, no
+ * watermark, no account. Pro: batch conversion (multi-select /
+ * whole folder). (Background conversion was a Pro perk until
+ * v0.4.10; core since v0.4.11, owner decision 2027-01-01.)
  *
  * Flavor split (same pattern as ReviewPrompt / WL-35): the contract,
  * the product id, the price fallback and the pure purchase logic
