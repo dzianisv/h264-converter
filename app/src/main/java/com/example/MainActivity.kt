@@ -1,18 +1,23 @@
 package com.example
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.content.ContextCompat
 import com.example.ui.MainScreen
 import com.example.ui.theme.ReVidTheme
 import com.example.util.ReviewPrompt
@@ -39,6 +44,33 @@ class MainActivity : ComponentActivity() {
                         ReviewPrompt.launch(this@MainActivity) {
                             viewModel.markReviewRequested()
                         }
+                    }
+                }
+                // Notification permission (v0.4.11): the
+                // foreground service starts without it, but on
+                // Android 13+ its progress notification only
+                // becomes VISIBLE once POST_NOTIFICATIONS is
+                // granted — the app declared the permission in
+                // WL-51 but never asked, so the notification the
+                // owner asked for could not appear on his phone
+                // (2027-01-01 report). Ask when a conversion
+                // starts — the moment the user has a reason to
+                // want it. Denied changes nothing else: the
+                // service still runs and Android still lists it
+                // in the foreground-service task manager.
+                val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestPermission(),
+                ) { /* visibility only — nothing branches on the answer */ }
+                val isConverting by viewModel.isConverting.collectAsState()
+                LaunchedEffect(isConverting) {
+                    if (isConverting &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        ContextCompat.checkSelfPermission(
+                            this@MainActivity,
+                            Manifest.permission.POST_NOTIFICATIONS,
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 }
                 MainScreen(viewModel = viewModel)

@@ -70,6 +70,18 @@ class BackgroundConversionSmokeTest {
             vm.isPro.value,
         )
 
+        // Android 13+: the FGS notification only surfaces once
+        // POST_NOTIFICATIONS is granted (the WL-51 finding — with
+        // notifications off, startForeground returns cleanly and
+        // activeNotifications stays 0). The app asks at conversion
+        // start since v0.4.11; here the grant stands in for the
+        // user tapping Allow, exactly as the WL-51 demo does.
+        InstrumentationRegistry.getInstrumentation().uiAutomation
+            .executeShellCommand(
+                "pm grant ${appContext.packageName} android.permission.POST_NOTIFICATIONS",
+            ).close()
+        Thread.sleep(500)
+
         composeRule.waitUntil(120_000) {
             composeRule.onAllNodesWithText("Try sample clip")
                 .fetchSemanticsNodes().isNotEmpty()
