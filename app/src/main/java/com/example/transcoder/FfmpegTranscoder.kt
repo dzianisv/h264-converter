@@ -11,7 +11,6 @@ import androidx.core.content.FileProvider
 import com.arthenica.ffmpegkit.FFmpegKit
 import com.arthenica.ffmpegkit.FFprobeKit
 import com.arthenica.ffmpegkit.ReturnCode
-import com.arthenica.ffmpegkit.FFmpegSession
 import com.arthenica.ffmpegkit.Statistics
 import com.example.model.ConversionError
 import com.example.model.ConversionProgress
@@ -199,21 +198,33 @@ class FfmpegTranscoder(private val context: Context) {
         if (settings.stabilization == Stabilization.VIDSTAB) {
             val detectHandle = SessionHandle()
             currentSession = detectHandle
-            val detectSession = FFmpegSession.create(
-                FFmpegKit.parseArguments(
-                    buildVidstabDetectCommand(
-                        inputPath = stagedInput.absolutePath,
-                        transformsPath = transformsFile.absolutePath,
-                        startMs = trimStart,
-                        endMs = trimEnd,
-                    ),
+            val detectLatch = java.util.concurrent.CountDownLatch(1)
+            var detectRc: ReturnCode? = null
+            val detectSession = FFmpegKit.executeAsync(
+                buildVidstabDetectCommand(
+                    inputPath = stagedInput.absolutePath,
+                    transformsPath = transformsFile.absolutePath,
+                    startMs = trimStart,
+                    endMs = trimEnd,
                 ),
-                null,
-                null,
+                { completed ->
+                    detectRc = completed.returnCode
+                    detectLatch.countDown()
+                },
+                { /* detect logs are not surfaced */ },
                 { statistics -> emitProgress(0, statistics.time.toLong()) },
             )
             detectHandle.sessionId = detectSession.sessionId
-            val detectRc = FFmpegKit.execute(detectSession).returnCode
+            if (detectHandle.cancelled.get()) {
+                // Same guard as the main run: a cancel that landed
+                // before the session id existed is re-issued now.
+                try {
+                    FFmpegKit.cancel(detectSession.sessionId)
+                } catch (_: Exception) {
+                    // Ignore
+                }
+            }
+            detectLatch.await()
             if (currentSession === detectHandle) currentSession = null
             if (detectHandle.cancelled.get() || ReturnCode.isCancel(detectRc)) {
                 cleanupStaging(stagedInput, stagedOutput, transformsFile)
