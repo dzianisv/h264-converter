@@ -137,7 +137,13 @@ class StabilizationSmokeTest {
         composeRule.onNodeWithTag("settings_change_button").performClick()
         waitForTag("dropdown_container", 30_000)
         composeRule.onNodeWithTag("settings_advanced_header").performClick()
-        composeRule.onNodeWithTag("dropdown_stabilization").performScrollTo().performClick()
+        composeRule.onNodeWithTag("dropdown_stabilization").performScrollTo()
+        // The §8 state capture: Advanced expanded, the Stabilization
+        // row visible with its current value. (The open menu itself
+        // is a popup window and captureToImage cannot see it — the
+        // attempt below stays best-effort.)
+        captureScreenshot(composeRule, "10-stabilization-setting")
+        composeRule.onNodeWithTag("dropdown_stabilization").performClick()
         waitForText("VidStab · two-pass", 30_000)
         captureScreenshot(composeRule, "10-stabilization-dropdown")
         composeRule.onNodeWithText("VidStab · two-pass").performClick()
