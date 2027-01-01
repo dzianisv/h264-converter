@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import com.example.model.Container
 import com.example.model.ConversionSettings
 import com.example.model.QualityPreset
+import com.example.model.Stabilization
 import com.example.model.VideoCodec
 import com.example.model.audioCodecsFor
 import com.example.model.encoderPresetOptions
@@ -75,8 +76,9 @@ import kotlin.math.roundToInt
  *   Dec 24: quality as a slider; Dec 30: "granular, not
  *   jumps" — dragging sets a CUSTOM bitrate);
  * - "Advanced" — a collapsed section with the video codec,
- *   audio codec and encoder preset dropdowns, plus the custom
- *   bitrate row opening the existing bitrate dialog.
+ *   audio codec, encoder preset and stabilization dropdowns,
+ *   plus the custom bitrate row opening the existing bitrate
+ *   dialog. (Stabilization added v0.4.9, owner request.)
  *
  * Used for the global settings (from Home) and per-file (from
  * Detail) — same screen, different state flow, like the old
@@ -190,7 +192,7 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
-                        text = "Video codec · Audio codec · Encoder preset · Custom bitrate",
+                        text = "Video codec · Audio codec · Encoder preset · Stabilization · Custom bitrate",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -231,6 +233,18 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+                // Stabilization (v0.4.9): Off by default; the two
+                // algorithms are the ones verified in the shipped
+                // ffmpeg build (deshake, libvidstab two-pass).
+                SettingsDropdown(
+                    label = "Stabilization",
+                    options = Stabilization.entries,
+                    selected = settings.stabilization,
+                    optionLabel = { it.label },
+                    onSelect = { onSettingsChange(settings.copy(stabilization = it)) },
+                    testTag = "dropdown_stabilization",
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
