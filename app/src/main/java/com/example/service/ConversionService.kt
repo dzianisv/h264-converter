@@ -24,8 +24,12 @@ import androidx.core.content.ContextCompat
  * notification with the conversion's live progress bar and stops
  * itself when the queue run ends.
  *
- * No notification permission is needed: foreground-service
- * notifications are exempt from POST_NOTIFICATIONS.
+ * The service STARTS without POST_NOTIFICATIONS (foreground
+ * services are exempt), but on Android 13+ the notification is
+ * only visible once the user grants it — MainActivity requests
+ * it when a conversion starts (v0.4.11). Without the grant the
+ * service still runs; Android lists it in the foreground-service
+ * task manager instead of the drawer.
  */
 class ConversionService : Service() {
 
