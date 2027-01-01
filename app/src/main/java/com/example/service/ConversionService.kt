@@ -14,13 +14,15 @@ import androidx.core.content.ContextCompat
 
 /**
  * Foreground service that keeps a conversion running while the app
- * is in the background — a Pro feature (WL-14, v0.2.6).
+ * is in the background (WL-14, v0.2.6).
  *
- * Free conversions run in the ViewModel scope and stop if the
- * process is killed; Pro conversions start this service, so the
- * encode survives the app going to the background. The service
- * shows a low-priority ongoing notification ("Converting …") and
- * stops itself when the queue run ends.
+ * EVERY queue run starts this service — since v0.4.11 it is core,
+ * not the Pro perk it was from v0.2.6 to v0.4.10: the owner's
+ * 2027-01-01 report (a long free VidStab conversion the system
+ * could kill in the background, with no notification at all)
+ * ended the Pro gating. The service shows a low-priority ongoing
+ * notification with the conversion's live progress bar and stops
+ * itself when the queue run ends.
  *
  * No notification permission is needed: foreground-service
  * notifications are exempt from POST_NOTIFICATIONS.

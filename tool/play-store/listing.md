@@ -30,7 +30,7 @@ no access from here.)
 - **Package:** `dev.dzianisv.convert264`
 - **Category:** Video Players & Editors
 - **Content rating:** Everyone (no user content, no ads; one-time Pro unlock $9.99)
-- **Price:** Free, no ads, no account; one-time Pro unlock $9.99 (batch conversion + background conversion)
+- **Price:** Free, no ads, no account; one-time Pro unlock $9.99 (batch conversion). Background conversion with a progress notification is free for everyone (core since v0.4.11).
 - **Languages at launch:** English (UI is English; add Russian later if downloads justify it)
 
 ## Brand
