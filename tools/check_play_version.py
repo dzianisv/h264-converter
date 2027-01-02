@@ -17,7 +17,8 @@ Usage (service-account JSON via env, never via argv):
 
 Prints exactly one line on stdout: already_uploaded=true|false.
 Human diagnostics go to stderr. Exit 0 on a successful query (either
-answer); exit 2 on a service-account or API error. The check is
+answer); exit 2 on a service-account error. A Play API error is uncaught
+and exits 1 with a traceback — either way the check fails closed. The check is
 read-only apart from opening (and deleting) an edit, which the
 tracks.get call requires.
 """
