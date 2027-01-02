@@ -1,7 +1,5 @@
 • Conversions now keep running in the background for everyone — foreground notification with a live progress bar
-• VidStab progress now counts both passes (no more frozen 00:00 during analysis) and elapsed time runs from the start
+• VidStab progress counts both passes — no more frozen 00:00 during analysis
 • New: video stabilization — Deshake (fast) and VidStab (two-pass) in Export settings → Advanced
 • New Premiere Pro interface: workspace tabs, Program monitor, Timeline with clips and playhead
-• Adobe-blue accent on charcoal panels — the real editor look
 • Hardware acceleration: iPhone HEVC clips convert at full speed
-• Progress bar in the conversion notification
