@@ -20,6 +20,28 @@ name: Publish to Google Play Store
 # so the AAB is there when this runs. workflow_dispatch stays as the
 # manual fallback for a tag whose smoke never ran.
 #
+# IDEMPOTENT RE-RUNS (Jan 2, 2027 — issue #128: v0.4.11 run 53220365040
+# uploaded vc37 to internal, then its Promote step failed on 596-char
+# release notes; the next three runs all died at the upload step with
+# "Version code 37 has already been used" and the Promote step was
+# unreachable). Before uploading, the Check step asks the Play API
+# whether the versionCode is already on internal or production
+# (tools/check_play_version.py); when it is, the upload is skipped and
+# the run goes straight to Promote, which moves the existing internal
+# release to production (it is idempotent by design). A re-run after
+# any partial failure therefore finishes the publish instead of
+# failing the same way.
+#
+# RELEASE WAIT (Jan 2, 2027 — runs 53219647490, 53222389681 failed
+# "release not found": the smoke can finish before the GitHub release
+# is created). The download step polls for the release for up to
+# 10 minutes before downloading.
+#
+# TAG GUARD (Jan 2, 2027 — run 53083169386 tried to publish tag
+# "main": the workflow_run trigger also fires for smoke completions on
+# plain pushes to main). The Resolve step skips the run unless the
+# resolved tag looks like a release tag (vX.Y.Z).
+#
 # DRAFT-APP LIMIT: ReVid has never had a production release, so the
 # Play API allows ONLY status=draft releases on production ("Only
 # releases with status draft may be created on draft app"). The
@@ -72,14 +94,26 @@ jobs:
           else
             echo "tag=${{ github.event.workflow_run.head_branch }}" >> "$GITHUB_OUTPUT"
           fi
-          echo "Publishing tag: $(grep '^tag=' "$GITHUB_OUTPUT" | cut -d= -f2)"
+          TAG=$(grep '^tag=' "$GITHUB_OUTPUT" | cut -d= -f2)
+          echo "Publishing tag: $TAG"
+          # The workflow_run trigger also fires for smoke completions on
+          # plain pushes (e.g. head_branch "main") — those are not
+          # releases, so skip the run instead of failing on download.
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Not a release tag ($TAG) — skipping publish."
+          fi
 
       - uses: actions/checkout@v4
+        if: steps.tag.outputs.skip != 'true'
         # Always the default branch, never the release tag: an old tag's
         # tree predates the publish tooling (distribution/whatsnew,
         # tools/promote_play_release.py) and the upload step fails.
 
       - name: Require Play service account secret
+        if: steps.tag.outputs.skip != 'true'
         env:
           SA: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -89,15 +123,27 @@ jobs:
           fi
 
       - name: Download the release AAB + APK
+        if: steps.tag.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The smoke can finish before the GitHub release is created
+          # (runs 53219647490, 53222389681) — wait for it instead of
+          # failing on the first attempt.
+          for i in $(seq 1 20); do
+            if gh release view "${{ steps.tag.outputs.tag }}" --json tagName >/dev/null 2>&1; then
+              break
+            fi
+            echo "release ${{ steps.tag.outputs.tag }} not published yet, waiting 30s ($i/20)"
+            sleep 30
+          done
           gh release download "${{ steps.tag.outputs.tag }}" \
             --pattern 'app-release.aab' --pattern 'app-release.apk' \
             --dir /tmp/play
           ls -la /tmp/play
 
       - name: Read versionCode from the APK
+        if: steps.tag.outputs.skip != 'true'
         id: vc
         run: |
           AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
@@ -109,7 +155,21 @@ jobs:
         env:
           TAG: ${{ steps.tag.outputs.tag }}
 
+      - name: Check whether versionCode is already on Play
+        if: steps.tag.outputs.skip != 'true'
+        id: uploaded
+        env:
+          PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 -m pip install --quiet google-api-python-client google-auth
+          RESULT=$(python3 tools/check_play_version.py \
+            --package "${{ env.PACKAGE_NAME }}" \
+            --version-code "${{ steps.vc.outputs.version_code }}")
+          echo "$RESULT"
+          echo "already_uploaded=${RESULT#already_uploaded=}" >> "$GITHUB_OUTPUT"
+
       - name: Upload AAB to the internal track
+        if: steps.tag.outputs.skip != 'true' && steps.uploaded.outputs.already_uploaded != 'true'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
@@ -120,6 +180,7 @@ jobs:
           whatsNewDirectory: distribution/whatsnew
 
       - name: Promote internal -> production
+        if: steps.tag.outputs.skip != 'true'
         env:
           PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
         run: |
