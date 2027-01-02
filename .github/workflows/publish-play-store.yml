@@ -20,6 +20,16 @@ name: Publish to Google Play Store
 # so the AAB is there when this runs. workflow_dispatch stays as the
 # manual fallback for a tag whose smoke never ran.
 #
+# IDEMPOTENCY (Jan 2, 2027 — issue #128): v0.4.11's publish failed 6x
+# because the upload step re-uploads unconditionally. Run 53220365040
+# uploaded vc37 to internal, then failed the Promote step (release
+# notes 596 chars > Play's 500 max); every re-run then died at upload
+# with "Version code 37 has already been used" and never reached the
+# promote step. The "Check internal track" step below queries the
+# Play API before uploading and the upload is skipped when the
+# version code is already on the internal track, so a re-run goes
+# straight to promoting it.
+#
 # DRAFT-APP LIMIT: ReVid has never had a production release, so the
 # Play API allows ONLY status=draft releases on production ("Only
 # releases with status draft may be created on draft app"). The
@@ -109,7 +119,19 @@ jobs:
         env:
           TAG: ${{ steps.tag.outputs.tag }}
 
+      - name: Check internal track for versionCode
+        id: internal_check
+        env:
+          PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 -m pip install --quiet google-api-python-client google-auth
+          python3 tools/check_version_on_track.py \
+            --package "${{ env.PACKAGE_NAME }}" \
+            --track internal \
+            --version-code "${{ steps.vc.outputs.version_code }}"
+
       - name: Upload AAB to the internal track
+        if: steps.internal_check.outputs.already_uploaded != 'true'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
