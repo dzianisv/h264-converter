@@ -1,3 +1,21 @@
+## v0.4.11 — foreground-service conversion for everyone; publish unblocked (Jan 2, 2027)
+
+- Shipped: foreground-service conversion for everyone + progress through both VidStab passes (#124), POST_NOTIFICATIONS requested at conversion start (#125), whatsnew trimmed to 466 bytes under the Play 500-char cap (#127). Tag 052f1ed, GitHub release created 2027-01-02T00:24:09Z, versionCode 37.
+- Smoke green: tag smoke 53216515452 15/15 on e2f3b82; re-runs 53222390670 + 53222524515 SUCCESS on 052f1ed.
+- Publish failed 6x: 53219647490 + 53222389681 died at download (GitHub release not yet created when the smoke-triggered publish ran), 53220365040 uploaded vc37 to internal then Promote failed (en-US notes 596 chars > Play 500 max), 53225106321/47/412 died at upload ("Version code 37 has already been used"). Root cause: the workflow re-uploaded unconditionally, so a re-run could never reach Promote. Fix in PR #130 (merged 7c92ec1): Play-API check skips the upload when the versionCode is already on internal/production; plus a release-wait poll and a tag guard. Stage 4 PASS on a04b2f1, Stage 5.6 audit PASS on 7c92ec1. Parallel PR #129 closed as superseded by #130 (strict superset; its Stage 4 passed except the body wording).
+- Publish re-runs 53261406741 + 53261691772 SUCCESS: the check found vc37 on internal (completed) and production (draft) -> already_uploaded=true, upload skipped, Promote printed "Promoted dev.dzianisv.convert264 versionCodes=['37'] internal -> production status=draft". v0.4.11 is the production draft.
+- Landing moved to v0.4.11 (PR #131, merge 6b30b50; docs/index.html + docs/llms.txt).
+
+## v0.4.10 — stabilized conversions run the software path (Jan 1, 2027)
+
+- Tag 0f3f5bd, GitHub release created 2027-01-01T02:42:33Z, versionCode 36. Content: stabilized conversions run the software path (#121).
+- Tag smoke 53077486855 SUCCESS on 0f3f5bd. Publish 53080272638 SUCCESS 03:09Z -> production draft v0.4.10, held until v0.4.11 promoted Jan 2.
+
+## v0.4.9 — video stabilization: Deshake + VidStab (Jan 1, 2027)
+
+- Tag f61f27a, GitHub release created 2027-01-01T01:58:39Z. Content: Deshake + VidStab drop-down in Export settings (#120).
+- Tag smoke 53072632758 FAILED on emulator/adb infra (adb daemon connect failure, snapshot load failure, adb exit 1; 0 tests ran) — not a test failure. Never re-run; v0.4.10 superseded it 44 min later. Publish 53076860632 skipped (smoke gate). v0.4.9 never reached Play.
+
 ## Hourly supervisor — Dec 31, 2026 (22:40 WITA)
 
 - VERDICT — no-op verify; the 21:40 NEXT item is closed. No repo state change since 21:40 except the 21:40 WORKLOG commit itself + the 21:48 daily session reflection (a3d8d12, no-stop verdict, v0.4.8 holds): head a3d8d12 == origin/main at verify (before this WORKLOG commit), tree clean, 0 open issues, 0 open PRs, last 5 CI success (latest 52976275536, 21:48 reflection commit; pages deploy 52976273666 success), latest release v0.4.8 (verified), production candidate v0.4.8, landing HTTP 200 anchor v0.4.8, llms.txt HTTP 200 serving v0.4.8.
